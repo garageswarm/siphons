@@ -3,9 +3,10 @@ import { OPENS } from '../config.js';
 import { clock, moment, span } from '../lib/amounts.js';
 import { el, num, refresh } from '../lib/dom.js';
 import { SIZE } from '../model/species.js';
+import { act } from '../ui/act.js';
 
-/** live: whether there is a real coin. */
-export function createFront(when, button, { live }) {
+/** live: whether there is a coin. start(): what people may want to do first, the main one in front, see js/ui/act.js. */
+export function createFront(when, acts, { live, start }) {
   /** Until there is one: when that will be. */
   function before() {
     if (!OPENS) return [];
@@ -25,8 +26,7 @@ export function createFront(when, button, { live }) {
       const lines = live ? now(state) : before();
       refresh(when, lines);
       when.hidden = !lines.length;
-      button.textContent = live ? 'Buy one' : state.logged ? 'Look at your log' : 'Try it with pretend coins';
-      button.hidden = false;
+      refresh(acts, start().map((one, i) => act({ ...one, main: !i })));
     },
   };
 }

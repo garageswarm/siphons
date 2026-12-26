@@ -8,6 +8,7 @@ import { cutout, portrait } from '../art/pictures.js';
 import { metersAt, stepOf, waterAt } from '../model/depth.js';
 import { NEEDS, reached } from '../model/pots.js';
 import { SPECIES, WATERS, a, speciesOf } from '../model/species.js';
+import { act } from '../ui/act.js';
 
 const SLOWLY = 5; // the rarest few, who are visited one by one
 const RUSH = 2200, STEP = 110; // ms: for all the others together, and at most for each
@@ -70,7 +71,7 @@ export function createReveal(dialog, { world, table, deeds, share, get, toast })
 
   async function perform(all, mine) {
     const over = () => mine !== turn, kinds = new Set(shown.before.log.standIn.keys()), had = kinds.size;
-    const count = kind => { kinds.add(kind); fill(tally, el('b', {}, kinds.size - had), ' new to your log'); };
+    const count = kind => { kinds.add(kind); fill(tally, el('b', {}, kinds.size - had), ' new to you'); };
     fill(line);
     if (calm.matches) { finish(); return; }
     const slow = all.slice(-SLOWLY), quick = all.slice(0, -SLOWLY);
@@ -119,7 +120,7 @@ export function createReveal(dialog, { world, table, deeds, share, get, toast })
     end.classList.toggle('sole', numbers.length === 1);
     fill(end, numbers.length === 1 ? sole(numbers[0], !!fresh.length, pots) : several(rarest, new Set(fresh.map(speciesOf)).size, isNew, pots), el('div', { class: 'acts' },
       others > 0 && el('button', { class: 'btn main', onclick: leave(() => deeds.reroll(back)) }, 'Throw ' + (back.length === 1 ? 'a double' : back.length + ' doubles') + ' back for ' + (others === 1 ? 'another' : others + ' others')),
-      el('button', { class: 'btn' + (others ? '' : ' main'), onclick: leave(get.does) }, get.label), el('button', { class: 'btn', onclick: leave(share) }, 'Share'), el('button', { class: 'btn', onclick: leave(fresh.length ? () => deeds.show(speciesOf(fresh[0])) : null) }, 'Look around')));
+      act({ ...get, does: get.does && leave(get.does), main: !others }), el('button', { class: 'btn', onclick: leave(share) }, 'Share'), el('button', { class: 'btn', onclick: leave(fresh.length ? () => deeds.show(speciesOf(fresh[0])) : null) }, 'Look around')));
   }
   const inAll = number => SPECIES[speciesOf(number)].count;
 

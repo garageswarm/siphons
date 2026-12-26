@@ -19,7 +19,7 @@ export function createBoard(section, list, note, { world }) {
 
   function draw({ top, divers, place, species }) {
     fill(list, top.map(({ name, species, creatures, you }, i) => el('li', { class: you ? 'you' : '' },
-      el('b', {}, i + 1), el('span', {}, you ? 'You' : short(name)), el('span', { class: 'board-bar', 'aria-hidden': 'true' }, el('i', { style: `width:${100 * species / KINDS}%` })), el('b', {}, species), el('small', { class: 'soft' }, plural(creatures, 'creature')))));
+      el('b', {}, i + 1), el('a', { href: '#' + (you ? 'collection' : name) }, you ? 'You' : short(name)), el('span', { class: 'board-bar', 'aria-hidden': 'true' }, el('i', { style: `width:${100 * species / KINDS}%` })), el('b', {}, species), el('small', { class: 'soft' }, plural(creatures, 'creature')))));
     fill(note, place > SHOWN ? 'You are number ' + num(place) + ' of ' + num(divers) + ', with ' + species + ' species.' : num(divers) + (divers === 1 ? ' wallet holds' : ' wallets hold') + ' creatures right now.');
   }
 

@@ -20,7 +20,7 @@ export function createFacts({ list, links, proof }, { world: { coin, siphons }, 
         fact('In the pool', coins(now.inPool) + ' HKT', dollars(now.inPool * now.dollars) + ', next to ' + coins(now.forSale) + ' coins.'),
         fact('Burned', coins(now.burned) + ' coins', num(out) + ' creatures are out. It can never be more than ' + num(Math.floor(now.supply)) + ' at once.'),
         el('div', { class: 'facts-ways' }, address('Coin', coin.token), address('Creatures', siphons.address), link(coinUrl(coin.token), 'Chart on Hookit'), link(collectionUrl(siphons.address), 'OpenSea')));
-      refresh(links, address('The coin', coin.token), link(coinUrl(coin.token), 'Chart on Hookit'), link(collectionUrl(siphons.address), 'OpenSea'));
+      refresh(links, link(coinUrl(coin.token), 'The coin on Hookit'), link(collectionUrl(siphons.address), 'The creatures on OpenSea'));
       refresh(proof,
         'The wallet that launched it can edit the page on OpenSea and decide whether marketplaces have to pay the 5%, which they ' + (feeIsMandatory ? 'have to right now' : 'do not have to right now') + '. It can do nothing else. Checked on Ink just now. ',
         link(coinUrl(coin.token), 'The coin on Hookit'), ', ', link(collectionUrl(siphons.address), 'the creatures on OpenSea'), ', ', link(addressUrl(coin.token), 'the coin’s contract'), ', ', link(addressUrl(siphons.address), 'the creatures’ contract'), ', ', link(addressUrl(coin.maker), 'the launch wallet'), '.');

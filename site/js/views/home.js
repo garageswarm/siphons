@@ -13,6 +13,7 @@ const AROUND = [
 ];
 const DAY = [6, 19]; // the hours of it, where the visitor is
 const LOW = [70, 60]; // whoever stands further down has the name above
+const EDGE = [12, 88]; // whoever stands beyond these has the name inside of the window, where that is narrow
 const TIGHT = [30, 70]; // whoever stands between these is so close to the words that a low window has no room for both
 const HIGH = matchMedia('(max-aspect-ratio: 27/20)'); // the others. css/home.css asks the same
 
@@ -23,7 +24,7 @@ export function createHome(box, tide, { lamp, onPick }) {
   const nodes = AROUND.map(([byDay, atNight, [x, y, w], [tx, ty, tw] = []], i) => {
     const name = night ? atNight : byDay;
     const { i: kind, depth } = SPECIES.find(species => species.name === name);
-    return el('button', { class: 'swimmer' + (tw ? '' : ' wide-only') + (x > TIGHT[0] && x < TIGHT[1] ? ' tight' : '') + (y > LOW[0] ? ' low' : '') + (ty > LOW[1] ? ' low-too' : ''), 'aria-label': name, onclick: () => onPick(kind), style: `--x:${x};--y:${y};--w:${w};--tx:${tx};--ty:${ty};--tw:${tw};--late:${(-i * 1.7).toFixed(1)}s;--near:${(w / 24).toFixed(2)}` },
+    return el('button', { class: 'swimmer' + (tw ? '' : ' wide-only') + (x > TIGHT[0] && x < TIGHT[1] ? ' tight' : '') + (y > LOW[0] ? ' low' : '') + (ty > LOW[1] ? ' low-too' : '') + (tx < EDGE[0] ? ' far-left' : tx > EDGE[1] ? ' far-right' : ''), 'aria-label': name, onclick: () => onPick(kind), style: `--x:${x};--y:${y};--w:${w};--tx:${tx};--ty:${ty};--tw:${tw};--late:${(-i * 1.7).toFixed(1)}s;--near:${(w / 24).toFixed(2)}` },
       el('span', { class: 'sways' }, el('img', { class: 'drifts', src: face(kind), alt: '', draggable: 'false' })), el('span', { class: 'who', 'aria-hidden': 'true' }, el('b', {}, name), el('small', {}, num(depth) + ' m down')));
   });
   box.append(...nodes);

@@ -1,6 +1,6 @@
 // A picture that was made in this browser, to save, to share and to post.
 import { el, fill } from '../lib/dom.js';
-import { FRAMED } from '../lib/keep.js';
+import { FRAMED } from '../lib/frame.js';
 
 // Inside somebody else's page the address leads nowhere.
 const HERE = location.origin + location.pathname;

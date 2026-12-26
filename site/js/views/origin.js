@@ -2,21 +2,22 @@
 // page deals all of them again and compares its list with the one that the contract has.
 import { short } from '../lib/amounts.js';
 import { el, fill, num } from '../lib/dom.js';
-import { FRAMED, save } from '../lib/keep.js';
+import { FRAMED } from '../lib/frame.js';
+import { save } from '../lib/keep.js';
 import { SIZE } from '../model/species.js';
 import { addressUrl, CODE, LOOKS_AT } from '../ink/network.js';
 
 const link = (href, text) => el('a', { href, target: '_blank', rel: 'noopener' }, text);
 const step = (title, text, ...more) => el('li', {}, el('h3', {}, title), el('p', {}, text), more);
 
-/** siphons: see js/ink/siphons.js, or nothing while there is no coin. */
-export function createOrigin(list, note, { siphons, table, toast }) {
+/** siphons: see js/ink/siphons.js, or nothing while there is no coin. world: see js/model/world.js. */
+export function createOrigin(list, note, { siphons, world, table, toast }) {
   if (!siphons) {
     fill(list,
       step('First the code', 'What deals the traits and draws every creature goes onto Ink before the launch. Its address follows from the code, so it is known already.', el('p', { class: 'origin-print', title: LOOKS_AT }, short(LOOKS_AT), el('small', {}, 'This is where it will lie'))),
       step('Then one number', 'Pyth draws it, once. Nobody can know it before or choose it, and whoever asked again would end up at another address.'),
       step('And so everybody', 'All 10,000 looks follow from the two. The contract keeps the fingerprint of the list, and this page checks it.'));
-    fill(note, 'What you see here until then is dealt from a made up number.');
+    fill(note, 'Until then the portraits here are examples.');
     return;
   }
   const { address, seed, draw, list: print } = siphons.looks, there = address.toLowerCase() === LOOKS_AT, result = el('p', { class: 'origin-print' }, 'Dealing all of them again to compare.');
@@ -34,8 +35,10 @@ export function createOrigin(list, note, { siphons, table, toast }) {
     result.title = print;
   });
   async function fromInk() {
+    const { shown } = world.look(), up = Array.from({ length: SIZE }, (_, i) => i + 1).filter(shown), number = up[Math.floor(Math.random() * up.length)];
+    if (!number) { toast('Nobody is up yet, and nobody gets to see the others.'); return; }
     get.disabled = true;
-    try { const number = 1 + Math.floor(Math.random() * SIZE); save(new Blob([await siphons.drawnByInk(number)], { type: 'text/html' }), 'siphon-' + number + '.html'); toast('That is number ' + num(number) + '. The file needs nothing and nobody to draw it.'); } catch { toast('Ink did not answer. Try again in a moment.'); }
+    try { save(new Blob([await siphons.drawnByInk(number)], { type: 'text/html' }), 'siphon-' + number + '.html'); toast('That is number ' + num(number) + '. The file needs nothing and nobody to draw it.'); } catch { toast('Ink did not answer. Try again in a moment.'); }
     get.disabled = false;
   }
 }

@@ -2,7 +2,7 @@
 // What somebody wrote can become a picture.
 import { el } from '../lib/dom.js';
 import { SIZE, loaded, pictureOf, spell } from '../art/letters.js';
-import { FRAMED } from '../lib/keep.js';
+import { FRAMED } from '../lib/frame.js';
 import { endsWith, hold } from '../model/names.js';
 import { SITE } from '../ui/show.js';
 

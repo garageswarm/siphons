@@ -1,5 +1,5 @@
 // Hangs pictures on a wall, as large as the window lets them be. When others come or some go, everybody swims to the new place.
-import { calm, el } from '../lib/dom.js';
+import { arrange, calm, el } from '../lib/dom.js';
 import { inRows } from '../lib/rows.js';
 
 const SWIMS = 640, LATE = 260; // ms: for the way to a new place, and how long after the first one the last one sets out
@@ -40,7 +40,7 @@ export function createWall(box, { named, least, ...sizes }) {
       if (next.length === nodes.length && next.every((node, i) => node === nodes[i])) return;
       const moves = !calm.matches && room.offsetWidth > 0, before = moves ? new Map(nodes.map(node => [node, middleOf(node)])) : null, stays = new Set(next);
       for (const node of nodes) if (!stays.has(node)) node.remove();
-      next.reduce((last, node) => { if (last.nextSibling !== node) last.after(node); return node; }, room);
+      arrange(room, next);
       nodes = next;
       if (!hang() || !moves) return;
       const after = nodes.map(middleOf); // all at once, before anything moves
