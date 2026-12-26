@@ -1,0 +1,11 @@
+/* Dialogs: small questions, and the pictures that people share. */
+
+.sheet { width: min(94vw, 720px); max-height: calc(var(--full) * .92); padding: 24px 28px; border: 0; border-radius: 32px; color: var(--ink); background: var(--ground); box-shadow: 0 0 0 1px var(--line), 0 40px 120px #000a; overflow: auto; }
+.sheet::backdrop { background: #000a; }
+.sheet[open] { display: grid; gap: 14px; }
+.sheet h2 { font-size: clamp(32px, 4vw, 46px); }
+#ask { width: min(94vw, 520px); }
+
+@media (max-width: 620px) {
+  .sheet { padding: 20px 18px; border-radius: 26px; }
+}
