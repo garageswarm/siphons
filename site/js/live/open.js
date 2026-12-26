@@ -33,7 +33,7 @@ export async function openLive({ ink, coin, siphons, table, sea, show, toast, go
       if (!wallet || rising) return { text: rising ? 'They are on the way up.' : 'Looking into your wallet.' };
       const whole = Math.floor(change + wallet.loose);
       return whole ? { text: (whole === 1 ? 'One of your coins is' : whole + ' of your coins are') + (whole === 1 ? ' not a creature yet.' : ' not creatures yet.') + ' Every whole one brings one up, any of the 151.', act: { label: 'Bring up ' + whole, does: deeds.bringUp } }
-        : { text: 'Nobody is here yet. Buy coins on Hookit, any amount, and every whole one brings up a creature.', act: hookit('Buy on Hookit') };
+        : { text: 'Nobody is here yet. Buy any amount on Hookit with this same wallet, and every whole coin brings up a creature.', act: hookit('Buy on Hookit') };
     },
     more: {
       missing(kind) { const href = world.marketUrl(kind); return [{ label: 'Look for one on OpenSea', href, off: !href }]; },

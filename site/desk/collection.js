@@ -12,6 +12,8 @@ function siphons(table) {
     pathsOf: at => ({ paths: Object.fromEntries(numbers.map(number => [number, at(number)])) }),
     pictures: { card: 'coin.jpg', image: 'coin.jpg', banner_image: 'banner.jpg' },
     about: count => 'One of ' + count + ' of its kind, among 151 species and 10,000 creatures. Every whole SIPHON coin brings up one of them at random. Trading pays HKT to everyone who holds, and the more species you have, the deeper you get paid.',
+    // How rare somebody is should count the species once, and not once more for everything that follows from it.
+    rarity: { traits: ['Zone', 'Species number', 'Meters down', 'Of its kind'].map(trait_type => ({ trait_type, mode: 'exclude' })) },
     says: '151 species from the deep, on Ink. 10,000 creatures, no two alike, all of them moving, and the deeper they live the fewer there are. Pyth drew who looks like what, and the code that draws them lies on Ink. Every whole SIPHON coin brings up one of them at random. Trading pays HKT to everyone who holds, and the more different species you have, the deeper you get paid. The fee on marketplaces goes to the holders, and nothing to whoever launched it. Art CC0.',
   };
 }
@@ -35,7 +37,8 @@ function pond() {
   };
 }
 
-/** table: see js/model/table.js. Returns { portraits: [{ key, row, title }], pathsOf(at), pictures, about(count), says }. pathsOf says which number
-    in the folder leads to which portrait, and what is shown for all others. pictures: files in desk/pictures, of the coin and of the page
-    that marketplaces make. about: what they say of each creature, says: of all of them. */
+/** table: see js/model/table.js. Returns { portraits: [{ key, row, title }], pathsOf(at), pictures, about(count), says, rarity }. pathsOf says
+    which number in the folder leads to which portrait, and what is shown for all others. pictures: files in desk/pictures, of the coin
+    and of the page that marketplaces make. about: what they say of each creature, says: of all of them. rarity: what they leave out when
+    they rank them, in the words of https://docs.opensea.io/docs/contract-level-metadata */
 export const collectionOf = (plan, table) => plan.real ? siphons(table) : pond();

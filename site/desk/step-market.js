@@ -1,5 +1,6 @@
-// Step five: marketplaces have to pay the fee, and the page on OpenSea says where to. For the test coin also buying one,
-// rerolling it and selling it back.
+// Step five: the page on OpenSea says where the fee goes, and marketplaces have to pay it. OpenSea has a button of its own for
+// the signature that makes it mandatory, so this step looks again whenever somebody comes back from there. For the test coin
+// also buying one, rerolling it and selling it back.
 import { el, fill } from '../js/lib/dom.js';
 import { createCoin } from '../js/ink/coin.js';
 import { coinUrl, collectionUrl, itemUrl } from '../js/ink/network.js';
@@ -10,6 +11,7 @@ import { trades } from '../js/live/trades.js';
 import { enforcing } from './launch.js';
 import { createSession } from './session.js';
 
+const STUDIO = 'https://opensea.io/studio'; // where the wallet that owns a collection sets it up
 const STEPS = [['The fee', 'Lets only those marketplace sales through that pay it. You can turn that off and on again at any time, and nothing else.']];
 const link = (href, text) => el('a', { href, target: '_blank', rel: 'noopener' }, text);
 
@@ -24,20 +26,26 @@ export function createMarketStep(desk) {
   }
   const row = (name, text) => el('div', {}, el('span', {}, el('small', {}, name), text), el('button', { class: 'btn', onclick: () => desk.copy(text) }, 'Copy'));
 
+  addEventListener('focus', () => { if (desk.state && !desk.state.enforced && !session.signing) desk.look(); });
+
+  /** What there is to do on OpenSea, in the words that are on its buttons. */
+  const clicks = () => el('ol', { class: 'clicks' },
+    el('li', {}, 'A few minutes after the first creature has come up, OpenSea has ', link(collectionUrl(desk.creatures), 'the page'), ', with the name, the words and the pictures.'),
+    el('li', {}, 'Open ', link(STUDIO, 'OpenSea Studio'), ' with the launch wallet and pick ' + plan.name + '. If it is not there yet, press Check linked wallets and link the launch wallet.'),
+    el('li', {}, 'Go to Creator Earnings and press Add earnings payout address and percentage. Put in this address, never your own wallet, and 5%.', el('div', { class: 'copies' }, row('Where the fee goes', booth), row('How much', '5'))),
+    el('li', {}, 'Press Enforce earnings there and sign. If OpenSea does not show that button, use the one below. It is the same signature.'));
+
   function draw() {
     const { state, launched, creatures, rpc } = desk;
     if (state && !booth) createSiphons({ rpc, address: creatures, coin: launched }).then(siphons => { booth = siphons.booth; draw(); }).catch(() => {});
     fill(body,
-      el('p', { class: 'soft' }, '5% of every sale on OpenSea go to the holders. It takes one signature here and a few clicks there. Do one right after the other, because in between nobody can buy one there. The coin itself trades without either.'),
+      el('p', { class: 'soft' }, '5% of every sale on OpenSea buys HKT for the holders. A contract takes it in, does the buying and sends the HKT to the pots. Nobody can take anything out of there, and none of it passes through your wallet. It takes a few clicks on OpenSea and one signature, once.'),
+      state && booth && clicks(),
       state && session.signatures([state.enforced]),
       state && !state.enforced && el('button', { class: 'btn main', disabled: session.signing, onclick: enforce }, 'Make the fee mandatory'),
-      state && [
-        el('p', {}, 'OpenSea makes the page by itself a few minutes after the first creature has come up, with the name, the words and the pictures. Open it, connect the launch wallet, and go to Edit details and Earnings. Put in this address and 5%, and press Turn on enforced earnings.'),
-        booth && el('div', { class: 'copies' }, row('Where the fee goes', booth), row('How much', '5')),
-        el('p', {}, link(collectionUrl(creatures), 'The page on OpenSea'), ', ', link(coinUrl(launched.token), 'the coin on Hookit'), plan.real && [', ', link('../', 'the site')], '.'),
-      ],
+      state && el('p', {}, link(coinUrl(launched.token), 'The coin on Hookit'), plan.real && [', ', link('../', 'the site')], '.'),
       state && trial?.draw(),
-      state?.enforced && plan.real && el('p', { class: 'news' }, 'That is all. Nothing else needs you.'),
+      state?.enforced && plan.real && el('p', { class: 'news' }, 'That was the last signature. Once the address and the 5% are in at OpenSea too, nothing else needs you.'),
       session.remark());
   }
   return { title: plan.real ? 'Marketplaces' : 'Marketplaces, and how it trades', body, draw, get done() { return !!desk.state?.enforced; } };

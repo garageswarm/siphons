@@ -13,8 +13,8 @@ const digest = async octets => new Uint8Array(await crypto.subtle.digest('SHA-25
 
 const COLLECTION = 'collection.json'; // where a marketplace looks for the page about all of them
 
-/** portraits, pathsOf, pictures, about and says: see collection.js. words: what Hookit's page says about the coin. */
-export async function createArt({ store, portraits, pathsOf, pictures, about, says, words }) {
+/** portraits, pathsOf, pictures, about, says and rarity: see collection.js. words: what Hookit's page says about the coin. */
+export async function createArt({ store, portraits, pathsOf, pictures, about, says, rarity, words }) {
   let jwk = await store.get('key');
   if (!jwk) await store.set('key', jwk = await createKey());
   const arweave = await createArweave(jwk);
@@ -30,7 +30,7 @@ export async function createArt({ store, portraits, pathsOf, pictures, about, sa
   }
   // What is said about all of them can change without the portraits having to go up again.
   const print = base64url(await digest(utf8(prints.join()))), shown = await Promise.all(Object.entries(pictures).map(async ([name, file]) => [name, await octetsOf(file)]));
-  const edition = base64url(await digest(utf8(JSON.stringify([await Promise.all(shown.map(async ([name, octets]) => [name, base64url(await digest(octets))])), says, words]))));
+  const edition = base64url(await digest(utf8(JSON.stringify([await Promise.all(shown.map(async ([name, octets]) => [name, base64url(await digest(octets))])), says, rarity, words]))));
   const files = portraits.length * 3 + shown.length + 3; // the page about all of them, the folder and the card of the coin
   const done = await store.all(print + ':');
   const keep = async (name, id) => { done.set(name, id); await store.set(print + ':' + name, id); };
@@ -72,7 +72,7 @@ export async function createArt({ store, portraits, pathsOf, pictures, about, sa
       if (stopped()) return false;
       const { paths, fallback } = pathsOf(key => done.get('portrait ' + key)), urls = {}, said = json => arweave.sign(utf8(JSON.stringify(json)), TYPES.words);
       for (const [name, octets] of shown) urls[name] = GATEWAY + await once('picture ' + name, () => arweave.sign(octets, TYPES.picture));
-      const { card, ...page } = urls, whole = await once('page', () => said({ name: words.name, description: says, ...page, ...words.website && { external_link: words.website } }));
+      const { card, ...page } = urls, whole = await once('page', () => said({ name: words.name, description: says, ...page, ...words.website && { external_link: words.website }, ...rarity && { rarity } }));
       await once('folder', () => arweave.sign(folderOf({ paths: { ...paths, [COLLECTION]: whole }, fallback }), FOLDER_TYPE));
       // The coin carries the address of its card for good.
       await once('card', () => said({ ...words, image: card }));

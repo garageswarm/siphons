@@ -31,6 +31,10 @@
 .signatures .now { box-shadow: 0 0 0 2px var(--lamp); }
 .signatures .done b { color: var(--lamp); }
 .signatures small { font-size: 15px; color: var(--soft); min-height: 1.4em; }
+.clicks { display: grid; gap: 12px; width: 100%; margin: 0; padding-left: 1.5em; list-style: decimal; }
+.clicks li { padding-left: 4px; }
+.clicks li::marker { color: var(--lamp); font-weight: 750; }
+.clicks .copies { margin-top: 12px; }
 .covers { display: grid; gap: 14px; width: 100%; }
 .covers input { flex: 1 1 240px; min-width: 0; padding: 12px 18px; border-radius: 999px; background: var(--ground); }
 .covers input::placeholder { color: var(--soft); }
