@@ -2,8 +2,6 @@
 
 #species { --room: calc(var(--tall) - var(--bar) - var(--foot) - 124px); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 28px; align-items: center; }
 .wall { grid-column: 1 / -1; position: relative; min-height: var(--room); margin-top: 12px; }
-/* The lens can push somebody up to here. */
-.wall-say, .wall-acts { position: relative; z-index: 30; }
 .wall > .room { position: absolute; inset: 0 0 auto; height: var(--room); visibility: hidden; pointer-events: none; }
 
 /* ---- what stands above it */
@@ -23,30 +21,34 @@
 
 /* ---- who hangs there */
 .one { position: absolute; left: var(--x); top: var(--y); width: var(--size); line-height: 1.15; text-align: center; }
-.one-art { position: relative; display: block; aspect-ratio: 1; scale: var(--swells, 1); }
-.one-art img { width: 100%; height: 100%; transition: filter .5s, opacity .5s; }
-/* In the light they move. Your own ones always do. */
-.one:is(.lit, .caught.awake) .one-art img { animation: drift 7s ease-in-out var(--late) infinite alternate; }
-.again { position: absolute; right: 2%; top: 2%; min-width: 19px; padding: 0 5px; border-radius: 10px; background: var(--lamp); color: var(--lamp-ink); font: 700 12px/19px var(--text); }
+/* Whoever somebody points at comes a little closer, and nobody else moves. Each one lies on a layer of its own and is drawn as
+   large as it gets, so nothing has to be drawn again for that, neither it nor its neighbours. */
+.wall { --closer: 1.22; }
+.wall.named { --closer: 1.06; }
+.one-art { position: relative; display: block; width: calc(100% * var(--closer)); margin: calc(50% - 50% * var(--closer)); aspect-ratio: 1; scale: calc(1 / var(--closer)); transition: scale .16s ease-out; will-change: scale; }
+@media (hover: hover) { .one:hover { z-index: 3; } .one:hover .one-art { scale: 1; } }
+.one:focus-visible { z-index: 3; }
+.one-art img { width: 100%; height: 100%; transition: filter .2s, opacity .2s; }
+/* Your own ones are alive. */
+.one.caught .one-art img { animation: drift 7s ease-in-out var(--late) infinite alternate; }
+.again { position: absolute; right: 2%; top: 2%; min-width: calc(19px * var(--closer)); padding: 0 5px; border-radius: 1em; background: var(--lamp); color: var(--lamp-ink); font: 700 calc(12px * var(--closer))/1.58 var(--text); }
 .again:empty { display: none; }
 
-/* The words: below each one where there is room for them, and else only for whoever the light is on. */
-.one-say { position: absolute; z-index: 2; left: 50%; top: calc(50% + 50% * var(--swells, 1)); translate: -50% 0; width: max-content; opacity: 0; transition: opacity .16s; pointer-events: none; text-shadow: 0 0 16px var(--ground), 0 0 5px var(--ground), 0 0 2px var(--ground); }
+/* The words: below each one where there is room for them, and else only for whoever somebody points at. */
+.one-say { position: absolute; z-index: 2; left: 50%; top: calc(50% + 50% * var(--closer)); translate: -50% 0; width: max-content; padding: 4px 11px 6px; border-radius: 13px; background: color-mix(in oklab, var(--ground) 88%, transparent); opacity: 0; transition: opacity .16s; pointer-events: none; }
 .one-say b { display: block; font: 400 18px/1.1 var(--display); }
 .one-say small { display: block; font-size: 14px; font-weight: 600; color: var(--soft); }
 .one.caught .one-say small { color: var(--lamp); }
 .one[data-side=left] > .one-say { left: 0; translate: 0 0; text-align: left; }
 .one[data-side=right] > .one-say { left: auto; right: 0; translate: 0 0; text-align: right; }
 .one:is(:focus-visible, :hover) > .one-say { opacity: 1; }
-@media (hover: hover) { .one.closest > .one-say { opacity: 1; } .named .one:hover .one-art { scale: 1.07; } }
-.named .one > .one-say { left: 0; right: 0; width: auto; translate: 0 0; opacity: 1; text-align: center; }
+.named .one > .one-say { left: 0; right: 0; width: auto; padding: 0; background: none; translate: 0 0; opacity: 1; text-align: center; }
 .named .one-say :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .named .one-say b { font-size: clamp(15px, calc(var(--size) * .115), 24px); }
 
-/* With a log, whoever you have not caught is only a shape, until the light falls on it. */
+/* With a log, whoever you have not caught is only a shape, until somebody points at it. */
 .shapes .one:not(.caught) .one-art img { filter: brightness(0) invert(1); opacity: .15; }
-.shapes .one.lit:not(.caught) .one-art img { filter: brightness(.85) invert(0); opacity: .6; }
-.shapes .one:not(.caught):is(.closest, :hover, :focus-visible) .one-art img { filter: none; opacity: 1; }
+.shapes .one:not(.caught):is(:hover, :focus-visible) .one-art img { filter: none; opacity: 1; }
 .one.new .one-art { animation: found 1.8s ease-out; border-radius: 50%; }
 @keyframes found { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--lamp) 70%, transparent), 0 0 90px 30px color-mix(in oklab, var(--lamp) 55%, transparent); background: color-mix(in oklab, var(--lamp) 40%, transparent); } 100% { box-shadow: 0 0 0 60px transparent, 0 0 90px 30px transparent; background: transparent; } }
 

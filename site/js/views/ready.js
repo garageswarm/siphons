@@ -18,7 +18,7 @@ function calendar() {
 /** purse(address): resolves to { ETH, HKT } on Ink. */
 export function createReady(section, { wallet, connect, purse }) {
   const title = el('h2', { tabindex: -1 }, 'Be ready on ' + new Date(OPENS).toLocaleString('en-US', { weekday: 'long' })), list = el('ol', { class: 'needs' });
-  const go = el('button', { class: 'btn main', onclick: async () => { await connect(); look(); } }), save = el('a', { class: 'btn', href: calendar(), download: 'siphons.ics' }, 'Put it in my calendar');
+  const go = el('button', { class: 'btn main', onclick: async () => { await connect(); look(); } }), save = el('a', { class: 'btn', href: calendar(), download: 'siphons.ics' }, 'Add to calendar');
   fill(section, title, el('p', { class: 'soft measure' }, 'It opens ' + moment(new Date(OPENS)) + ', your time. Whoever has these three things by then only has to press one button.'), list, el('div', { class: 'acts' }, go, save));
   let has = null;
 

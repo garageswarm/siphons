@@ -117,7 +117,7 @@ export function createTill(dialog, { world, table, deeds, connect }) {
     if (chosen && !chosen.every(number => state.numbers.includes(number))) chosen = null; // sold or thrown back meanwhile
     count = Math.max(Math.min(count, most()), selling && !held() ? 0 : 1); // others buy meanwhile
     const { busy, account, opening: { fee, left }, wallet, change } = state;
-    title.textContent = selling ? 'Sell' : 'Bring creatures up';
+    title.textContent = selling ? 'Sell' : 'Buy creatures';
     turn.textContent = selling ? 'Buy instead' : 'Sell instead';
     turn.hidden = !held() && change < .005;
     opening.hidden = selling || !left;
@@ -135,7 +135,7 @@ export function createTill(dialog, { world, table, deeds, connect }) {
     drawOdds();
     cost.textContent = said ? bySum ? part(said.coins) + (said.coins === 1 ? ' coin' : said.coins < 1 ? ' of a coin' : ' coins') : inMoney(said.given) : note || bySum && !sum ? '' : 'Asking the price';
     fine.textContent = note || (said ? wordsForCost() : bySum && !sum ? 'Type how much you want to spend. It does not have to be enough for a whole one.' : '');
-    go.textContent = !account ? 'Connect a wallet' : selling ? (chosen ? 'Sell it' : !held() ? 'Sell it' : everything() ? 'Sell everything' : 'Sell ' + plural(count, 'creature')) : bySum ? 'Buy for ' + (sum ? inMoney(sum) : '…') : 'Bring up ' + count;
+    go.textContent = !account ? 'Connect a wallet' : selling ? (chosen ? 'Sell it' : !held() ? 'Sell it' : everything() ? 'Sell everything' : 'Sell ' + plural(count, 'creature')) : bySum ? 'Buy for ' + (sum ? inMoney(sum) : '…') : 'Buy ' + count;
     go.disabled = busy || !!account && (bySum && !sum || selling && !said);
   }
 

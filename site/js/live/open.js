@@ -24,7 +24,7 @@ export async function openLive({ ink, coin, siphons, table, sea, toast, share, r
       missing(kind) { const href = world.marketUrl(kind); return [{ label: 'Look for one on OpenSea', href, off: !href }]; },
       own: number => [{ label: 'Sell its coin', does: () => till.sell([number]) }, { label: 'On OpenSea', href: world.itemUrl(number) }],
       any: number => world.look().water.held[number] ? [{ label: 'On OpenSea', href: world.itemUrl(number) }] : [],
-      get: { label: 'Get more', does: till.buy },
+      get: { label: 'Buy more', does: till.buy },
     },
     underPots: () => 'Half of what is in the first pot comes out within a day, and half of a deep one within ten days.',
     views: [till, createFacts({ list: $('#facts'), links: $('#links'), proof: $('#proof') }, { world, toast })],

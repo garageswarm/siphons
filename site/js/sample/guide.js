@@ -18,7 +18,7 @@ export function guide({ logged, rising, day, log, back, others, fromPots, earned
     title: whole ? 'All ' + KINDS + ' species' : log.size + ' of ' + KINDS + ' species', counts: true,
     text: coins(fromPots) + ' HKT a day, about ' + dollars(fromPots * price) + (earned ? '. ' + coins(earned) + ' HKT so far.' : '.')
       + (others && next ? ' ' + plural(back.length, 'double') + '.' : next && !earned ? ' ' + (next - log.size) + ' more for the next pot.' : ''),
-    aside: [{ label: 'Show it around', does: share }, { label: 'Start over', does: world.startOver }],
+    aside: [{ label: 'Share', does: share }, { label: 'Start over', does: world.startOver }],
     acts: [
       { ...more, main: !others && !whole && !day },
       { label: 'A day later', does: deeds.day, main: !others && (!!day || whole) },

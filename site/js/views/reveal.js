@@ -119,7 +119,7 @@ export function createReveal(dialog, { world, table, deeds, share, get, toast })
     end.classList.toggle('sole', numbers.length === 1);
     fill(end, numbers.length === 1 ? sole(numbers[0], !!fresh.length, pots) : several(rarest, new Set(fresh.map(speciesOf)).size, isNew, pots), el('div', { class: 'acts' },
       others > 0 && el('button', { class: 'btn main', onclick: leave(() => deeds.reroll(back)) }, 'Throw ' + (back.length === 1 ? 'a double' : back.length + ' doubles') + ' back for ' + (others === 1 ? 'another' : others + ' others')),
-      el('button', { class: 'btn' + (others ? '' : ' main'), onclick: leave(get.does) }, get.label), el('button', { class: 'btn', onclick: leave(share) }, 'Show it around'), el('button', { class: 'btn', onclick: leave(fresh.length ? () => deeds.show(speciesOf(fresh[0])) : null) }, 'Look around')));
+      el('button', { class: 'btn' + (others ? '' : ' main'), onclick: leave(get.does) }, get.label), el('button', { class: 'btn', onclick: leave(share) }, 'Share'), el('button', { class: 'btn', onclick: leave(fresh.length ? () => deeds.show(speciesOf(fresh[0])) : null) }, 'Look around')));
   }
   const inAll = number => SPECIES[speciesOf(number)].count;
 

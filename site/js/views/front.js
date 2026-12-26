@@ -25,7 +25,7 @@ export function createFront(when, button, { live }) {
       const lines = live ? now(state) : before();
       refresh(when, lines);
       when.hidden = !lines.length;
-      button.textContent = live ? 'Bring one up' : state.logged ? 'Look at your log' : 'Try it with pretend coins';
+      button.textContent = live ? 'Buy one' : state.logged ? 'Look at your log' : 'Try it with pretend coins';
       button.hidden = false;
     },
   };

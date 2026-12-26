@@ -143,7 +143,7 @@
     <!-- /logo -->
   </a>
   <nav class="ways" id="ways" aria-label="Pages">
-    <a href="#species">The 151</a><a href="#portraits">Portraits</a><a href="#write">Write</a><a href="#pots">Pots</a><a href="#how">How<span> it works</span></a><a href="#answers">Answers</a>
+    <a href="#species">The 151</a><a href="#portraits">Gallery</a><a href="#write">Font</a><a href="#pots">Rewards</a><a href="#how">How<span> it works</span></a><a href="#faq">FAQ</a>
   </nav>
   <div class="door" id="door"></div>
 </header>
@@ -169,7 +169,7 @@
 
 <section class="page" id="species" data-title="The 151" hidden></section>
 
-<section class="page" id="portraits" data-title="Portraits" hidden>
+<section class="page" id="portraits" data-title="Gallery" hidden>
   <div class="aside">
     <h2 tabindex="-1">10,000 portraits, no two alike</h2>
     <p class="soft">Every species can come with every skin, crown and pair of eyes, the rarest species too. If you do not like how yours looks, reroll it, and another one of its kind comes up instead.</p>
@@ -179,12 +179,12 @@
       <label>Number<span><input id="find-number" inputmode="numeric" autocomplete="off" placeholder="1 to 10,000"><button class="btn">Look it up</button></span></label>
     </form>
     <p class="soft" id="found" aria-live="polite"></p>
-    <button class="btn main" id="deal">Deal twelve more</button>
+    <button class="btn main" id="deal">Show twelve more</button>
   </div>
   <div class="frame"><div class="hand fits" id="hand"></div></div>
 </section>
 
-<section class="page" id="pots" data-title="Pots" hidden>
+<section class="page" id="pots" data-title="Rewards" hidden>
   <h2 tabindex="-1">One pot for everybody, five for the deep</h2>
   <p class="soft measure">60% of the HKT that comes in here goes to every creature alike. The rest fills five deep pots. With enough different species in one wallet you open them, and then every creature in it gets a share. They pay out slowly, by the hour, so nobody has to be first.</p>
   <ol class="pots" id="pot-list"></ol>
@@ -220,25 +220,25 @@
   </section>
 </section>
 
-<section class="page" id="answers" data-title="Answers" hidden>
-  <h2 tabindex="-1">Good to know</h2>
-  <div class="answers" id="answer-list">
-    <details name="answers" open><summary>How does the draw work?</summary><div><h3 aria-hidden="true">How does the draw work?</h3><p>Pyth sends a random number for every dive, about three seconds after your purchase has gone through. By then nobody can take it back. Every creature in the water is equally likely, so nobody can see who is next, pick a moment or skip a bad draw. Who looks like what was settled before the launch, by Pyth as well.</p></div></details>
-    <details name="answers"><summary>What does a reroll cost?</summary><div><h3 aria-hidden="true">What does a reroll cost?</h3><p>Every creature that goes back burns a twentieth of a coin, plus a few cents for the draw. That is what keeps scripts from sifting through the water for free. In the first ten minutes it costs more: it starts at 95% of a coin and sinks to 5%.</p></div></details>
-    <details name="answers"><summary>What if everybody comes at once?</summary><div><h3 aria-hidden="true">What if everybody comes at once?</h3><p>Then nobody has to hurry. A buy in the first second pays a fee of 93%, and that sinks to the normal 3% within ten minutes. More than half of what this brings in goes to holders, the pots and the pool. One trade can never take more than 1% of all coins.</p></div></details>
-    <details name="answers"><summary>Do I have to buy a whole one?</summary><div><h3 aria-hidden="true">Do I have to buy a whole one?</h3><p>No, any amount works. Parts of a coin wait for you here, and as soon as they make a whole one, a creature comes up. You can pay in ETH or in HKT.</p></div></details>
-    <details name="answers"><summary>How do I get ETH onto Ink?</summary><div><h3 aria-hidden="true">How do I get ETH onto Ink?</h3><p>Ink is Kraken’s own network. When you withdraw ETH from Kraken, pick the network called ETH, Ink. The other one, kETH, is a different token that pays for nothing here. From any other network <a href="https://support.kraken.com/articles/bridge-coins-on-ink" target="_blank" rel="noopener">a bridge</a> brings ETH over within minutes.</p></div></details>
-    <details name="answers"><summary>I bought the coin on Hookit. Now what?</summary><div><h3 aria-hidden="true">I bought the coin on Hookit. Now what?</h3><p>Coins earn HKT as they are. Connect your wallet here, and every whole one can become a creature with one press. A creature earns at least as much as a coin, and it counts for the deep pots.</p></div></details>
-    <details name="answers"><summary>Can somebody cheat the pots?</summary><div><h3 aria-hidden="true">Can somebody cheat the pots?</h3><p>A creature counts in one wallet at a time, and only for as long as it is there. Moving creatures around earns nothing extra, and neither does turning up for a moment. A second wallet is a second log that starts at zero, so spreading creatures over several can only cost you.</p></div></details>
-    <details name="answers"><summary>Can everybody catch all 151?</summary><div><h3 aria-hidden="true">Can everybody catch all 151?</h3><p>No. The rarest species has 16 creatures. When all of a kind are held, somebody has to sell you theirs, or throw one back.</p></div></details>
-    <details name="answers"><summary>How do I sell?</summary><div><h3 aria-hidden="true">How do I sell?</h3><p>Sell the creature on OpenSea, where 5% go to the holders. Or sell its coin right here: the creature goes back into the water, which burns a twentieth of the coin. What you have earned stays yours.</p></div></details>
-    <details name="answers"><summary>What may I do with mine?</summary><div><h3 aria-hidden="true">What may I do with mine?</h3><p>Whatever you like. The art is CC0, so nobody has to ask, not even for a shirt or a shop. Every creature has a card with its portrait to save. And there is a font in which you <a href="#write">write with all 151 of them</a>.</p></div></details>
-    <details name="answers"><summary>Who runs this?</summary><div><h3 aria-hidden="true">Who runs this?</h3><p>Nobody. Nobody can change the contract with the creatures, stop it, or take out what is not theirs. <span id="proof"></span></p></div></details>
-    <details name="answers"><summary>What can go wrong?</summary><div><h3 aria-hidden="true">What can go wrong?</h3><p>The price can fall to almost nothing, and HKT moves too. The contract that holds the creatures and their coins is new. AI agents have attacked and <a href="https://github.com/garageswarm/siphons/tree/main/audits" target="_blank" rel="noopener">audited it</a>, and what they found is fixed, but no firm of auditors has looked at it. Trades run through Hookit’s contracts, so Hookit could stop or redirect what trading pays, and the draws run through Pyth. Only use what you can afford to lose.</p></div></details>
+<section class="page" id="faq" data-title="FAQ" hidden>
+  <h2 tabindex="-1">FAQ</h2>
+  <div class="faq">
+    <details name="faq" open><summary>How does the draw work?</summary><div><h3 aria-hidden="true">How does the draw work?</h3><p>Pyth sends a random number for every dive, about three seconds after your purchase has gone through. By then nobody can take it back. Every creature in the water is equally likely, so nobody can see who is next, pick a moment or skip a bad draw. Who looks like what was settled before the launch, by Pyth as well.</p></div></details>
+    <details name="faq"><summary>What does a reroll cost?</summary><div><h3 aria-hidden="true">What does a reroll cost?</h3><p>Every creature that goes back burns a twentieth of a coin, plus a few cents for the draw. That is what keeps scripts from sifting through the water for free. In the first ten minutes it costs more: it starts at 95% of a coin and sinks to 5%.</p></div></details>
+    <details name="faq"><summary>What if everybody comes at once?</summary><div><h3 aria-hidden="true">What if everybody comes at once?</h3><p>Then nobody has to hurry. A buy in the first second pays a fee of 93%, and that sinks to the normal 3% within ten minutes. More than half of what this brings in goes to holders, the pots and the pool. One trade can never take more than 1% of all coins.</p></div></details>
+    <details name="faq"><summary>Do I have to buy a whole one?</summary><div><h3 aria-hidden="true">Do I have to buy a whole one?</h3><p>No, any amount works. Parts of a coin wait for you here, and as soon as they make a whole one, a creature comes up. You can pay in ETH or in HKT.</p></div></details>
+    <details name="faq"><summary>How do I get ETH onto Ink?</summary><div><h3 aria-hidden="true">How do I get ETH onto Ink?</h3><p>Ink is Kraken’s own network. When you withdraw ETH from Kraken, pick the network called ETH, Ink. The other one, kETH, is a different token that pays for nothing here. From any other network <a href="https://support.kraken.com/articles/bridge-coins-on-ink" target="_blank" rel="noopener">a bridge</a> brings ETH over within minutes.</p></div></details>
+    <details name="faq"><summary>I bought the coin on Hookit. Now what?</summary><div><h3 aria-hidden="true">I bought the coin on Hookit. Now what?</h3><p>Coins earn HKT as they are. Connect your wallet here, and every whole one can become a creature with one press. A creature earns at least as much as a coin, and it counts for the deep pots.</p></div></details>
+    <details name="faq"><summary>Can somebody cheat the pots?</summary><div><h3 aria-hidden="true">Can somebody cheat the pots?</h3><p>A creature counts in one wallet at a time, and only for as long as it is there. Moving creatures around earns nothing extra, and neither does turning up for a moment. A second wallet is a second log that starts at zero, so spreading creatures over several can only cost you.</p></div></details>
+    <details name="faq"><summary>Can everybody catch all 151?</summary><div><h3 aria-hidden="true">Can everybody catch all 151?</h3><p>No. The rarest species has 16 creatures. When all of a kind are held, somebody has to sell you theirs, or throw one back.</p></div></details>
+    <details name="faq"><summary>How do I sell?</summary><div><h3 aria-hidden="true">How do I sell?</h3><p>Sell the creature on OpenSea, where 5% go to the holders. Or sell its coin right here: the creature goes back into the water, which burns a twentieth of the coin. What you have earned stays yours.</p></div></details>
+    <details name="faq"><summary>What may I do with mine?</summary><div><h3 aria-hidden="true">What may I do with mine?</h3><p>Whatever you like. The art is CC0, so nobody has to ask, not even for a shirt or a shop. Every creature has a card with its portrait to save. And there is a font in which you <a href="#write">write with all 151 of them</a>.</p></div></details>
+    <details name="faq"><summary>Who runs this?</summary><div><h3 aria-hidden="true">Who runs this?</h3><p>Nobody. Nobody can change the contract with the creatures, stop it, or take out what is not theirs. <span id="proof"></span></p></div></details>
+    <details name="faq"><summary>What can go wrong?</summary><div><h3 aria-hidden="true">What can go wrong?</h3><p>The price can fall to almost nothing, and HKT moves too. The contract that holds the creatures and their coins is new. AI agents have attacked and <a href="https://github.com/garageswarm/siphons/tree/main/audits" target="_blank" rel="noopener">audited it</a>, and what they found is fixed, but no firm of auditors has looked at it. Trades run through Hookit’s contracts, so Hookit could stop or redirect what trading pays, and the draws run through Pyth. Only use what you can afford to lose.</p></div></details>
   </div>
 </section>
 
-<section class="page" id="write" data-title="Write" hidden>
+<section class="page" id="write" data-title="Font" hidden>
   <div class="aside">
     <h2 tabindex="-1">Write with them</h2>
     <p class="soft">Type the name of any of the 151, and it stands there. Two krakens work too.</p>

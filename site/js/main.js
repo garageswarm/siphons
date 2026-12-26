@@ -47,13 +47,12 @@ let table = null, card = null;
 const home = createHome($('#deep'), $('#tide'), { lamp, onPick: kind => card?.openKind(kind) });
 const show = createShow($('#share'), { toast });
 let share = null, reveal = null;
-const sea = createSea($('#species'), { about: number => table.about(number), onPick: (kind, number) => card?.openKind(kind, number), go: name => pages.go(name), share: () => share(), lamp });
+const sea = createSea($('#species'), { about: number => table.about(number), onPick: (kind, number) => card?.openKind(kind, number), go: name => pages.go(name), share: () => share() });
 const write = createWrite({ paper: $('#paper'), text: $('#words'), make: $('#write-picture'), other: $('#write-other'), font: $('#write-font') }, { show, water, toast });
 const pages = createPages($$('.page'), $$('#ways a'));
 pages.turned.on(({ page, from }) => {
   if (from) water.ripple(from);
   lamp.set(page === 'home' ? { dark: AT_HOME, way: home.way } : { dark: 0 });
-  if (page === 'species') sea.enter(); else sea.leave();
   if (page === 'write') write.enter();
 });
 pages.start();

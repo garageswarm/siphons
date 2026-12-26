@@ -7,10 +7,10 @@ import { KINDS } from '../model/species.js';
 /** Resolves to { title, text, acts, aside, echoes, counts }. An act is { label, does, main, off }. echoes: the first page offers the same
     right now. */
 export function guide({ numbers, log, account, wallet, change, rising, late, overdue, toll, back, others, fromPots, dollars: price }, { deeds, till, leave, share }) {
-  const get = main => ({ label: numbers.length ? 'Get more' : 'Bring one up', does: till, main });
+  const get = main => ({ label: numbers.length ? 'Buy more' : 'Buy one', does: till, main });
   if (!account) return { title: 'How deep are you?', text: 'One coin brings up one creature, any of the 151.', echoes: true, acts: [get(true)] };
 
-  const aside = [numbers.length > 0 && { label: 'Show it around', does: share }, { label: 'Leave ' + short(account), does: leave }].filter(Boolean);
+  const aside = [numbers.length > 0 && { label: 'Share', does: share }, { label: 'Disconnect ' + short(account), does: leave }].filter(Boolean);
   if (!wallet) return { title: 'Your log', text: 'Looking into your wallet.', aside, acts: [get(true)] };
   const waits = wallet.waiting > 0 && { label: 'Collect ' + coins(wallet.waiting) + ' HKT', does: deeds.collect };
   if (rising) return {

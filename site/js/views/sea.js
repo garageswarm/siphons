@@ -1,6 +1,6 @@
 // All 151 on one wall, from the surface down: the deeper they live the fewer there are, and the larger they hang. Without a log
-// everybody is in full color. With one, whoever you have caught is, and the others are shapes in the dark that wait for the
-// light. One can also look at one's own ones alone, or at the ones that are missing, or call somebody by name.
+// everybody is in full color. With one, whoever you have caught is, and the others are shapes in the dark, until somebody
+// points at them. One can also look at one's own ones alone, or at the ones that are missing, or call somebody by name.
 import { el, num, plural, refresh } from '../lib/dom.js';
 import { spell } from '../art/letters.js';
 import { cutout, face, lazy } from '../art/pictures.js';
@@ -10,7 +10,6 @@ import { ALL, KINDS, SPECIES, a, speciesOf } from '../model/species.js';
 import { createWall } from '../ui/wall.js';
 
 const WALL = { gap: 6, least: { point: 36, press: 46 }, most: 270, grows: 1.6, named: { from: 104, under: 46 } }; // see js/ui/wall.js
-const SWELLS = 1; // how much larger somebody small gets in the light, see js/ui/lamp.js
 const rarest = SPECIES.at(-1);
 
 /** One picture with its words. */
@@ -21,17 +20,15 @@ function createOne(source, onPick) {
 }
 
 /** about(number): what is known about a creature, see js/model/table.js. onPick(kind, number): somebody is pressed, and number
-    is which one of your own it is. go(name): opens this page. share(): makes a picture of the log. lamp: see js/ui/lamp.js. */
-export function createSea(page, { about, onPick, go, share, lamp }) {
+    is which one of your own it is. go(name): opens this page. share(): makes a picture of the log. */
+export function createSea(page, { about, onPick, go, share }) {
   const title = el('h2', { tabindex: -1 }), note = el('p', { class: 'soft' }), picks = el('div', { class: 'picks', role: 'group', 'aria-label': 'Who hangs here' }), box = el('div', { class: 'wall' });
   const seek = el('input', { type: 'search', class: 'seek', placeholder: 'Find one', 'aria-label': 'Find one of them by name', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search', maxlength: 40 });
   const showAround = el('button', { class: 'btn', onclick: share, hidden: true }, 'Make my poster');
   page.append(el('div', { class: 'wall-say' }, title, note), el('div', { class: 'wall-acts' }, seek, picks, showAround), box);
 
   const kinds = SPECIES.map(({ i }) => ({ ...createOne(() => face(i), () => onPick(i)), stands: 0 })), doubles = new Map(); // stands: which one of yours stands for its species. doubles: the others, by number
-  let open = false, swells = 0;
-  const wall = createWall(box, { ...WALL, changed(large, still) { swells = large || !still ? 0 : SWELLS; if (open) lamp.swell(swells); } });
-  lamp.watch(kinds.map(({ node }) => node));
+  const wall = createWall(box, WALL);
 
   let state = { logged: false, log: null, water: null, numbers: [] }, view = 'all', spotted = -1; // spotted: whoever was called last
   const cellOf = number => kinds[speciesOf(number)].stands === number ? kinds[speciesOf(number)] : doubles.get(number);
@@ -94,16 +91,7 @@ export function createSea(page, { about, onPick, go, share, lamp }) {
   });
   seek.addEventListener('keydown', ({ key }) => { const kind = spotted >= 0 ? spotted : named(seek.value)[0]; if (key === 'Enter' && kind >= 0) onPick(kind); });
 
-  /** Where the light goes over the wall as long as nobody leads it. */
-  function way(part) {
-    const { left, top, width, height } = box.getBoundingClientRect(), turn = 2 * Math.PI * part, high = Math.min(height, innerHeight - Math.max(top, 0));
-    return [left + width * (.5 - .4 * Math.cos(turn)), Math.max(top, 0) + high * (.5 - .32 * Math.sin(2 * turn))];
-  }
-
   return {
-    /** Somebody opens the page, or leaves it. */
-    enter() { open = true; lamp.set({ dark: 0, way, stays: true, swells }); },
-    leave() { open = false; },
     draw(next) {
       state = next;
       const { log, numbers } = state, spare = new Set(log.doubles.map(({ number }) => number));
@@ -115,7 +103,7 @@ export function createSea(page, { about, onPick, go, share, lamp }) {
       for (const [number, { node }] of doubles) if (!spare.has(number)) { node.remove(); doubles.delete(number); }
       for (const number of numbers) if (spare.has(number) && !doubles.has(number)) {
         const cell = createOne(() => cutout(about(number).row), () => onPick(speciesOf(number), number));
-        cell.node.classList.add('caught'); doubles.set(number, cell); lamp.watch([cell.node]);
+        cell.node.classList.add('caught'); doubles.set(number, cell);
       }
       hang();
     },

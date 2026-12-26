@@ -47,7 +47,7 @@ export function createExplorer({ species, trait, number, deal, found, hand }, { 
     shown = (more ? shown : 0) + next.length;
     found.textContent = words();
     deal.hidden = !!fitting && shown >= fitting.length;
-    deal.textContent = fitting ? 'Show more' : 'Deal twelve more';
+    deal.textContent = fitting ? 'Show more' : 'Show twelve more';
   }
 
   const ask = () => { fitting = fits(); show(false); };

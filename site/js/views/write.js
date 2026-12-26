@@ -45,7 +45,7 @@ export function createWrite({ paper, text, make, other, font }, { show, water, t
   other.addEventListener('click', () => { line = (line + 1) % LINES.length; put(LINES[line]); const { left, top, width, height } = paper.getBoundingClientRect(); water.ripple([left + width / 2, top + height / 2]); });
   make.addEventListener('click', () => {
     const words = text.value.trim() || LINES[line];
-    show({ heading: 'Show it around', name: 'siphons-says.png', alt: 'A picture that says: ' + words, words: 'Type the name of a sea creature and it comes up.', part: '#write', size: SIZE, make: () => pictureOf(words, { site: SITE }) });
+    show({ heading: 'Share it', name: 'siphons-says.png', alt: 'A picture that says: ' + words, words: 'Type the name of a sea creature and it comes up.', part: '#write', size: SIZE, make: () => pictureOf(words, { site: SITE }) });
   });
   if (FRAMED) font.addEventListener('click', event => { event.preventDefault(); toast('This is a preview. On the real page you can download it.'); });
   put(LINES[line]);
