@@ -1,7 +1,7 @@
 // The few things that differ from one place to another, and the facts about the launch.
 
 /** The wallet that launches the coin. The page follows the first coin with this ticker that this wallet launches for our
-    creatures, and no other. Until there is one, the page plays with made up coins. */
+    creatures, and no other. Until there is one, the page says that it is not live yet. */
 export const MAKER = '0x6a6536a9A883fC0f575fD0eE88957130F004DCD5';
 export const SYMBOL = 'SIPHON';
 

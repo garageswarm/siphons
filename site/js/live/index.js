@@ -1,8 +1,8 @@
-// Siphons on Ink: the coin, the creatures and the visitor's wallet as one world. It answers the same questions as the made up
-// one in js/sample (see js/model/world.js), only that here every move is a transaction that the visitor signs.
+// Siphons on Ink: the coin, the creatures and the visitor's wallet as one world, see js/model/world.js. Every move is a
+// transaction that the visitor signs.
 import { signal } from '../lib/signal.js';
-import { coins as written, ether } from '../lib/amounts.js';
-import { BRIDGE_HELP, itemUrl } from '../ink/network.js';
+import { part } from '../lib/amounts.js';
+import { coinUrl, itemUrl } from '../ink/network.js';
 import { carryOut, explain } from '../ink/sign.js';
 import { board, ranking } from '../model/board.js';
 import { readWater } from '../model/water.js';
@@ -12,15 +12,13 @@ import { createDives } from './dives.js';
 
 const FAST = 3000, STEADY = 7000, SLOWEST = 45000; // ms between two looks: while things move quickly, otherwise, and when Ink is overrun
 const LEAST = 1; // HKT that is worth a signature
-const SPARE = .25; // coins that are bought for rerolls at least, which is enough for five of them
-const DUST = 2e-9; // of a coin, so that rounding never leaves one short
-const AT_ONCE = 100; // creatures that come up with one signature at most
-const spare = slack => 1.25 + 4 * slack; // how much more HKT to allow than a purchase costs, because allowing it takes a signature of its own
-const BRIDGE = { href: BRIDGE_HELP, label: 'How to get ETH onto Ink' };
-const RAN = 'The price ran away before it landed. While it runs, buying for an amount is the surest way in.';
+const SPARE = .25; // of a coin that comes over from the wallet for rerolls at least, if there is that much, which is enough for five of them
+export const DUST = 2e-9; // of a coin, so that rounding never leaves one short
+const AT_ONCE = 100; // creatures that come up or go back with one signature at most
 
-/** say: tells the visitor how a move is going, see js/ink/sign.js. */
-export async function createLive({ ink, coin, siphons, table, say }) {
+/** say: tells the visitor how a move is going, see js/ink/sign.js. extra(inside): more moves for somebody who needs them, see
+    trades.js. */
+export async function createLive({ ink, coin, siphons, table, say, extra = () => ({}) }) {
   const { wallet } = ink, dives = createDives({ siphons }), changed = signal();
   let missed = 0, busy = false, ticket = 0; // missed: looks in a row that Ink did not answer
   let now = null, sea = null, purse = null; // at the last look: the coin, the creatures of everybody, and what the visitor has
@@ -77,65 +75,33 @@ export async function createLive({ ink, coin, siphons, table, say }) {
     return { many, up: many ? dives.expect({ who, dives: under, before, back }).then(async up => { await beat.now(); return up; }) : Promise.resolve([]) };
   }
 
-  /** What an order comes to right now. To buy: { money, many } creatures or { money, given } to spend, resolves to { coins,
-      many, given, draw }, draw being what the draw costs in ETH. To sell: { money, back, everything }, back being the creatures
-      to throw back, and everything whether the parts of coins go too, resolves to { coins, given }. */
-  async function quote({ money, many, given, back, everything }) {
-    const { change, toll } = look();
-    if (back) { const coins = back.length * (1 - toll) + (everything ? change : 0); return { coins, given: await coin.worthOf(coins, money) }; }
-    if (many) {
-      const coins = Math.max(many - change + DUST, 0), [cost, draw] = await Promise.all([coins && coin.costOf(coins, money), siphons.drawFor(many)]);
-      return { coins, many, given: cost, draw };
-    }
-    const coins = await coin.coinsFor(given, money), up = Math.floor(coins + change);
-    return { coins, many: up, given, draw: await siphons.drawFor(up) };
-  }
-
-  const tooLittle = (needed, has, money) => say('This takes ' + (money === 'HKT' ? written(needed) : ether(needed)) + ' ' + money + ', and this wallet has ' + (money === 'HKT' ? written(has) : ether(has)) + ' ' + money + ' on Ink.', money === 'ETH' ? { link: BRIDGE } : {});
-
-  async function buy(who, order) {
-    const { money } = order;
-    let [price, { has, allowedHkt }] = await Promise.all([quote(order), siphons.wallet(who)]);
-    const inEther = price.draw + (money === 'ETH' ? price.given : 0);
-    if (has.ETH < inEther) { tooLittle(inEther, has.ETH, 'ETH'); return null; }
-    if (money === 'HKT' && has.HKT < price.given) { tooLittle(price.given, has.HKT, 'HKT'); return null; }
-    if (money === 'HKT' && allowedHkt < price.given) {
-      if (!await sign(siphons.allowHkt(Math.min(price.given * (order.many ? spare(coin.slack()) : 1), has.HKT)))) return null;
-      price = await quote(order); // signing has taken a while
-    }
-    const { coins, given } = price;
-    // For a sum of money one takes whatever it brings, so there is room for a few more to come up than it looks like now.
-    const transaction = !coins ? siphons.dive(who, 0, order.many) : order.many ? siphons.buy(given, coins, order.many, money) : siphons.buy(given, coin.atLeast(coins), price.many + Math.ceil(price.many / 10) + 1, money);
-    const dive = await goDown(who, transaction, { late: RAN });
-    return dive && { ...dive, coins };
-  }
-
-  /** Rerolls burn a part of a coin. Whoever has nothing left over for that buys a little first, enough for a few more. */
+  /** Rerolls burn a part of a coin. What is left over here pays for that, and otherwise coins from the wallet do. */
   async function topUp(who, missing) {
-    const needed = missing + DUST, coins = Math.max(needed, SPARE), given = await coin.costOf(coins);
-    if (purse.has.ETH < given) { tooLittle(given, purse.has.ETH, 'ETH'); return false; }
-    if (!await sign(siphons.buy(given, needed, 0), RAN)) return false;
+    const needed = missing + DUST, { loose, allowed } = purse;
+    if (loose < needed) {
+      say('Whoever goes back burns ' + part(sea.toll) + ' of a coin, and you have too little left over for that. Any amount from Hookit will do.', { link: { href: coinUrl(coin.token), label: 'Get some on Hookit' } });
+      return false;
+    }
+    const coins = Math.min(Math.max(needed, SPARE), loose - DUST);
+    if (allowed < coins && !await sign(siphons.allow(coins)) || !await sign(siphons.dive(who, coins, 0))) return false;
     await see();
     return true;
   }
 
   await beat.now();
   return {
-    changed, look, see, coin, siphons, quote,
+    changed, look, see, coin, siphons,
     /** Nobody is looking any more. */
     stop: beat.stop,
     /** Somebody's creature of this kind on OpenSea, or '' while nobody has one. */
     marketUrl(kind) { const number = sea.water.heldOf(kind); return number ? itemUrl(siphons.address, number) : ''; },
     itemUrl: number => itemUrl(siphons.address, number),
+    of: async who => (await siphons.whoIsUp(who)).numbers,
     async board(many) {
       const { top, ...more } = board(ranking(await siphons.holders()), many, wallet.account);
       return { ...more, top: top.map(one => ({ ...one, name: one.who })) };
     },
 
-    /** Resolves to a dive that also says how many coins it has brought. */
-    buy: order => move(who => buy(who, order)),
-    /** Resolves to { coins, given }. */
-    sell: order => move(async who => { const price = await quote(order); return await sign(siphons.sell(order.back, order.everything ? null : price.coins, price.given, order.money)) ? price : null; }),
     reroll: back => move(async who => {
       const missing = () => 1 - back.length * (1 - sea.toll) - purse.change;
       if (missing() > DUST && !await topUp(who, missing())) return null;
@@ -146,11 +112,16 @@ export async function createLive({ ink, coin, siphons, table, say }) {
       return goDown(who, siphons.restyle(number), { back: [number] });
     }),
 
+    /** Throws these back and takes their coins out, with everything else that is left over here. Resolves to { coins }. */
+    takeOut: back => move(async who => { const coins = back.length * (1 - sea.toll) + purse.change; return await sign(siphons.surface(back, null, who)) ? { coins } : null; }),
+
     // ---- what only the real world has
-    /** Turns whole coins into creatures: those that are left over here, and those from the wallet. */
+    /** Turns whole coins into creatures: those that are left over here, and those from the wallet. What does not make a whole
+        one comes along, because rerolls need it. */
     bringUp: () => move(async who => {
-      const { change, loose, allowed } = purse, many = Math.min(Math.floor(change + loose + DUST), AT_ONCE), coins = Math.max(many - change + DUST, 0);
-      if (!many || coins && allowed < coins && !await sign(siphons.allow(coins))) return null;
+      const { change, loose, allLoose, allowed } = purse, whole = Math.floor(change + loose + DUST), many = Math.min(whole, AT_ONCE);
+      const [coins, needed] = many === whole ? [allLoose, loose] : Array(2).fill(Math.max(many - change + DUST, 0));
+      if (!many || !await siphons.isIntroduced() && !await sign(siphons.introduce()) || allowed < needed && !await sign(siphons.allow(coins))) return null;
       return goDown(who, siphons.dive(who, coins, many));
     }),
     /** Brings everything that waits for the visitor, which can take two signatures. Resolves to HKT. */
@@ -170,5 +141,6 @@ export async function createLive({ ink, coin, siphons, table, say }) {
     }),
     /** Calls off a dive that has not been answered for an hour. Resolves to true. */
     callOff: () => move(async who => { const transaction = await dives.callOff(who); return transaction && await sign(transaction, 'It has probably come by itself.') ? true : null; }),
+    ...extra({ rpc: ink.rpc, coin, siphons, say, look, move, sign, goDown }),
   };
 }

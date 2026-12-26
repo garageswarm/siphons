@@ -9,13 +9,16 @@
 .home-say { align-self: center; justify-self: center; display: grid; justify-items: center; gap: clamp(8px, calc(var(--tall) * .019), 18px); padding: 0 var(--gutter) calc(var(--tall) * .02); text-align: center; }
 .home-say h1 { font-size: min(9.6vw, calc(var(--tall) * .18), 164px); line-height: .88; max-width: 6.2em; padding-bottom: .13em; }
 .home-say .lede { max-width: 54ch; }
-/* Whoever has a log knows all that. */
-.logged .home-say .lede { display: none; }
+/* Whoever has connected a wallet knows all that. */
+.known .home-say .lede { display: none; }
 .home-say .acts { justify-content: center; margin-top: 6px; }
 .home-say .btn { min-height: 54px; padding: 0 28px; font-size: 18px; }
+.home-say .ca { color: var(--ink); }
 .when { font-weight: 650; color: var(--lamp); max-width: 52ch; }
 .when span { display: block; }
 .tide { font-size: 14px; color: var(--soft); }
+/* With a coin there are more important things to say. */
+.live .tide { display: none; }
 
 /* ---- who stands around, by the places in js/views/home.js, which also says how much a --u is */
 .deep { position: absolute; inset: 0; --u: calc(var(--tall) / 100); touch-action: none; }
@@ -32,7 +35,7 @@
 :is(.closest, .swimmer:focus-visible) > .who { opacity: 1; }
 
 /* ---- the last ones that came up, and the links that everybody looks for first */
-.home-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 32px; align-items: center; padding: 0 var(--gutter) 18px; }
+.home-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 32px; align-items: center; padding: 0 var(--gutter) 18px; min-height: 84px; }
 .latest { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; }
 .latest h2 { font-size: 18px; white-space: nowrap; }
 .strip li { flex: none; }
@@ -55,12 +58,17 @@
   .home-say { padding-bottom: 14px; }
   .low > .who { top: 97%; bottom: auto; }
   .low-too > .who { top: auto; bottom: 97%; }
+  .far-left > .who { left: 0; translate: 0 0; text-align: left; }
+  .far-right > .who { left: auto; right: 0; translate: 0 0; text-align: right; }
   .home-say h1 { font-size: min(15.6vw, calc(var(--tall) * .12), 132px); }
-  .home-foot { grid-template-columns: minmax(0, 1fr); padding-bottom: 12px; }
+  .home-foot { grid-template-columns: minmax(0, 1fr); padding-bottom: 12px; min-height: 0; }
   .links { justify-content: center; }
   .who b { font-size: 18px; }
 }
 @media (max-width: 700px) {
+  .home-say .ca-long { display: none; }
+  .home-say .ca-short { display: inline; }
+  .home-say .ca { font-size: 14px; }
   .home-say .lede { font-size: 16px; line-height: 1.4; }
   .when { font-size: 16px; line-height: 1.4; }
   .home-say .btn { flex: 1 1 auto; min-height: 50px; padding: 0 18px; font-size: 16px; }

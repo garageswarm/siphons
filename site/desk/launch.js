@@ -39,8 +39,7 @@ export const launching = (plan, card, creatures) => ({
     bytes(values(tuple(1, packed(plan), 0, plugins(plan, creatures)))), 0, 0)),
 });
 
-/** Shows the coin to the creatures. Anybody can do that, and the first purchase does it by itself. It takes no other coin. */
-export const opening = (creatures, token) => ({ ...ask(creatures, 'open(address)', token), room: ROOM });
+export { introducing as opening } from '../js/ink/siphons.js';
 
 /** Lets only those marketplace sales through that pay the fee. */
 export const enforcing = creatures => ({ ...ask(creatures, 'setTransferValidator(address)', OPENSEA.register), room: ROOM });

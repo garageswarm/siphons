@@ -4,14 +4,16 @@ import { plural } from '../lib/dom.js';
 import { NEEDS } from '../model/pots.js';
 import { KINDS } from '../model/species.js';
 
-/** Resolves to { title, text, acts, aside, echoes, counts }. An act is { label, does, main, off }. echoes: the first page offers the same
-    right now. */
-export function guide({ numbers, log, account, wallet, change, rising, late, overdue, toll, back, others, fromPots, dollars: price }, { deeds, till, leave, share }) {
-  const get = main => ({ label: numbers.length ? 'Buy more' : 'Buy one', does: till, main });
-  if (!account) return { title: 'How deep are you?', text: 'One coin brings up one creature, any of the 151.', echoes: true, acts: [get(true)] };
+const LEAST = .005; // of a coin that is worth a word
 
+/** Resolves to { title, text, acts, aside, echoes, counts }. acts: see js/ui/act.js. echoes: the first page offers the same right
+    now. hookit(label): the way to the coin on Hookit. */
+export function guide({ numbers, log, account, wallet, change, rising, late, overdue, toll, back, others, fromPots, dollars: price }, { deeds, hookit, connect, leave, share }) {
+  if (!account) return { title: 'How deep are you?', text: 'Buy coins on Hookit, any amount. Then connect here, and every whole one brings up a creature.', echoes: true, acts: [{ label: 'Connect a wallet', does: connect }, { ...hookit('Buy on Hookit'), main: true }] };
+
+  const get = main => ({ ...hookit(numbers.length ? 'Trade on Hookit' : 'Buy on Hookit'), main });
   const aside = [numbers.length > 0 && { label: 'Share', does: share }, { label: 'Disconnect ' + short(account), does: leave }].filter(Boolean);
-  if (!wallet) return { title: 'Your log', text: 'Looking into your wallet.', aside, acts: [get(true)] };
+  if (!wallet) return { title: 'Your collection', text: 'Looking into your wallet.', aside, acts: [get(true)] };
   const waits = wallet.waiting > 0 && { label: 'Collect ' + coins(wallet.waiting) + ' HKT', does: deeds.collect };
   if (rising) return {
     title: plural(rising, 'creature') + ' on the way up', aside,
@@ -19,10 +21,14 @@ export function guide({ numbers, log, account, wallet, change, rising, late, ove
     acts: [overdue && { label: 'Call it off', does: deeds.callOff }, late && { label: 'Bring them up', does: deeds.help, main: true }, get(!late)],
   };
 
-  // Coins that are no creature yet: bought on Hookit, or left over here.
+  // Coins that are no creature yet: from Hookit, or left over here.
   const over = change + wallet.loose, whole = Math.floor(over);
   const up = whole > 0 && { label: 'Bring up ' + whole, does: deeds.bringUp, main: true }, asleep = whole === 1 ? 'One of your coins is not a creature yet.' : whole + ' of your coins are not creatures yet.';
-  if (!numbers.length) return { title: whole ? plural(whole, 'coin') + ' without a creature' : over ? part(over) + ' of a coin' : 'Your log is empty', text: whole ? 'Each of them can bring one up, any of the 151.' : over ? 'Another ' + part(1 - over) + ' bring a creature up.' : 'One coin brings up one creature, any of the 151.', aside, acts: [waits, get(!whole), up] };
+  if (!numbers.length) return {
+    title: whole ? plural(whole, 'coin') + ' without a creature' : over >= LEAST ? part(over) + ' of a coin' : 'Your collection is empty',
+    text: whole ? 'Each of them can bring one up, any of the 151.' : over >= LEAST ? 'Another ' + part(1 - over) + ' bring a creature up.' : 'Buy coins on Hookit, any amount. Every whole one brings up a creature.',
+    aside, acts: [waits, change >= LEAST && { label: 'Take it out', does: () => deeds.takeOut([]) }, get(!whole), up],
+  };
 
   const next = NEEDS.find(need => log.size < need), dives = others > 0 && !!next;
   return {

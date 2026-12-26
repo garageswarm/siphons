@@ -29,8 +29,8 @@ const SETTINGS = plan => [
 ];
 const STEPS = [
   ['The creatures', 'Puts up the contract with all 10,000 of them. Nothing is for sale yet, so this can be done days ahead.'],
-  ['The launch', 'Trading starts with this one, and the first buy brings up the first creature.'],
-  ['The first look', 'Shows the coin to the creatures. If somebody buys before you have signed this, their purchase has done it already.'],
+  ['The launch', 'Trading starts with this one, on Hookit, and the site finds the coin by itself.'],
+  ['The first look', 'Shows the coin to the creatures, so that it can bring them up. Should somebody be faster than you, they have done it already.'],
 ];
 
 export function createLaunchStep(desk) {
@@ -98,11 +98,11 @@ export function createLaunchStep(desk) {
     return !!desk.launched;
   }
 
-  /** Whoever buys first does the same, so somebody can be faster. Then there is nothing left to sign. */
+  /** Whoever brings up the first creature does the same, so somebody can be faster. Then there is nothing left to sign. */
   async function show() {
     await desk.look();
-    if (desk.state.opened) { tell(2)('Somebody has bought already, and that did it.'); return; }
-    await carryOut(desk, opening(desk.creatures, desk.launched.token), tell(2), 'Somebody has bought meanwhile, and that did it.');
+    if (desk.state.opened) { tell(2)('Somebody was faster, and that did it.'); return; }
+    await carryOut(desk, opening(desk.creatures, desk.launched.token), tell(2), 'Somebody was faster, and that did it.');
     await desk.look();
     if (desk.state.opened) tell(2)('The creatures know their coin.');
   }

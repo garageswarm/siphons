@@ -48,6 +48,9 @@ function takeOver(here, child, deep = true) {
   if (deep) child.childNodes.forEach((one, i) => takeOver(here.childNodes[i], one));
 }
 
+/** Puts these behind the first one, in this order. Whoever stands right already is not touched. */
+export const arrange = (first, nodes) => { nodes.reduce((last, node) => { if (last.nextSibling !== node) last.after(node); return node; }, first); };
+
 export const num = n => n.toLocaleString('en-US');
 export const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 

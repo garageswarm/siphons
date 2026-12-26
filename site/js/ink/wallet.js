@@ -1,4 +1,5 @@
 // The visitor's wallet: finding it, connecting, and asking it to sign. The key never leaves the wallet.
+import { FRAMED } from '../lib/frame.js';
 import { signal } from '../lib/signal.js';
 import { recall, remember } from '../lib/memory.js';
 import { CHAIN } from './network.js';
@@ -10,7 +11,9 @@ const announced = new Map();
 addEventListener('eip6963:announceProvider', ({ detail }) => { if (detail?.provider) announced.set(detail.info.rdns, { id: detail.info.rdns, name: detail.info.name, provider: detail.provider }); });
 dispatchEvent(new Event('eip6963:requestProvider'));
 
+/** The ones this browser has: [{ id, name, provider }] */
 export function wallets() {
+  if (FRAMED) return [];
   if (announced.size) return [...announced.values()];
   return window.ethereum ? [{ id: 'browser', name: 'Your browser wallet', provider: window.ethereum }] : [];
 }

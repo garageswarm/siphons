@@ -1,5 +1,6 @@
 // Asks which wallet to use, and helps when there is none.
 import { el } from '../lib/dom.js';
+import { FRAMED } from '../lib/frame.js';
 import { declined } from '../ink/wallet.js';
 
 /** Resolves to true once a wallet is connected. wallets: lists the ones this browser has. */
@@ -7,7 +8,7 @@ export function createConnect({ wallet, wallets, ask, toast }) {
   return async () => {
     if (wallet.account) return true;
     const found = wallets();
-    if (!found.length) { await noWallet(ask, toast); return false; }
+    if (!found.length) { await (FRAMED ? framed(ask) : noWallet(ask, toast)); return false; }
     const id = found.length === 1 ? found[0].id : await ask('Which wallet?', 'Your key stays inside it. This page can only ask it to sign.', found.map(({ id, name }) => [id, name]));
     const chosen = found.find(one => one.id === id);
     if (!chosen) return false;
@@ -23,6 +24,9 @@ const BROWSERS = [
   ['OKX Wallet', page => 'https://web3.okx.com/download?deeplink=' + encodeURIComponent('okx://wallet/dapp/url?dappUrl=' + encodeURIComponent(page))],
 ];
 const phone = matchMedia('(pointer: coarse)');
+
+/** Somebody else shows this page inside of theirs. */
+const framed = ask => ask('This is not the real page', ['Somebody shows Siphons inside of their own page here. To be safe, wallets only connect on the page itself.', el('p', {}, el('a', { class: 'btn main', href: location.href, target: '_blank', rel: 'noopener' }, 'Open ' + location.host))], [['', 'Close']]);
 
 /** This browser has none. On a phone the page has to be open inside a wallet, on a computer one has to be installed. */
 async function noWallet(ask, toast) {

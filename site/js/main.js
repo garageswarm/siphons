@@ -1,15 +1,14 @@
 // Puts the page together. The dark, the lamp and the pictures do not wait for anything. Everything else waits for Ink to say
 // whether there is a coin, because then it also says from which number everybody's looks are dealt. Until there is one, the
-// page plays with a made up world.
+// page only shows what there is already.
 import { MAKER, OPENS, SYMBOL } from './config.js';
 import { $, $$, calm } from './lib/dom.js';
 import { createInk } from './ink/index.js';
+import { EXAMPLES, openBefore } from './before/open.js';
 import { createBeat } from './live/beat.js';
 import { openLive } from './live/open.js';
 import { createTable } from './model/table.js';
-import { follow } from './route.js';
-import { SEED } from './sample/index.js';
-import { openSample } from './sample/open.js';
+import { follow, walletIn } from './route.js';
 import { createAsk } from './ui/ask.js';
 import { createConnect } from './ui/connect.js';
 import { createGiants } from './ui/giants.js';
@@ -19,20 +18,17 @@ import { createShow } from './ui/show.js';
 import { createTall } from './ui/tall.js';
 import { toast } from './ui/toast.js';
 import { createWater } from './ui/water.js';
-import { createBoard } from './views/board.js';
+import { showAddresses } from './views/address.js';
 import { createCard } from './views/card.js';
+import { createCollection } from './views/collection.js';
 import { createDoor } from './views/door.js';
 import { createExplorer } from './views/explorer.js';
 import { createFront } from './views/front.js';
 import { createHome } from './views/home.js';
-import { createLatest } from './views/latest.js';
-import { createLog } from './views/log.js';
 import { createOrigin } from './views/origin.js';
 import { createPots } from './views/pots.js';
 import { createReady } from './views/ready.js';
-import { createReveal } from './views/reveal.js';
 import { createSea } from './views/sea.js';
-import { createShare } from './views/share.js';
 import { drawStill } from './views/still.js';
 import { createWrite } from './views/write.js';
 
@@ -46,10 +42,9 @@ const water = createWater($('#water')), lamp = createLamp();
 let table = null, card = null;
 const home = createHome($('#deep'), $('#tide'), { lamp, onPick: kind => card?.openKind(kind) });
 const show = createShow($('#share'), { toast });
-let share = null, reveal = null;
-const sea = createSea($('#species'), { about: number => table.about(number), onPick: (kind, number) => card?.openKind(kind, number), go: name => pages.go(name), share: () => share() });
+const sea = createSea($('#species'), { row: number => table.row(number), onPick: kind => card?.openKind(kind), go: name => pages.go(name) });
 const write = createWrite({ paper: $('#paper'), text: $('#words'), make: $('#write-picture'), other: $('#write-other'), font: $('#write-font') }, { show, water, toast });
-const pages = createPages($$('.page'), $$('#ways a'));
+const pages = createPages($$('.page'), $$('#ways a'), { at: name => walletIn(name) ? 'collection' : name });
 pages.turned.on(({ page, from }) => {
   if (from) water.ripple(from);
   lamp.set(page === 'home' ? { dark: AT_HOME, way: home.way } : { dark: 0 });
@@ -70,29 +65,25 @@ async function find() {
   }
 }
 const found = await find(), live = !!found;
-table = createTable(live ? found.siphons.looks.seed : SEED);
-const given = { table, sea, toast, go: pages.go, share: () => share(), reveal: (dive, before) => reveal.play(dive, before) };
-const room = live ? await openLive({ ink, ...found, ...given }) : openSample(given), { world, deeds, more } = room;
-share = createShare({ world, table, show });
-reveal = createReveal($('#reveal'), { world, table, deeds, share, get: more.get, toast });
+table = createTable(live ? found.siphons.looks.seed : EXAMPLES);
+const room = live ? await openLive({ ink, ...found, table, sea, show, toast, go: pages.go, pick: number => card.openNumber(number) }) : openBefore({ table }), { world, deeds, share } = room;
 document.documentElement.classList.toggle('live', live);
 
 // ---- its views
 
 card = createCard($('#card'), { table, toast, ...room });
-createOrigin($('#origin-list'), $('#origin-note'), { siphons: found?.siphons, table, toast });
+showAddresses({ first: $('#ca'), both: $('#ca-both') }, found && { coin: found.coin.token, creatures: found.siphons.address }, { toast });
+createOrigin($('#origin-list'), $('#origin-note'), { siphons: found?.siphons, world, table, toast });
 const explorer = createExplorer({ species: $('#find-species'), trait: $('#find-trait'), number: $('#find-number'), deal: $('#deal'), found: $('#found'), hand: $('#hand') }, { table, onPick: card.openNumber });
-const log = createLog($('#log'), { top: $('#try') });
+const collection = createCollection($('#collection'), { pages, world, table, onOwn: card.openKind, onPick: card.openNumber, share, none: room.none, deeds, toast });
 const views = [
-  sea, card, explorer, createFront($('#when'), $('#try'), { live }), createDoor($('#door'), room.door), createLatest($('#latest'), $('#latest-list'), { table, onPick: card.openNumber }), createPots($('#pot-list'), $('#pot-note'), room.underPots),
-  createBoard($('#board'), $('#board-list'), $('#board-note'), { world }), ...room.views,
+  sea, card, explorer, collection, createFront($('#when'), $('#try'), { live, start: room.start }), createDoor($('#door'), room.door), createPots($('#pot-list'), $('#pot-note'), room.underPots), ...room.views,
 ];
-$('#try').addEventListener('click', room.start);
 
-function draw(state) { for (const view of views) view.draw(state); log.draw(state, room.guide(state)); }
+function draw(state) { for (const view of views) view.draw(state); }
 world.changed.on(draw);
 draw(world.look());
-follow(card.openNumber);
+if (live) follow(card.openNumber); // before that nobody knows who is who
 
 // Before the launch the page looks out for the coin and changes over by itself. Until then one can get ready.
 if (MAKER && !live) {

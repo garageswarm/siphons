@@ -10,8 +10,6 @@ export const dollars = n => '$' + (n >= 1000 ? Math.round(n).toLocaleString('en-
 export const coins = n => n >= 10 || !n ? Math.floor(n).toLocaleString('en-US') : n >= 1 ? n.toFixed(1) : ether(n);
 /** 12, 2.47, 0.0344 */
 export const part = n => n < 1 ? ether(n) : n.toLocaleString('en-US', { maximumFractionDigits: 2 });
-/** 3 creatures, 0.41 of a creature, 2.5 creatures */
-export const creatures = n => part(n) + (n < 1 ? ' of a creature' : ' creature' + (n === 1 ? '' : 's'));
 /** 0x12ab…cd34 */
 export const short = address => address.slice(0, 6) + '…' + address.slice(-4);
 /** 9:59 */

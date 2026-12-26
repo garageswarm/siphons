@@ -1,11 +1,12 @@
 // Step five: marketplaces have to pay the fee, and the page on OpenSea says where to. For the test coin also buying one,
-// rerolling it and selling it back, the way everybody does it on the site.
+// rerolling it and selling it back.
 import { el, fill } from '../js/lib/dom.js';
 import { createCoin } from '../js/ink/coin.js';
 import { coinUrl, collectionUrl, itemUrl } from '../js/ink/network.js';
 import { carryOut, explain } from '../js/ink/sign.js';
 import { PER_DRAW, createSiphons } from '../js/ink/siphons.js';
 import { createLive } from '../js/live/index.js';
+import { trades } from '../js/live/trades.js';
 import { enforcing } from './launch.js';
 import { createSession } from './session.js';
 
@@ -42,7 +43,7 @@ export function createMarketStep(desk) {
   return { title: plan.real ? 'Marketplaces' : 'Marketplaces, and how it trades', body, draw, get done() { return !!desk.state?.enforced; } };
 }
 
-/** The site's own way of doing things, tried with real money and a worthless coin. */
+/** What people do with it, tried with real money and a worthless coin. */
 function createTrial(desk) {
   const box = el('div', { class: 'covers' }), news = el('p', { class: 'news', 'aria-live': 'polite' });
   let world = null, opening = false;
@@ -52,7 +53,7 @@ function createTrial(desk) {
     opening = true;
     try {
       const { rpc, launched, creatures } = desk, coin = await createCoin({ rpc, ...launched }), siphons = await createSiphons({ rpc, address: creatures, coin });
-      world = await createLive({ ink: desk, coin, siphons, table: (await desk.dealt()).table, say });
+      world = await createLive({ ink: desk, coin, siphons, table: (await desk.dealt()).table, say, extra: trades });
       world.changed.on(show);
     } catch (error) { opening = false; say(explain(error)); }
     show();

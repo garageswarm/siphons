@@ -4,7 +4,7 @@
 /* js/ui/tall.js keeps --seen at the height that one really sees. */
 html { --bar: 76px; --foot: 0px; --tall: min(100svh, var(--seen, 100svh)); --full: min(100dvh, var(--seen, 100dvh)); scroll-padding-top: calc(var(--bar) + 12px); }
 html:not([data-page=home]) { scrollbar-gutter: stable; }
-html.live [data-when=sample], html:not(.live) [data-when=live] { display: none; }
+html.live [data-when=early], html:not(.live) [data-when=live] { display: none; }
 .end-of-window { position: fixed; z-index: 99; inset: auto 0 0; height: 1px; background: #ffffff05; pointer-events: none; }
 body { min-height: var(--tall); display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
 
@@ -39,13 +39,21 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 .kicker { color: var(--lamp); font-weight: 700; font-size: 18px; }
 .lamp { color: var(--lamp); font-weight: 650; }
 .foot { padding: 20px 0; margin: 56px var(--gutter) calc(var(--foot) + 12px); display: flex; flex-wrap: wrap; gap: 4px 28px; justify-content: space-between; border-top: 1px solid color-mix(in oklab, var(--line) 60%, transparent); color: var(--soft); font-size: 14px; }
-:is([data-page=home], [data-page=species], [data-page=portraits]) .foot { display: none; }
-#species, #portraits { padding-bottom: calc(var(--foot) + 14px); }
+:is([data-page=home], [data-page=species], [data-page=collection], [data-page=portraits]) .foot { display: none; }
+#species, #collection, #portraits { padding-bottom: calc(var(--foot) + 14px); }
 
 /* Pictures that are as large as the window lets them be. js/ui/fit.js says how large that is. */
 .fits { --gap: 8px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: var(--gap); min-height: var(--room); width: calc(var(--columns, 6) * (var(--art, 120px) + var(--gap)) - var(--gap)); margin-inline: auto; }
 .fits > * { width: var(--art, 120px); }
 .fits > .room { position: absolute; inset: 0 0 auto; width: auto; height: var(--room); visibility: hidden; pointer-events: none; }
+
+/* ---- the addresses of the contracts */
+.ca { font-weight: 600; font-size: 16px; }
+.ca abbr { margin-right: 6px; font: 400 18px/1 var(--display); color: var(--lamp); text-decoration: none; }
+.ca .plain { min-height: 36px; }
+.ca-long { overflow-wrap: anywhere; user-select: all; }
+.ca-short { display: none; }
+#ca-both .ca { display: block; margin-bottom: 8px; color: var(--ink); }
 
 /* ---- three steps */
 .steps { margin: clamp(20px, 2.4vw, 32px) 0 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px clamp(22px, 3vw, 48px); }
@@ -62,16 +70,27 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 /* ---- a portrait with its name */
 .dealt { display: grid; text-align: left; line-height: 1.25; border-radius: 22px; align-content: start; }
 .dealt img { width: 100%; aspect-ratio: 1; border-radius: 22px; margin-bottom: 7px; background: var(--raised); transition: box-shadow .2s; }
-.dealt:hover img { box-shadow: 0 0 0 3px var(--lamp); }
+button.dealt:hover img { box-shadow: 0 0 0 3px var(--lamp); }
 .dealt b { font-size: 14px; }
 .dealt small { font-size: 14px; color: var(--soft); }
+/* Whoever nobody may see yet, and places that wait for somebody. The shape is cut out of the light, the ground stays. */
+.dealt.unseen { position: relative; }
+.dealt.unseen::before { content: ''; position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 22px; background: var(--raised); }
+.dealt.unseen img { position: relative; background: none; padding: 11%; filter: brightness(0) invert(1); opacity: .13; transition: opacity .2s; }
+button.dealt.unseen:hover img { box-shadow: none; opacity: .26; }
 
-/* ---- looking for somebody */
-#portraits { --room: calc(var(--tall) - var(--bar) - var(--foot) - 28px); display: grid; grid-template-columns: 312px minmax(0, 1fr); gap: 24px clamp(28px, 4vw, 72px); position: relative; }
+/* ---- words on the left, and portraits on the right: the gallery, and what somebody has caught */
+#collection, #portraits { --room: calc(var(--tall) - var(--bar) - var(--foot) - 28px); display: grid; grid-template-columns: 312px minmax(0, 1fr); gap: 24px clamp(28px, 4vw, 72px); position: relative; }
 .aside { display: grid; gap: 14px; align-content: start; justify-items: start; }
 .aside > * { max-width: 100%; }
 .aside h2 { font-size: clamp(30px, 2.7vw, 42px); }
 @media (min-width: 861px) and (max-height: 780px) { .aside h2 + p { display: none; } }
+@media (min-width: 861px) { #collection .aside { position: sticky; top: calc(var(--bar) + 14px); } }
+.aside-say { display: grid; gap: 14px; width: 100%; }
+.tally { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 20px; align-items: baseline; }
+.tally dt { color: var(--soft); font-weight: 600; }
+.tally dd { font: 400 24px/1.15 var(--display); }
+.tally small { font: 600 14px/1.2 var(--text); color: var(--soft); }
 .frame { position: relative; }
 .finder { display: grid; gap: 12px; width: 100%; margin: 6px 0 2px; }
 .finder label { display: grid; gap: 6px; font-weight: 650; font-size: 16px; color: var(--soft); }
@@ -83,6 +102,12 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 .finder .btn { min-height: 46px; }
 #found:not(:empty) { font-weight: 600; }
 .hand.fits { --gap: 14px; }
+.frame > .btn { display: flex; margin: 24px auto 0; }
+/* Whoever is to go stands out, and the others step back. */
+.picking .dealt img { opacity: .5; transition: opacity .2s, box-shadow .2s; }
+.dealt[aria-pressed=true] { position: relative; }
+.dealt[aria-pressed=true] img { opacity: 1; box-shadow: 0 0 0 4px var(--lamp); }
+.dealt[aria-pressed=true]::after { content: '✓'; position: absolute; right: 10px; top: 10px; width: 30px; height: 30px; border-radius: 50%; background: var(--lamp); color: var(--lamp-ink); font: 800 17px/30px var(--text); text-align: center; }
 .hand.fits:not(.roomy) .dealt small { display: none; }
 
 /* ---- where the looks come from */
@@ -173,22 +198,37 @@ body:has(dialog[open]) #toast { top: max(16px, env(safe-area-inset-top)); bottom
 #toast.up, body:has(dialog[open]) #toast.up { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 #toast a { color: inherit; white-space: nowrap; }
 
-@media (max-width: 1100px) {
+@media (max-width: 1200px) {
   .brand small { display: none; }
   .brand-name { width: 100px; height: 31px; }
   .ways a { padding: 0 12px; }
+}
+@media (max-width: 1100px) {
+  .ways a span { display: none; }
   .pots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   html { --bar: 104px; }
   .top { grid-template-columns: 1fr auto; grid-template-rows: 58px 44px; align-content: start; }
-  .ways { grid-row: 2; grid-column: 1 / -1; justify-self: center; justify-content: space-between; width: min(100% + var(--gutter), 520px); margin: 0 calc(var(--gutter) * -.5); }
-  .ways a { padding: 0 clamp(6px, 2.2vw, 13px); font-size: clamp(14px, 3.85vw, 15.5px); min-height: 40px; }
-  .ways a span { display: none; }
+  /* Everybody in one line. Where that is too long, one can push it. */
+  .ways { grid-row: 2; grid-column: 1 / -1; justify-self: center; justify-content: space-between; gap: 0; width: min(100% + var(--gutter), 520px); margin: 0 calc(var(--gutter) * -.5); overflow-x: auto; scrollbar-width: none; }
+  .ways a { flex: none; padding: 0 clamp(5px, 1.5vw, 13px); font-size: clamp(14px, 3.7vw, 15.5px); min-height: 40px; }
+  .ways a[href='#write'] { display: none; }
   .door .btn { min-height: 40px; padding: 0 15px; }
+}
+@media (max-width: 860px) {
   .page { padding-top: 10px; }
-  #portraits { grid-template-columns: minmax(0, 1fr); --room: auto; }
+  #collection, #portraits { grid-template-columns: minmax(0, 1fr); --room: auto; }
+  /* The portraits come before the way into another wallet. */
+  #collection { row-gap: 14px; }
+  #collection .aside { display: contents; }
+  #collection .aside .finder { order: 1; margin-top: 18px; }
+  /* Whoever picks some goes down the whole collection, so what can be done with them stays in sight. */
+  .picking { padding-bottom: 260px; }
+  .picking .aside-say { position: fixed; z-index: 25; left: 14px; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); width: auto; gap: 10px; padding: 14px 16px; border-radius: 26px; background: var(--raised); box-shadow: 0 0 0 1px var(--line), 0 18px 60px #0008; font-size: 14px; }
+  .picking .aside-say .small { display: none; }
+  .picking .aside-say .btn { min-height: 40px; padding: 0 13px; font-size: 14px; }
   .finder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .finder label:last-child { grid-column: 1 / -1; }
   .halves { grid-template-columns: minmax(0, 1fr); }

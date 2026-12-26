@@ -1,10 +1,11 @@
 // The dress rehearsal: the very transactions that will be signed, and then what people do with it, on a copy of live Ink.
 // They use the site's own code to do so, so that is rehearsed as well.
-import { addressAt, bytes, call, numberAt, refusal, table as rows, textAt } from '../js/ink/abi.js';
+import { addressAt, call, numberAt, refusal, table as rows, textAt } from '../js/ink/abi.js';
 import { ask, createCoin, wei } from '../js/ink/coin.js';
 import { HKT, HOOKIT, NOBODY, PYTH } from '../js/ink/network.js';
 import { createSiphons } from '../js/ink/siphons.js';
 import { createLive } from '../js/live/index.js';
+import { trades } from '../js/live/trades.js';
 import { speciesOf } from '../js/model/species.js';
 import { createCopy } from './copy-of-ink.js';
 import { creaturesAreRight, enforcing, fitting, launching, opening, placing, progress } from './launch.js';
@@ -60,7 +61,7 @@ export async function rehearse({ rpc, from, plan, card, folder, looks, list, cre
   /** Somebody with the page open. */
   async function visitor(who) {
     let said = '';
-    const world = await createLive({ ink: { rpc: copy.rpc, wallet: copy.wallet(who, answered) }, coin, siphons, table, say: text => { said = text || said; } });
+    const world = await createLive({ ink: { rpc: copy.rpc, wallet: copy.wallet(who, answered) }, coin, siphons, table, say: text => { said = text || said; }, extra: trades });
     return { ...world, who, get said() { return said; } };
   }
   /** What came up: the new numbers, or nothing. */
@@ -81,16 +82,16 @@ export async function rehearse({ rpc, from, plan, card, folder, looks, list, cre
     check('Ten minutes later the fee is ' + coin.fee + '%, and throwing back costs ' + Math.round(calm.toll * 100) + '%', calm.opening.left === 0 && calm.opening.fee === 3 && calm.toll === .05);
     check(many.length === HANDFUL ? HANDFUL + ' at once: ' + listed(many) : HANDFUL + ' at once. ' + ann.said, many.length === HANDFUL && new Set(calm.numbers).size === HANDFUL + 1);
 
-    // ---- the two ways to reroll
+    // ---- the two ways to reroll. Hookit trades like on its own page
+    const swap = (who, from, to, given, hops) => ({ to: HOOKIT.router, value: '0x' + (from === NOBODY ? wei(given) : 0n).toString(16), data: call('swapExactIn(address,address,uint256,uint256,(address,uint256,uint8,uint160)[],address,address,uint256)', from, to, wei(given), 1, rows(hops), who, NOBODY, copy.time + HOUR) });
     const back = calm.numbers.slice(0, 3), others = await up(await ann.reroll(back));
     check(others.length ? 'Three go back into the water, and up come ' + listed(others) : 'Three go back into the water. ' + ann.said, others.length >= 2 && ann.look().numbers.length === HANDFUL + 1 - 3 + others.length);
-    // Rerolling burns a part of a coin. With nothing left over for that, the page has to buy a little first.
-    await signs(ANN, { to: creatures, data: call('surface(uint256[],uint256,address,bytes)', rows([]), wei(ann.look().change), ANN, bytes('0x')) }); await ann.see();
+    // Rerolling burns a part of a coin. With nothing left over here for that, it has to come out of the wallet first.
+    await signs(ANN, swap(ANN, NOBODY, found.token, .001, [[NOBODY, 1, 0, 0], [HOOKIT.factory, found.id, 0, 0]])); await ann.see(); await ann.takeOut([]);
     const one = ann.look().numbers[0], before = copy.sent, [now] = await up(await ann.restyle(one));
-    check(now ? named(one) + ' becomes ' + named(now) + ', and a little is bought for that first' : 'One gets other looks. ' + ann.said, now && now !== one && speciesOf(now) === speciesOf(one) && copy.sent === before + 2);
+    check(now ? named(one) + ' becomes ' + named(now) + ', and the wallet pays for that' : 'One gets other looks. ' + ann.said, now && now !== one && speciesOf(now) === speciesOf(one) && copy.sent === before + 3);
 
     // ---- with HKT, and with coins from Hookit's own page
-    const swap = (who, from, to, given, hops) => ({ to: HOOKIT.router, value: '0x' + wei(given).toString(16), data: call('swapExactIn(address,address,uint256,uint256,(address,uint256,uint8,uint160)[],address,address,uint256)', from, to, wei(given), 1, rows(hops), who, NOBODY, copy.time + HOUR) });
     await signs(BEN, swap(BEN, NOBODY, HKT, .01, [[NOBODY, 1, 0, 0]]));
     const ben = await visitor(BEN); people.push(ben);
     const forHkt = await ben.buy({ money: 'HKT', given: 2000 }), came = await up(forHkt);
@@ -109,8 +110,10 @@ export async function rehearse({ rpc, from, plan, card, folder, looks, list, cre
     await signs(SHOP, { to: siphons.booth, value: '0x' + wei(.01).toString(16) });
     await signs(SHOP, siphons.claim(BEN));
     check('What marketplaces pay turns into HKT for the pots', await sum() > was);
-    const sold = await ann.sell({ money: 'ETH', back: ann.look().numbers.slice(0, 1), everything: false });
-    check(sold ? 'One signature turns a creature back into ' + sold.given.toFixed(5) + ' ETH' : 'Selling. ' + ann.said, !!sold);
+    const { numbers: [goes, ...stay], wallet: { loose: already } } = ann.look(), out = await ann.takeOut([goes]), { loose: free, allLoose } = ann.look().wallet;
+    check(out ? named(goes) + ' goes back, ' + out.coins.toFixed(2) + ' coins come into the wallet for it, and everybody else stays' : 'Taking a coin out. ' + ann.said, out && ann.look().numbers.join() === stay.join() && Math.abs(free - already - out.coins) < 1e-6);
+    await signs(ANN, ask(found.token, 'approve(address,uint256)', HOOKIT.router, allLoose));
+    check('And Hookit buys them', (await signs(ANN, swap(ANN, found.token, NOBODY, allLoose, [[HOOKIT.factory, found.id, 0, 0], [NOBODY, 1, 0, 0]]))).worked && await holding(found.token, ANN) === 0n);
 
     // ---- marketplaces
     const mine = ann.look().numbers[0], move = who => ask(creatures, 'transferFrom(address,address,uint256)', ANN, who, mine);

@@ -6,8 +6,10 @@
 /* While the first page offers the same, the bar waits. */
 .log.waits { translate: -50% 130%; opacity: 0; visibility: hidden; transition: translate .35s, opacity .25s, visibility 0s .35s; }
 .log-count { font: 400 24px/1.1 var(--display); }
-/* On the wall the same stands above it. */
-[data-page=species] .log.counts .log-count { display: none; }
+/* On the wall and with the collection the same stands on the page. */
+:is([data-page=species], [data-page=collection]) .log.counts .log-count { display: none; }
+/* An empty collection says itself how it fills, and whoever picks some has other things to press. */
+body:has(#collection:is(.vacant, .picking):not([hidden])) .log { display: none; }
 .log-say .small { max-width: 44ch; }
 .log-say .plain { min-height: 0; font-size: 14px; }
 .log-more { white-space: nowrap; }
@@ -63,6 +65,9 @@ body:has(dialog[open]) { overflow: hidden; }
   .log-say .small > span { order: 1; flex: 1 0 100%; font-size: 14px; line-height: 1.35; color: var(--soft); }
   .log-say .small > .log-more { order: 0; flex: none; }
   .log.empty .small > span:first-child { display: none; }
+  /* Several things to press get a line of their own. */
+  .log.empty:has(.acts > :nth-child(2)) { grid-template-columns: minmax(0, 1fr); }
+  .log.empty .acts .btn { flex: 1 1 auto; padding: 0 12px; }
   #card[open] { grid-template-columns: minmax(0, 1fr); }
   .card-say { padding: 18px 20px 22px; min-height: 0; }
   .card-art { height: min(41dvh, 94vw); overflow: hidden; }

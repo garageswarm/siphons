@@ -9,10 +9,11 @@ export function createDeeds({ world, sea, toast, reveal }) {
   return {
     /** Points at a species, once whatever dialog was open is gone. */
     show: kind => requestAnimationFrame(() => sea.point(kind)),
-    /** Makes a move and says what came of it, and also which pots it has brought within reach. words(result) */
-    async make(move, words) {
+    /** Makes a move and says what came of it, and also which pots it has brought within reach. words(result). next: where one
+        may want to go then, { label, href }. */
+    async make(move, words, next) {
       const before = world.look(), result = await move();
-      if (result !== null) toast([words(result), won(before)].filter(Boolean).join(' '));
+      if (result !== null) toast([words(result), won(before)].filter(Boolean).join(' '), { link: next });
       return result;
     },
     /** Makes a move that brings creatures up, and shows who they are. through(): it is under way, but nobody knows yet who

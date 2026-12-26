@@ -1,13 +1,14 @@
 // The creatures on Ink: who is in the water, the pots, what a wallet holds, and everything one can sign about them.
 import { SIZE } from '../model/species.js';
-import { EVENTS, addressAt, amountAt, bytes, call, numberAt, numbersAt, table, textAt, values, wordAt } from './abi.js';
-import { TRADE_ROOM, ask, wei } from './coin.js';
+import { EVENTS, addressAt, amountAt, bytes, call, numberAt, numbersAt, table, textAt, wordAt } from './abi.js';
+import { ask, wei } from './coin.js';
 import { HKT, HOOKIT, MULTICALL, NOBODY } from './network.js';
 import { answerFor, askedIn } from './pyth.js';
 
 const ALL = (1n << 256n) - 1n;
 const POTS = 6, WORDS = 40, LATEST = 16, HOLDERS = 2500; // HOLDERS: how many holders one question covers
 const ROOM = 900000; // gas on top of the estimate: others can come first, and then there is more to put right
+const ROOM_TO_CLAIM = 3400000; // the same for claiming, which may trade what marketplaces have paid
 export const PER_DRAW = 8; // creatures that come up with one number
 const STARTS = ['Dived(address,uint64,uint256)', 'Restyled(address,uint64,uint256)'].map(name => EVENTS[name]);
 const ids = numbers => table(numbers.map(number => [number]));
@@ -20,16 +21,24 @@ function flagsIn(answer) {
 }
 const numbersIn = answer => Array.from(flagsIn(answer), (there, number) => there && number).filter(Boolean);
 
+/** Shows the coin to the creatures. The desk does that right after the launch, but anybody can, and it works only once. */
+export const introducing = (creatures, token) => ({ ...ask(creatures, 'open(address)', token), room: ROOM });
+
 export async function createSiphons({ rpc, address, coin }) {
   const [till, booth, looks, list] = (await rpc.read(['TILL()', 'BOOTH()', 'LOOKS()', 'LIST()'].map(name => ask(address, name)))).map((answer, i) => i < 3 ? addressAt(answer) : answer);
   const [seed, draw] = await rpc.read([ask(looks, 'seed()'), ask(looks, 'DRAW()')]);
 
+  let introduced = false; // for good, once it is
   const feeFor = async many => many ? numberAt(await rpc.call(ask(address, 'fee(uint256)', many))) : 0n;
-  /** A dive needs Pyth's fee, which changes now and then. A little more goes along, and what is too much comes back. */
-  const paid = async (many, transaction, more = 0n) => ({ room: ROOM, ...transaction, value: '0x' + (await feeFor(many) * 5n / 4n + more).toString(16) });
+  /** A dive needs Pyth's fee, which changes now and then. A little more goes along, and what is too much comes back. more: gas
+      for what else happens on the way. value: ETH that goes along anyway. */
+  const withDraw = async (many, { more = 0, ...transaction }, value = 0n) => ({ ...transaction, room: ROOM + more, value: '0x' + (await feeFor(many) * 5n / 4n + value).toString(16) });
+  /** Throws creatures back and takes coins out for somebody, all there are if coins is null. wish: what they are to do with
+      them right away. */
+  const surface = (back, coins, to, { wish = bytes('0x'), more = 0 } = {}) => ({ to: address, room: ROOM + more, data: call('surface(uint256[],uint256,address,bytes)', ids(back), coins === null ? ALL : wei(coins), to, wish) });
 
   return {
-    address, till, booth,
+    address, till, booth, withDraw, surface,
     /** Where everybody's looks come from: the contract with the code, Pyth's number, which draw it was, and the SHA-256 of the
         list that the code deals from it. */
     looks: { address: looks, seed: wordAt(seed), draw: Number(numberAt(draw)), list: wordAt(list) },
@@ -53,18 +62,18 @@ export async function createSiphons({ rpc, address, coin }) {
       };
     },
 
-    /** What a wallet has: its creatures, how many are on the way up, parts of coins here, whole ones in the wallet, what the
-        pots owe it right now, and what Hookit owes it for its loose coins. */
+    /** What a wallet has: its creatures, how many are on the way up, parts of coins here, coins that are loose in the wallet,
+        and all of those to the last digit, what the pots owe it right now, and what Hookit owes it for its loose coins. */
     async wallet(who) {
-      const [numbers, rising, change, loose, ether, hkt, allowed, allowedHkt, owed, waiting] = await rpc.read([
+      const [numbers, rising, change, loose, ether, hkt, allowed, owed, waiting] = await rpc.read([
         ask(address, 'creaturesOf(address)', who), ask(address, 'risingOf(address)', who), ask(address, 'changeOf(address)', who), ask(coin.token, 'balanceOf(address)', who),
-        ask(MULTICALL, 'getEthBalance(address)', who), ask(HKT, 'balanceOf(address)', who), ask(coin.token, 'allowance(address,address)', who, address), ask(HKT, 'allowance(address,address)', who, till),
+        ask(MULTICALL, 'getEthBalance(address)', who), ask(HKT, 'balanceOf(address)', who), ask(coin.token, 'allowance(address,address)', who, address),
         ask(HOOKIT.vault, 'withdrawableOf(address,address,address)', coin.token, HKT, who),
         ask(address, 'claim(address)', who), // played through without happening, and last, because it moves HKT
       ]);
       return {
-        numbers: numbersIn(numbers), rising: Number(numberAt(rising)), change: amountAt(change), loose: amountAt(loose), has: { ETH: amountAt(ether), HKT: amountAt(hkt) },
-        allowed: amountAt(allowed), allowedHkt: amountAt(allowedHkt), owed: owed ? amountAt(owed) : 0, waiting: waiting ? amountAt(waiting) : 0,
+        numbers: numbersIn(numbers), rising: Number(numberAt(rising)), change: amountAt(change), loose: amountAt(loose), allLoose: numberAt(loose), has: { ETH: amountAt(ether), HKT: amountAt(hkt) },
+        allowed: amountAt(allowed), owed: owed ? amountAt(owed) : 0, waiting: waiting ? amountAt(waiting) : 0,
       };
     },
     /** Only who is there and how many are still coming: { numbers, rising } */
@@ -80,19 +89,15 @@ export async function createSiphons({ rpc, address, coin }) {
     },
 
     // ---- what a wallet can sign
-    /** Buys coins and dives with them. given: how much money. atLeast: how many coins it has to bring. many: how many creatures
-        to bring up at most. What is left over waits here. */
-    buy: (given, atLeast, many, money = 'ETH') => paid(many, { to: till, room: TRADE_ROOM + ROOM, data: call('buy(address,bool,uint256,uint256,uint256,uint256)', coin.token, money === 'HKT' ? 1 : 0, wei(given), wei(atLeast), many, coin.deadline()) }, money === 'HKT' ? 0n : wei(given)),
-    /** Dives with coins that are in the wallet, and with what is left over here. */
-    dive: (who, coins, many) => paid(many, ask(address, 'dive(uint256,uint256,address)', wei(coins), many, who)),
-    reroll: (back, many) => paid(many, { to: address, data: call('reroll(uint256[],uint256)', ids(back), many) }),
-    restyle: number => paid(1, ask(address, 'restyle(uint256)', number)),
-    /** Throws creatures back and sells these coins, out of them and out of what is left over here. All there are if coins is null.
-        worth: what they are worth. */
-    sell: (back, coins, worth, money = 'ETH') => ({ to: address, room: TRADE_ROOM + ROOM, data: call('surface(uint256[],uint256,address,bytes)', ids(back), coins === null ? ALL : wei(coins), till, bytes(values(money === 'HKT' ? 1 : 0, wei(worth / (1 + coin.slack())), coin.deadline()))) }),
-    claim: who => ({ ...ask(address, 'claim(address)', who), room: TRADE_ROOM + ROOM }), // it may trade what marketplaces have paid
-    /** Allows the till to take HKT, and the creatures' contract to take coins. */
-    allowHkt: given => ask(HKT, 'approve(address,uint256)', till, wei(given)),
+    /** Brings coins from the wallet and dives with them, and with what is left over here. With nobody to bring up they wait here. */
+    dive: (who, coins, many) => withDraw(many, ask(address, 'dive(uint256,uint256,address)', wei(coins), many, who)),
+    reroll: (back, many) => withDraw(many, { to: address, data: call('reroll(uint256[],uint256)', ids(back), many) }),
+    restyle: number => withDraw(1, ask(address, 'restyle(uint256)', number)),
+    claim: who => ({ ...ask(address, 'claim(address)', who), room: ROOM_TO_CLAIM }),
+    /** Whether the creatures know their coin, and what makes them. */
+    isIntroduced: async () => introduced ||= addressAt(await rpc.call(ask(address, 'coin()'))) !== NOBODY,
+    introduce: () => introducing(address, coin.token),
+    /** Allows the contract with the creatures to take coins. */
     allow: coins => ask(coin.token, 'approve(address,uint256)', address, wei(coins)),
 
     // ---- dives that are under way

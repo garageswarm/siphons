@@ -2,7 +2,7 @@
 
 10,000 creatures of 151 species on Ink, and the deeper a species lives, the fewer of it there are. One coin brings up one of them at random, about three seconds later. Trading pays HKT to everybody who holds, and the more different species you have, the deeper you get paid.
 
-**[garageswarm.github.io/siphons](https://garageswarm.github.io/siphons/)**
+**[siphons.ink](https://siphons.ink/)** is the only page. Coins trade on [Hookit](https://www.hookit.fun), creatures on OpenSea, and the page itself sells nothing.
 
 - `contracts` is everything that runs on Ink around the coin, with its tests. [Start there.](contracts/README.md)
 - `audits` is what others found in them, and what became of it.

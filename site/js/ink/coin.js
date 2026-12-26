@@ -15,7 +15,8 @@ export const TRADE_ROOM = 2500000; // gas on top of the estimate: a trade can ha
 const LAUNCHES = 50; // how many launches one question covers
 
 export const ask = (to, signature, ...values) => ({ to, data: call(signature, ...values) });
-export const wei = coins => BigInt(Math.round(coins * 1e9)) * 10n ** 9n;
+/** An amount in the smallest unit. Whoever knows it exactly, as a bigint, can hand that in as well. */
+export const wei = coins => typeof coins === 'bigint' ? coins : BigInt(Math.round(coins * 1e9)) * 10n ** 9n;
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 const slice = (value, from, length) => Number(value >> BigInt(from) & (1n << BigInt(length)) - 1n);
 const toAddress = number => '0x' + number.toString(16).padStart(40, '0');

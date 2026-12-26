@@ -10,7 +10,7 @@ export const LABELS = {
 const TRAITS = Object.keys(LABELS), PLAIN = ['None', 0]; // nothing to see, so nothing to show
 if (TRAITS.length !== DEALT.length) throw Error('A trait has no name');
 
-/** seed: Pyth's number, as 0x and 64 digits. Returns { row(number), rankOf(number), about(number), values(key), print() }. */
+/** seed: Pyth's number, as 0x and 64 digits. Returns { row(number), rankOf(number), rarer(one, two), about(number), values(key), print() }. */
 export function createTable(seed) {
   const rows = deal(seed), row = number => rows[number - 1];
   if (rows.length !== SIZE || SPECIES.some(({ name, from, to }) => row(from).species !== name || row(to).species !== name)) throw Error('That is not a deal');
@@ -32,6 +32,8 @@ export function createTable(seed) {
     row,
     /** Its place among its own kind, 1 being the one with the rarest looks. */
     rankOf,
+    /** For sorting: the deeper they live the rarer they are, and among one kind it is the looks. */
+    rarer: (one, two) => speciesOf(two) - speciesOf(one) || rankOf(one) - rankOf(two),
     /** { row, rank, traits: [{ label, value, share }] }: only the traits that one can see, share being how many of all have it. */
     about(number) {
       const one = row(number), rank = rankOf(number);
