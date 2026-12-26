@@ -1,0 +1,9 @@
+{
+  "name": "siphons",
+  "private": true,
+  "description": "151 from the deep: the contracts, the code that deals and draws, and the tools that check both.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "devDependencies": { "esbuild": "0.25.12" }
+}
