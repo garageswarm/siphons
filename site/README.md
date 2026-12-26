@@ -1,0 +1,55 @@
+# Siphons, 151 from the deep
+
+The site and the launch desk. Plain modules, plain CSS, no build step, no dependencies. Any static host serves it as it is.
+
+## Before it goes online
+
+Everything that differs from place to place is in `js/config.js`:
+
+- `MAKER` is the wallet that launches. The site follows the first SIPHON coin that this wallet launches for our creatures, and no other. While it is empty the page only plays with made up coins, and the desk refuses to go on.
+- `OPENS` is the time in UTC, or empty. With a time the page counts down to it, and the desk does not launch before.
+
+`index.html` names the site's own address in `og:url` and `og:image`. X needs the full address to show a picture for shared links.
+
+## One document, a few pages
+
+The site opens in the trench: one screen, dark, and a lamp for whoever moves it. Everything else is a page of its own in the same document, one open at a time, so nothing has to be scrolled to be found. `js/ui/pages.js` turns them, `js/route.js` keeps the address, and `index.html` has their words.
+
+- `js/art/shades.js` has the colors of the trench for whatever is drawn on a canvas, `css/base.css` the same for the page.
+- `js/ui/lamp.js` is the light and the dark around it, `js/ui/water.js` the skin of the water behind everything.
+- `js/ui/fit.js` finds out how large pictures can be so that all of them are on the screen at once.
+- `js/model/names.js` knows what people call the 151. The search and the font both use it.
+- `js/art/letters.js` writes with Siphons Deep, the font in which a name is its creature. `../type` makes it. It weighs more than all the rest, so only those who search or write load it.
+
+## Where the looks come from
+
+`art/deal.js` deals the traits of all 10,000 from one number. Before the launch that number is made up. For the launch the same code goes onto Ink, Pyth draws the number, and from then on the page reads it from the contract, deals everybody again in the visitor's browser and shows whether it comes out the same.
+
+- `art/engine.js` is the artwork: the traits of one creature in, one SVG out. `art/species` holds the drawings, `art/dex.js` the 151 in order of depth. `art/files.js` makes the two files that every creature has on Arweave, a still picture and one that moves.
+- `art/whole.js` is what goes onto Ink: all of the above in one. `tools/drawing.mjs` packs it.
+
+## Two worlds, one page
+
+The page shows a world without knowing which one. `js/sample` makes one up, `js/live` reads the real one from Ink. Both describe themselves with `js/model/world.js` and have the same moves, and each has an `open.js` that says what a visitor can do in it. `js/main.js` asks Ink whether there is a coin and opens one or the other. Before the launch it keeps asking and changes over by itself.
+
+- `js/model` knows the rules: species, depth, the table, the water, a log, the pots, the chances of a dive, the ranking of divers. `water.js` and `pots.js` follow `contracts/src/parts` to the letter.
+- `js/ink` talks to Ink: calls, nodes, the coin, the creatures, the visitor's wallet, signing. It never touches the page. Everything that is asked in the same breath travels in one question, every visitor starts with another one of the public nodes, and whoever is slow, down or behind is passed over (`rpc.js`). `abi.js` carries the function names, written by `tools/selectors.mjs`.
+- `js/live/dives.js` waits for what is on its way up, and helps if Pyth's machine is late.
+- `js/art` paints what is not a creature: the cells in the water, the way down (`deep.js` how the water looks, `descent.js` how one moves through it), the logo, the pictures to share.
+- `js/views` holds one file for each part of the site, `js/ui` what they share, `js/deeds.js` the moves and the words for what came of them, `js/route.js` the addresses that open a creature.
+- `desk` launches: the wallet, the drawing code and Pyth's number, the art onto Arweave, a dress rehearsal on a copy of live Ink, the creatures, the coin, the marketplace fee. `desk/?rehearsal` does all of it with a worthless test coin.
+- What the pages may load and where they may ask stands in their first lines, as a Content-Security-Policy, so that it holds on any host.
+
+## Rules worth keeping
+
+- If anything in `art` or in `contracts/src/Looks.sol` changes, run `node tools/drawing.mjs --write` and the tests. The address of the looks changes with it, so this is over once the code lies on Ink.
+- If a contract changes, run `node tools/code.mjs --write`, `node tools/source.mjs --write` and `node tools/selectors.mjs --write`. The desk launches with what is in `desk/code.js` and hands `desk/source.json` to the explorer.
+- If a module is added or goes, run `node tests/preloads.mjs --write`.
+- A creature's number says which species it is, and together with Pyth's number how it looks. The numbers go down from the surface, and the last sixteen are the Travelers.
+- The coin's address has to sort after HKT's. Hookit's code cannot deepen the pool otherwise. The desk only launches at such an address, chosen so that two launches by somebody else in between do not matter.
+- The booth buys HKT, and Hookit does not let anybody buy and sell in the same block. So it only runs when somebody collects, never with a sale.
+- Prices run in a rush. `coin.js` measures how fast and leaves that much room (`slack`), and more for whoever buys for a sum (`atLeast`).
+
+## Licenses
+
+Art CC0. Code MIT. Fonts Bagel Fat One, Figtree and Siphons Deep, all three SIL Open Font License 1.1.

@@ -1,0 +1,86 @@
+/* All 151, one water at a time. */
+
+#species { --room: calc(100svh - var(--bar) - var(--foot) - 28px); display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 0 clamp(20px, 3vw, 52px); }
+.waters { position: relative; }
+
+/* ---- the way down: a scale with the five waters on it, and a light on it for how deep one is looking */
+.rail { position: sticky; top: calc(var(--bar) + 6px); z-index: 2; align-self: start; display: grid; gap: 12px; }
+/* Whoever types a whole name sees the creature right there. */
+.seek { appearance: none; width: 100%; height: 50px; padding: 0 12px 2px 20px; border-radius: 999px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); font: 400 21px/1.3 var(--display); }
+.seek:is(:focus, :not(:placeholder-shown)) { font-family: var(--creatures); }
+.seek::placeholder { color: var(--soft); opacity: 1; }
+.seek:focus-visible { outline-offset: 0; }
+.seek::-webkit-search-cancel-button { appearance: none; width: 26px; height: 26px; margin-left: 6px; cursor: pointer; background: center / 14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2 2 12' fill='none' stroke='%23b5bdd3' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.gauge { font: 400 32px/1 var(--display); color: var(--lamp); }
+.whom { margin-top: -6px; font-size: 14px; line-height: 1.35; color: var(--soft); }
+.whom b { display: block; font: 400 21px/1.2 var(--display); color: var(--ink); }
+/* As long as the window lets it be, with 342 pixels for what else is on this side. */
+.stops { --step: clamp(40px, (100svh - var(--bar) - var(--foot) - 342px) / 5, 76px); position: relative; margin: 8px 0 10px; }
+.stops li { position: relative; height: var(--step); border-left: 3px solid var(--line); }
+.stops li::before { content: attr(data-from); position: absolute; left: -3px; top: 0; translate: 0 -50%; padding-left: 16px; font-size: 12.5px; font-weight: 600; line-height: 1; color: var(--soft); background: linear-gradient(var(--line), var(--line)) 0 50% / 11px 3px no-repeat; }
+.stops a { position: absolute; inset: calc(var(--step) * .12) 0 calc(var(--step) * .12) 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px 0 12px; border-radius: 14px; color: var(--soft); text-decoration: none; }
+.stops b { font: 400 21px/1 var(--display); }
+.stops small { font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.stops a:hover { color: var(--ink); }
+.stops a[aria-current] { color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
+.stops a[aria-current] small { color: var(--lamp); }
+.here { position: absolute; left: -5px; top: calc(var(--at, 0) * 20%); width: 13px; height: 13px; margin-top: -6px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 0 5px color-mix(in oklab, var(--lamp) 30%, transparent); }
+
+/* ---- who lives there */
+.one { position: relative; display: grid; align-content: start; justify-items: center; text-align: center; line-height: 1.2; border-radius: 24px; }
+.one-art { display: block; width: 100%; aspect-ratio: 1; }
+.one-art img { width: 100%; height: 100%; transition: filter .7s, opacity .7s, scale .25s; }
+/* Only the ones on the screen move. */
+.one.awake .one-art img { animation: drift 7s ease-in-out var(--late, 0s) infinite alternate; }
+.one:hover .one-art img { scale: 1.06; }
+/* The names stay readable in the dark. */
+.one > :not(.one-art) { position: relative; z-index: 2; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.one b { font-weight: 650; font-size: 12.5px; line-height: 1.12; }
+.one small { font-size: 12px; color: var(--soft); }
+/* Many small ones have only their name, and the panel on the left says the rest. */
+.fits:not(.roomy) > .one small { display: none; }
+.fits:not(.roomy) > .one b { white-space: normal; overflow: visible; min-height: 2.24em; margin-inline: -3px; max-width: none; }
+.one > .again { position: absolute; right: 6%; top: 4%; min-width: 21px; padding: 0 6px; border-radius: 11px; background: var(--lamp); color: var(--lamp-ink); font: 700 12.5px/21px var(--text); }
+.again:empty { display: none; }
+.roomy .one b { font: 400 20px/1.15 var(--display); font-size: clamp(16px, calc(var(--art) * .122), 24px); margin-inline: -4px; max-width: calc(100% + 8px); }
+.roomy .one small { font-size: 14px; }
+.one.caught .many { color: var(--lamp); font-weight: 650; }
+
+/* With a log, what you have not caught is only a shape. */
+.logged .one:not(.caught, .lit) .one-art img { filter: brightness(0) invert(1); opacity: .16; }
+.logged [data-night] .one:not(.caught, .lit) .one-art img { opacity: .38; }
+.logged .one:not(.caught) b { color: var(--soft); }
+/* The light shows for a moment who somebody is, too, whom you have not caught yet. */
+.logged .one.lit:not(.caught) .one-art img { filter: brightness(.82) invert(0); opacity: .72; }
+.logged .one:not(.caught):is(:hover, :focus-visible) .one-art img { filter: none; opacity: 1; }
+.one.new .one-art { animation: found 1.8s ease-out; border-radius: 50%; }
+@keyframes found { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--lamp) 70%, transparent), 0 0 90px 30px color-mix(in oklab, var(--lamp) 55%, transparent); background: color-mix(in oklab, var(--lamp) 40%, transparent); } 100% { box-shadow: 0 0 0 60px transparent, 0 0 90px 30px transparent; background: transparent; } }
+
+/* Whoever goes deeper sees them come from below. */
+.water { scroll-margin-top: 100vh; }
+.water .one-art { animation: arrive .42s cubic-bezier(.2, .8, .3, 1) backwards; --from: -34px; }
+.water.from-below .one-art { --from: 34px; }
+@keyframes arrive { from { opacity: 0; translate: 0 var(--from); } }
+
+@media (max-height: 719px) and (min-width: 901px) {
+  .rail > .small { display: none; }
+  .stops { --step: clamp(40px, (100svh - var(--bar) - var(--foot) - 268px) / 5, 76px); }
+}
+@media (max-width: 900px) {
+  #species { --room: auto; grid-template-columns: minmax(0, 1fr); }
+  .rail { position: static; gap: 6px; margin-bottom: 12px; }
+  .rail h2 { display: none; }
+  .gauge, .whom { display: none; }
+  .seek { height: 46px; font-size: 19px; margin-bottom: 4px; }
+  /* A few are larger here than all of them would be. */
+  .net { --room: 58svh; align-content: start; }
+  .seeking .whom { display: block; margin-top: 4px; }
+  .seeking .rail > .small { display: none; }
+  .stops { margin: 0; }
+  .stops ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .stops li { height: auto; border: 0; }
+  .stops li::before, .here { display: none; }
+  .stops a { position: static; display: grid; justify-items: center; justify-content: stretch; gap: 3px; padding: 8px 2px 9px; }
+  .stops b { font-size: clamp(14px, 3.9vw, 20px); }
+  .stops small { font-size: 12px; }
+}

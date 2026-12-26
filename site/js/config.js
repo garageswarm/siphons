@@ -1,0 +1,9 @@
+// The few things that differ from one place to another, and the facts about the launch.
+
+/** The wallet that launches the coin. The page follows the first coin with this ticker that this wallet launches for our
+    creatures, and no other. Until there is one, the page plays with made up coins. */
+export const MAKER = '';
+export const SYMBOL = 'SIPHON';
+
+/** When it opens, in UTC, like '2026-12-28T18:00:00Z'. Empty means: the page names no time. */
+export const OPENS = '';

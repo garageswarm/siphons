@@ -1,0 +1,17 @@
+/* Where one writes with them. */
+
+#write { --room: calc(100svh - var(--bar) - var(--foot) - 120px); display: grid; grid-template-columns: 312px minmax(0, 1fr); gap: 24px clamp(28px, 4vw, 72px); align-items: start; }
+
+/* What is on it can become a picture, and it has the shape of one. */
+.paper { display: grid; place-items: center; justify-self: center; width: min(100%, var(--room) * 16 / 9); aspect-ratio: 16 / 9; border-radius: 32px; overflow: hidden; cursor: text; background: radial-gradient(closest-side, color-mix(in oklab, var(--glow) 42%, transparent), transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.paper:focus-within { box-shadow: inset 0 0 0 2px var(--lamp); }
+/* The field and its copy lie on top of each other and break their lines alike. */
+.written { display: grid; width: 90%; font: 400 40px/1.34 var(--creatures); text-align: center; }
+.written > * { grid-area: 1 / 1; display: block; width: 100%; font: inherit; text-align: inherit; white-space: pre-wrap; overflow-wrap: normal; word-break: normal; letter-spacing: 0; }
+.written textarea { height: 100%; resize: none; overflow: hidden; caret-color: var(--lamp); outline: none; }
+.written-copy { visibility: hidden; pointer-events: none; }
+
+@media (max-width: 860px) {
+  #write { --room: 100vh; grid-template-columns: minmax(0, 1fr); }
+  .paper { aspect-ratio: 4 / 3; border-radius: 26px; order: -1; }
+}

@@ -2,10 +2,13 @@
 
 10,000 creatures of 151 species on Ink, and the deeper a species lives, the fewer of it there are. One coin brings up one of them at random, about three seconds later. Trading pays HKT to everybody who holds, and the more different species you have, the deeper you get paid.
 
+**[garageswarm.github.io/siphons](https://garageswarm.github.io/siphons/)**
+
 - `contracts` is everything that runs on Ink around the coin, with its tests. [Start there.](contracts/README.md)
-- `site/art` deals the traits of all 10,000 from one number and draws them. The same code goes onto Ink.
-- `site/desk/drawing.js` is that code the way it goes onto Ink, and the one address where it can lie.
-- `tools` packs it, and checks it.
+- `audits` is what others found in them, and what became of it.
+- `site` is the page, as it is online. `site/art` deals the traits of all 10,000 from one number and draws them, and the same code goes onto Ink. `site/desk` launches.
+- `type` makes the font in which the name of any of the 151 is the creature.
+- `tools` packs and checks.
 
 ## Check it yourself
 
@@ -19,4 +22,6 @@ It needs Node 22.
 
 ## Licenses
 
-Code MIT, art CC0.
+Code MIT, art CC0. The fonts are under the SIL Open Font License 1.1: Bagel Fat One, Figtree, and Siphons Deep, which is made of the first.
+
+The glints that some creatures wear are a bow to [Bibos](https://bibos.xyz), who glowed on chain, in the public domain, long before.
