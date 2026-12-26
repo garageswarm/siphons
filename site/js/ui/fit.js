@@ -1,0 +1,38 @@
+// Finds out how large pictures can be so that all of them are on the screen at once, and nobody has to scroll.
+
+const NEARLY = .92;
+
+/** count: how many there are. width and height: the room for them. under: what the name below each one needs. gap: between two
+    of them. least and most: how small and how large a picture may get. Where the smallest are still too many for the room they
+    go on below. Returns { columns, art }, art being the width of a picture in whole pixels. */
+export function fit({ count, width, height, under, gap, least, most }) {
+  const across = columns => (width - gap * (columns - 1)) / columns, down = rows => (height - gap * (rows - 1)) / rows - under;
+  const ways = Array.from({ length: count }, (_, i) => ({ columns: i + 1, art: Math.floor(Math.min(across(i + 1), down(Math.ceil(count / (i + 1))), most)) }));
+  const largest = Math.max(...ways.map(({ art }) => art));
+  // Of those that are nearly as good the one with the fullest last row, and then the widest, because windows are wider than high.
+  const last = ({ columns }) => (count % columns || columns) / columns;
+  if (largest >= least) return ways.filter(({ art }) => art >= largest * NEARLY).reduce((one, two) => last(two) >= last(one) ? two : one);
+  const columns = Math.max(Math.floor((width + gap) / (least + gap)), 1);
+  return { columns, art: Math.floor(across(columns)) };
+}
+
+const ROOMY = { from: 132, under: 64 }, TIGHT = { under: 36 }; // pixels: from which size on there is room for more words below, and what these need
+
+/** Keeps the pictures in a box as large as the window lets them be. The css of the box says how high the room is, with --room,
+    and gets back --art and --columns. It has the class roomy where the pictures are large. count(): how many there are.
+    changed(): they have another size. Returns a function for when there are more or fewer of them. */
+export function keepFit(box, { count, changed, ...sizes }) {
+  const room = document.createElement('i');
+  room.className = 'room';
+  box.prepend(room);
+  function measure() {
+    const { offsetWidth: width, offsetHeight: height } = room, many = count();
+    if (!width || !many) return; // nobody sees it
+    const large = fit({ count: many, width, height, under: ROOMY.under, ...sizes }), roomy = large.art >= ROOMY.from, { art, columns } = roomy ? large : fit({ count: many, width, height, under: TIGHT.under, ...sizes });
+    box.classList.toggle('roomy', roomy);
+    box.style.setProperty('--art', art + 'px'); box.style.setProperty('--columns', columns);
+    changed?.();
+  }
+  new ResizeObserver(measure).observe(room);
+  return measure;
+}
