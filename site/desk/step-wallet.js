@@ -16,6 +16,7 @@ export function createWalletStep(desk) {
       const { account } = wallet;
       fill(body,
         el('p', { class: 'soft' }, plan.real ? 'It becomes the creator of the coin for good. It earns nothing from it, and only this wallet can edit the page on OpenSea. It pays about ' + needs + ' ETH in all.' : 'Any wallet with ' + needs + ' ETH on Ink. Most of it comes back when you sell at the end.'),
+        !account && plan.maker && el('dl', {}, el('dt', {}, 'The site waits for'), el('dd', {}, plan.maker)),
         !account ? el('button', { class: 'btn main', onclick: () => desk.connect() }, 'Connect a wallet')
           : el('dl', {}, el('dt', {}, 'Address'), el('dd', {}, account), el('dt', {}, 'ETH on Ink'), el('dd', {}, ether(desk.ether))),
         account && !right() && el('p', { class: 'warns' }, plan.maker ? ['The site waits for a coin from another wallet: ', plan.maker, '. Connect that one.']

@@ -18,7 +18,7 @@ const LOOK_AGAIN = 20000, HEAD_START = 20000; // ms: between two looks at that p
 const OTHERS = 2; // launches by somebody else that may come in between
 const HELP = ' Stop here and show this to whoever helps you.';
 const LOW = 'Others launched right before you, and so many that the coin got another address than planned. It sorts before HKT, and at such an address Hookit cannot deepen the pool. Everything else works. Do not announce it, and show this to whoever helps you.';
-const wait = ms => new Promise(done => setTimeout(done, ms)), tiny = dollars => '$' + dollars.toFixed(4);
+const wait = ms => new Promise(done => setTimeout(done, ms)), tiny = dollars => '$' + dollars.toFixed(5);
 
 const SETTINGS = plan => [
   ['Name', plan.name + ', ' + plan.symbol], ['Coins', '10,000, and one brings up one of 10,000 creatures'],
@@ -35,7 +35,7 @@ const STEPS = [
 
 export function createLaunchStep(desk) {
   const { plan, rpc, wallet } = desk, body = el('div', { style: 'display:contents' });
-  let active = false, hookit = null, looking = 0, ticking = 0, fit = null, searching = false;
+  let active = false, hookit = null, looking = false, ticking = 0, fit = null, searching = false;
   const session = createSession(STEPS, () => draw()), { tell } = session;
   const left = () => plan.real && OPENS ? new Date(OPENS) - Date.now() - HEAD_START : 0;
 
@@ -46,13 +46,14 @@ export function createLaunchStep(desk) {
 
   /** Whether Hookit would take the launch, again and again until it has happened. */
   async function lookAtHookit() {
-    clearTimeout(looking);
-    if (desk.state) return;
-    try { hookit = await readiness(rpc); } catch { /* the next look tries again */ }
-    draw();
-    looking = setTimeout(lookAtHookit, LOOK_AGAIN);
+    looking = true;
+    while (!desk.state) {
+      try { hookit = await readiness(rpc); } catch { /* the next look tries again */ }
+      draw();
+      await wait(LOOK_AGAIN);
+    }
   }
-  const fresh = () => hookit.age < hookit.lasts - SPARE, ready = () => session.good && hookit?.feeIsRight && hookit.start === plan.start && hookit.open && fresh();
+  const fresh = () => hookit.age < hookit.lasts - SPARE, takes = () => !!hookit?.feeIsRight && hookit.start === plan.start && hookit.open && fresh(), ready = () => session.good && takes();
   /** What could keep Hookit from launching, now or soon. */
   function doubts() {
     const { feeIsRight, start, open, dollars: price, age, from, to } = hookit, up = price > to * (1 - CLOSE);
@@ -118,7 +119,8 @@ export function createLaunchStep(desk) {
     active = on;
     clearTimeout(ticking);
     const { state, creatures } = desk, { rehearsing, signing, ticks } = session, early = left() > 0, can = ready() && !rehearsing;
-    if (active && !state && !ticks && !rehearsing && desk.art?.folder) { tryOut(); lookAtHookit(); return; }
+    if (active && !state && !looking && desk.art?.folder) lookAtHookit();
+    if (active && !state && !ticks && takes()) { tryOut(); return; } // before Hookit takes launches, there is nothing to rehearse
     if (active && !state && creatures && can && !fit && !searching) searchAhead();
     if (active && !state && early) ticking = setTimeout(draw, left() > 600000 ? 30000 : 1000);
     fill(body,
@@ -127,6 +129,7 @@ export function createLaunchStep(desk) {
       !state && session.list(),
       !state && ticks && !rehearsing && el('button', { class: 'btn', disabled: signing, onclick: tryOut }, 'Rehearse again'),
       !state && hookit && doubts().map(text => el('p', { class: 'warns' }, text)),
+      !state && looking && !ticks && el('p', { class: 'news' }, hookit ? 'The rehearsal starts by itself as soon as Hookit takes launches with HKT again. Keep this page open.' : 'Asking Hookit'),
       (signing || state || ready()) && session.signatures([!!creatures || !!state, !!state, !!state?.opened]),
       !state && creatures && early && el('p', { class: 'news' }, 'Everything is set. It opens ' + moment(new Date(OPENS)) + ', your time, in ' + (left() > 600000 ? span(left() / 86400000) : clock(left() / 1000)) + '. Keep this page open, and the button wakes up on time.'),
       !signing && (state ? !state.opened && el('button', { class: 'btn main', onclick: () => sign(show) }, 'Show the coin to the creatures')
