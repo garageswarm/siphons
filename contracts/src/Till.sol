@@ -2,6 +2,7 @@
 pragma solidity 0.8.26;
 
 import {Hop, ICoin, IFactory, IHKT, IRouter} from "./interfaces/Hookit.sol";
+import {Once} from "./parts/Once.sol";
 
 interface ISiphons {
     function coin() external view returns (ICoin);
@@ -15,7 +16,7 @@ interface ISiphons {
 /// @title Till
 /// @notice One signature from ETH or HKT to creatures, and one back. It trades on Hookit like everybody else and keeps
 /// nothing.
-contract Till {
+contract Till is Once {
     uint256 private constant COIN = 1e18;
 
     ISiphons public immutable SIPHONS = ISiphons(msg.sender);
@@ -47,6 +48,7 @@ contract Till {
     function buy(ICoin coin, bool withHkt, uint256 spend, uint256 atLeast, uint256 many, uint256 deadline)
         external
         payable
+        once
         returns (uint256 got)
     {
         if (address(SIPHONS.coin()) == address(0)) SIPHONS.open(coin);
@@ -66,6 +68,7 @@ contract Till {
         catch {
             SIPHONS.dive(got, 0, msg.sender);
         }
+        _handOn(coin, msg.sender);
         if (address(this).balance != 0) {
             (bool sent,) = msg.sender.call{value: address(this).balance}("");
             require(sent);
@@ -74,7 +77,7 @@ contract Till {
 
     /// @notice Sells coins that Siphons sends here for somebody, see `surface` there.
     /// @param wish `abi.encode(forHkt, atLeast, deadline)`
-    function onCoins(address diver, uint256 coins, bytes calldata wish) external {
+    function onCoins(address diver, uint256 coins, bytes calldata wish) external once {
         if (msg.sender != address(SIPHONS)) revert NotSiphons();
         (bool forHkt, uint256 atLeast, uint256 deadline) = abi.decode(wish, (bool, uint256, uint256));
         ICoin coin = SIPHONS.coin();
@@ -82,6 +85,15 @@ contract Till {
         ROUTER.swapExactIn(
             address(coin), forHkt ? address(HKT) : address(0), coins, atLeast, _hops(forHkt, true), diver, address(0), deadline
         );
+        _handOn(coin, diver);
+    }
+
+    /// @dev Should a trade ever use less than it was given, the router leaves the rest here. It belongs to whoever trades.
+    function _handOn(ICoin coin, address to) private {
+        uint256 hkt = HKT.balanceOf(address(this));
+        if (hkt != 0) require(HKT.transfer(to, hkt));
+        uint256 coins = coin.balanceOf(address(this));
+        if (coins != 0) require(coin.transfer(to, coins));
     }
 
     /// @dev The coin trades against HKT. Between HKT and ETH the router has a way of its own.

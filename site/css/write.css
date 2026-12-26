@@ -1,6 +1,6 @@
 /* Where one writes with them. */
 
-#write { --room: calc(100svh - var(--bar) - var(--foot) - 120px); display: grid; grid-template-columns: 312px minmax(0, 1fr); gap: 24px clamp(28px, 4vw, 72px); align-items: start; }
+#write { --room: calc(var(--tall) - var(--bar) - var(--foot) - 120px); display: grid; grid-template-columns: 312px minmax(0, 1fr); gap: 24px clamp(28px, 4vw, 72px); align-items: start; }
 
 /* What is on it can become a picture, and it has the shape of one. */
 .paper { display: grid; place-items: center; justify-self: center; width: min(100%, var(--room) * 16 / 9); aspect-ratio: 16 / 9; border-radius: 32px; overflow: hidden; cursor: text; background: radial-gradient(closest-side, color-mix(in oklab, var(--glow) 42%, transparent), transparent); box-shadow: inset 0 0 0 1px var(--line); }

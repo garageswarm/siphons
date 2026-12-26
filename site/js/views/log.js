@@ -22,9 +22,10 @@ export function createLog(bar, { top }) {
   new ResizeObserver(settle).observe(bar);
 
   return {
-    draw({ log, logged, busy }, { title, text, aside, acts, echoes = false }) {
+    draw({ log, logged, busy }, { title, text, aside, acts, echoes = false, counts = false }) {
       same = echoes; settle();
       bar.classList.toggle('empty', !logged);
+      bar.classList.toggle('counts', counts);
       document.documentElement.classList.toggle('logged', logged);
       refresh(bar,
         el('div', { class: 'log-say' }, el('p', { class: 'log-count' }, title), el('div', { class: 'soft small' }, el('span', {}, text), aside && [' ', el('span', { class: 'log-more' }, aside.map(({ label, does }) => el('button', { class: 'plain', onclick: does }, label)))])),

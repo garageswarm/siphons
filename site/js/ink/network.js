@@ -34,6 +34,7 @@ export const HOOKIT = {
   vault: '0xa340403173Fd30b204F1AE6f649A626a09830C0c', // pays the holders
   router: '0x163e77A0Ac77dC88c918527038feac6E8AEB80E8', // buys and sells
   prices: '0x052c01adf0ac3d34De0b903CC63585a839eCa000', // what a coin's starting value is worked out with
+  drops: '0xf4574ef795A758E74B1e3815F2E5158945BFCd7F', // pays everybody who holds HKT, some of them in every trade
 };
 
 /** Hookit's Fee Forward. It sends a fixed part of every trade to the address chosen at launch: the creatures' contract. */

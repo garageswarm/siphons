@@ -55,19 +55,10 @@ library Bits {
         }
     }
 
-    /// @dev Where the bit is that has `before` set bits below it.
-    function nth(uint256 x, uint256 before) internal pure returns (uint256 at) {
+    /// @dev Where the lowest set bit is. There has to be one.
+    function lowest(uint256 x) internal pure returns (uint256) {
         unchecked {
-            for (uint256 half = 128; half != 0; half >>= 1) {
-                uint256 low = count(x & ((1 << half) - 1));
-                if (before >= low) {
-                    before -= low;
-                    x >>= half;
-                    at += half;
-                } else {
-                    x &= (1 << half) - 1;
-                }
-            }
+            return count(~x & (x - 1)); // as many as there are zeros below it
         }
     }
 }

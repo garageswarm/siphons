@@ -9,7 +9,8 @@ import {IEntropy} from "./interfaces/Pyth.sol";
 ///
 /// The code went up first. By the time anybody knew the number, nobody could change what it would be used for. And this
 /// contract was put up without any salt by the deployer that gives the same address to the same bytes. There can be only
-/// one at an address, so nobody could ask again until the looks pleased him.
+/// one at an address, and the address was public before the number was. So whoever had asked again until the looks pleased
+/// him would have ended up at another one.
 ///
 /// Whoever runs the code with the number gets every trait and every picture, from Ink alone.
 contract Looks {

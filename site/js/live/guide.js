@@ -4,7 +4,7 @@ import { plural } from '../lib/dom.js';
 import { NEEDS } from '../model/pots.js';
 import { KINDS } from '../model/species.js';
 
-/** Resolves to { title, text, acts, aside, echoes }. An act is { label, does, main, off }. echoes: the first page offers the same
+/** Resolves to { title, text, acts, aside, echoes, counts }. An act is { label, does, main, off }. echoes: the first page offers the same
     right now. */
 export function guide({ numbers, log, account, wallet, change, rising, late, overdue, toll, back, others, fromPots, dollars: price }, { deeds, till, leave, share }) {
   const get = main => ({ label: numbers.length ? 'Get more' : 'Bring one up', does: till, main });
@@ -26,7 +26,7 @@ export function guide({ numbers, log, account, wallet, change, rising, late, ove
 
   const next = NEEDS.find(need => log.size < need), dives = others > 0 && !!next;
   return {
-    title: log.size === KINDS ? 'All ' + KINDS + ' species' : log.size + ' of ' + KINDS + ' species',
+    title: log.size === KINDS ? 'All ' + KINDS + ' species' : log.size + ' of ' + KINDS + ' species', counts: true,
     text: [
       whole ? asleep : fromPots ? 'The pots pay you about ' + coins(fromPots) + ' HKT a day, ' + dollars(fromPots * price) + '.' : '',
       next && (next - log.size) + ' more for the ' + (next === NEEDS[0] ? 'first deep' : 'next') + ' pot.',

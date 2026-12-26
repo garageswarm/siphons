@@ -120,8 +120,8 @@ export function createCard(dialog, { table, world, deeds, more, toast }) {
   const open = () => { which = 0; news = ''; turning = false; draw(world.look()); if (!dialog.open) dialog.showModal(); dialog.scrollTop = 0; };
   return {
     draw,
-    /** A species, the way it stands in your log. */
-    openKind(one) { kind = one; number = 0; open(); },
+    /** A species, the way it stands in your log. own: which one of yours first, if you have several. */
+    openKind(one, own = 0) { kind = one; number = 0; open(); if (own) { which = mine().indexOf(own); draw(); } },
     /** One certain creature. */
     openNumber(one) { kind = speciesOf(one); number = one; pointAt(one); open(); },
   };

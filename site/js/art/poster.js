@@ -1,46 +1,54 @@
-// The picture somebody shows around: how deep they are, and the rarest creatures they hold.
+// The picture somebody shows around: all 151 on one wall, whoever they have caught in full color and the others as shapes in the
+// dark, and above them how many that are and who is the rarest.
 import { num } from '../lib/dom.js';
-import { NEEDS } from '../model/pots.js';
+import { inRows } from '../lib/rows.js';
 import { KINDS, SPECIES } from '../model/species.js';
+import { faceOf } from '../../art/faces.js';
 import { blobOf, drawLogo, paintWater, pictured } from './scene.js';
-import { FLOOR, tone } from './shades.js';
+import { TRENCH } from './shades.js';
 
-export const SIZE = { width: 1200, height: 675 }; // how X shows a picture in full
-const LEFT = 64;
-// Where they stand: the middle and the width of each, the rarest one first. Whoever is further back is drawn first.
-const PLACES = [[868, 322, 452], [1092, 138, 214], [1098, 516, 208], [664, 560, 188], [652, 128, 176], [884, 596, 150], [1130, 330, 126], [602, 338, 116]];
+export const SIZE = { width: 1080, height: 1350 }; // as high as X shows a picture without cutting it
+const EDGE = 54;
+const WALL = { x: EDGE, y: 372, width: SIZE.width - 2 * EDGE, height: 850, gap: 7, least: 40, most: 200, grows: 1.6 };
+const STAR = { x: 862, y: 176, wide: 330 }; // the rarest one: its middle, and how wide it is
+const SHAPE = '#272d4a'; // whoever is missing
 
-/** rows: what they hold, one of each species, the rarest first. species: how many different ones. line: what stands under
-    that, like a place among all divers. site: where to go. Resolves to a picture. */
-export async function posterOf({ rows, species, line, site }) {
+const display = size => `400 ${size}px "Bagel Fat One"`, text = (size, weight = 600) => `${weight} ${size}px Figtree`;
+
+/** looks: a trait row for every species that is there, by kind. lines: what stands below the number. site: where to go.
+    Resolves to a picture. */
+export async function posterOf({ looks, lines, site }) {
   await document.fonts.ready;
-  const canvas = Object.assign(document.createElement('canvas'), SIZE), pen = canvas.getContext('2d'), rarest = SPECIES.find(({ name }) => name === rows[0].species);
-  const floor = Math.min(rarest.zone + 1.4, FLOOR), ink = tone(floor, 'ink'), soft = tone(floor, 'soft'), lamp = tone(floor, 'lamp');
-  paintWater(pen, { ...SIZE, from: Math.max(floor - 2.2, 0), to: floor });
+  const canvas = Object.assign(document.createElement('canvas'), SIZE), pen = canvas.getContext('2d'), side = document.createElement('canvas'), shade = side.getContext('2d');
+  paintWater(pen, SIZE);
+  const { places } = inRows({ count: KINDS, ...WALL }), rarest = Math.max(...looks.keys());
 
-  const images = await Promise.all(rows.slice(0, PLACES.length).map(pictured));
-  for (let i = images.length - 1; i >= 0; i--) { const [x, y, width] = PLACES[i]; pen.drawImage(images[i], x - width / 2, y - width / 2, width, width); }
+  // Behind the wall the water is calm.
+  const calmer = pen.createLinearGradient(0, WALL.y - 90, 0, WALL.y + 60);
+  calmer.addColorStop(0, TRENCH.ground + '00'); calmer.addColorStop(1, TRENCH.ground + 'c8');
+  pen.fillStyle = calmer; pen.fillRect(0, WALL.y - 90, SIZE.width, SIZE.height);
+  const glow = pen.createRadialGradient(STAR.x, STAR.y, 0, STAR.x, STAR.y, STAR.wide * 1.35);
+  glow.addColorStop(0, TRENCH.glow + '9c'); glow.addColorStop(1, TRENCH.glow + '00');
+  pen.fillStyle = glow; pen.fillRect(0, 0, SIZE.width, SIZE.height);
 
-  const write = (text, y, font, color) => { pen.font = font; pen.fillStyle = color; pen.fillText(text, LEFT, y); return pen.measureText(text).width; };
-  const display = size => '400 ' + size + 'px "Bagel Fat One"', text = (size, weight = 600) => weight + ' ' + size + 'px Figtree';
+  const images = await Promise.all(SPECIES.map(({ i }) => pictured(looks.get(i) || faceOf(i))));
+  images.forEach((image, kind) => {
+    const { x, y, size } = places[kind], wide = Math.ceil(size);
+    if (looks.has(kind)) { pen.drawImage(image, WALL.x + x, WALL.y + y, size, size); return; }
+    side.width = side.height = wide;
+    shade.drawImage(image, 0, 0, wide, wide);
+    shade.globalCompositeOperation = 'source-in'; shade.fillStyle = SHAPE; shade.fillRect(0, 0, wide, wide);
+    pen.drawImage(side, WALL.x + x, WALL.y + y, size, size);
+  });
+  pen.drawImage(images[rarest], STAR.x - STAR.wide / 2, STAR.y - STAR.wide / 2, STAR.wide, STAR.wide);
 
-  drawLogo(pen, { x: LEFT, y: 40, high: 64, ink, lamp });
+  const write = (words, x, y, font, color) => { pen.font = font; pen.fillStyle = color; pen.fillText(words, x, y); return pen.measureText(words).width; };
+  const wide = write(num(looks.size), EDGE - 4, 208, display(190), TRENCH.lamp);
+  write('of ' + KINDS, EDGE + wide + 14, 208, display(74), TRENCH.ink);
+  lines.filter(Boolean).forEach((line, i) => write(line, EDGE, 262 + i * 40, text(28), i ? TRENCH.soft : TRENCH.ink));
 
-  write(num(species), 318, display(218), lamp);
-  write('of ' + KINDS + ' species from the deep', 372, text(34, 700), ink);
-  write('Rarest: ' + rarest.name + ', one of ' + num(rarest.count), 426, text(27), ink);
-  if (line) write(line, 464, text(27), soft);
-
-  // The way down with the five pots on it.
-  const top = 530, wide = 440, along = n => LEFT + 9 + (wide - 18) * Math.sqrt(n / KINDS);
-  pen.lineCap = 'round'; pen.lineWidth = 10;
-  for (const [to, color] of [[KINDS, tone(floor, 'line')], [species, lamp]]) { pen.strokeStyle = color; pen.beginPath(); pen.moveTo(along(0), top); pen.lineTo(along(to), top); pen.stroke(); }
-  pen.textAlign = 'center';
-  for (const need of NEEDS) {
-    pen.beginPath(); pen.arc(along(need), top, 11, 0, 2 * Math.PI); pen.fillStyle = species >= need ? lamp : tone(floor, 'line'); pen.fill();
-    pen.font = text(20, 700); pen.fillStyle = species >= need ? lamp : soft; pen.fillText(need, along(need), top + 40);
-  }
-  pen.textAlign = 'left';
-  write(site, 630, text(26, 700), ink);
+  drawLogo(pen, { x: EDGE, y: SIZE.height - 94, high: 58, ink: TRENCH.ink, lamp: TRENCH.lamp });
+  pen.textAlign = 'right';
+  write(site, SIZE.width - EDGE, SIZE.height - 54, text(27, 700), TRENCH.ink);
   return blobOf(canvas);
 }

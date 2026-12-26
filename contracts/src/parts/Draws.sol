@@ -14,8 +14,9 @@ abstract contract Draws {
     uint256 public constant PATIENCE = 1 hours;
     uint256 private constant MOST = 8; // creatures that come up with one number, so that no answer needs more than Pyth is used to on Ink
     // The gas for an answer, whatever it brings up, and for each creature. Nobody can ever change this, and writing down
-    // something new may cost several times as much on Ink one day, so it is far more than it takes now.
-    uint256 private constant GAS = 400_000;
+    // something new may cost several times as much on Ink one day, so it is far more than it takes now. The most is needed when
+    // the water is nearly empty and those that are left have to be ranked.
+    uint256 private constant GAS = 750_000;
     uint256 private constant GAS_EACH = 250_000;
 
     IEntropy public immutable ENTROPY;

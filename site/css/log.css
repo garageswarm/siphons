@@ -6,6 +6,8 @@
 /* While the first page offers the same, the bar waits. */
 .log.waits { translate: -50% 130%; opacity: 0; visibility: hidden; transition: translate .35s, opacity .25s, visibility 0s .35s; }
 .log-count { font: 400 24px/1.1 var(--display); }
+/* On the wall the same stands above it. */
+[data-page=species] .log.counts .log-count { display: none; }
 .log-say .small { max-width: 44ch; }
 .log-say .plain { min-height: 0; font-size: 14px; }
 .log-more { white-space: nowrap; }
@@ -14,14 +16,14 @@
 .log-track > i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--lamp); transition: width .9s cubic-bezier(.2, .8, .3, 1); }
 .log-track span { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; translate: -50% -50%; background: var(--ground); box-shadow: 0 0 0 2px var(--line); transition: background .4s .5s, box-shadow .4s .5s; }
 .log-track span.there { background: var(--lamp); box-shadow: 0 0 0 3px var(--raised), 0 0 0 5px var(--lamp); }
-.log-track b { position: absolute; top: 24px; left: 50%; translate: -50% 0; font-size: 13px; font-weight: 650; line-height: 1; color: var(--soft); }
+.log-track b { position: absolute; top: 24px; left: 50%; translate: -50% 0; font-size: 14px; font-weight: 650; line-height: 1; color: var(--soft); }
 .log .acts { justify-content: flex-end; flex-wrap: nowrap; }
 /* Nobody has come up yet, so there is no way to show. */
 .log.empty { grid-template-columns: minmax(0, 1fr) auto; width: min(820px, 100vw - 28px); }
 .log.empty .log-track { display: none; }
 .log.empty .small { max-width: none; }
 
-#card { width: min(94vw, 1060px); max-height: 92dvh; padding: 0; border: 0; border-radius: 32px; color: var(--ink); background: var(--ground); box-shadow: 0 0 0 1px var(--line), 0 40px 120px #000a; overflow: auto; }
+#card { width: min(94vw, 1060px); max-height: calc(var(--full) * .92); padding: 0; border: 0; border-radius: 32px; color: var(--ink); background: var(--ground); box-shadow: 0 0 0 1px var(--line), 0 40px 120px #000a; overflow: auto; }
 #card h2:focus { outline: none; }
 #card::backdrop { background: #000a; }
 body:has(dialog[open]) { overflow: hidden; }
@@ -42,6 +44,11 @@ body:has(dialog[open]) { overflow: hidden; }
 .dot { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, var(--line) 0 6px, transparent 7px); }
 .dot[aria-current] { background: radial-gradient(circle, var(--lamp) 0 8px, transparent 9px); }
 
+/* Where it gets tight, the way goes first. */
+@media (min-width: 1001px) and (max-width: 1200px) {
+  .log:not(.empty) { grid-template-columns: minmax(0, 1fr) auto; }
+  .log-track { display: none; }
+}
 @media (max-width: 1000px) {
   .log:not(.empty) { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 16px; }
   .log-track { margin: 2px 14px 18px 4px; }
@@ -62,6 +69,6 @@ body:has(dialog[open]) { overflow: hidden; }
   .traits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* What one can do comes before the long list. */
   .card-say > :is(.traits, .card-turn) { order: 1; }
-  .log-count { font-size: 19px; }
+  .log-count { font-size: 18px; }
   .log .acts .btn { font-size: 14px; }
 }

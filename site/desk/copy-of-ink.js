@@ -11,7 +11,7 @@ const hex = number => '0x' + number.toString(16);
 
 export async function createCopy(rpc) {
   const block = await rpc.ask('eth_getBlockByNumber', ['latest', false]), start = { time: Number(block.timestamp), number: Number(block.number) };
-  const past = [], receipts = [];
+  const past = [], receipts = [], logs = [];
   let clock = start.time, height = start.number;
 
   /** Plays the past and one more block. Resolves to what its calls did. */
@@ -30,12 +30,15 @@ export async function createCopy(rpc) {
   async function happen(seconds, calls, overrides = {}) {
     const next = { time: clock + seconds, number: height + 1, calls: calling(calls), overrides }, results = await play(next);
     past.push(next);
+    for (const { worked, logs: more } of results) if (worked) logs.push(...more);
     clock = next.time; height = next.number;
     return results;
   }
 
   return {
     get time() { return clock; }, happen,
+    /** What the contracts have said so far, in order. */
+    get logs() { return logs; },
     /** How many transactions wallets have sent. */
     get sent() { return receipts.length; },
     later: seconds => happen(seconds, []),

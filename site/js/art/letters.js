@@ -6,8 +6,9 @@ import { FLOOR, TRENCH } from './shades.js';
 
 const FACE = '"Siphons Deep"', LINE = 1.34; // how high a line is, in sizes. The creatures are higher than the letters
 const RISE = .436; // from the middle of a line down to its baseline, in sizes
-const PICTURE = { width: 1200, height: 675 }, ROOM = { width: 1040, height: 500, middle: 312 }; // how X shows a picture in full, and where in it the words are
-const SIZES = { most: 230, least: 34 };
+export const SIZE = { width: 1200, height: 675 }; // how X shows a picture in full
+const ROOM = { width: 1040, height: 500, middle: 312 }; // where in it the words are
+const LETTERS = { most: 230, least: 34 };
 
 export const loaded = () => document.fonts.load('40px ' + FACE, 'kraken');
 /** While somebody types, Chrome only looks at the letters that are new, and it takes all of them to make a name. With every
@@ -26,14 +27,14 @@ function broken(pen, text, size) {
 /** What somebody wrote, as large as it fits, in the light of the lamp. site: where one can write like this. Resolves to a picture. */
 export async function pictureOf(text, { site }) {
   await Promise.all([loaded(), document.fonts.ready]);
-  const canvas = Object.assign(document.createElement('canvas'), PICTURE), pen = canvas.getContext('2d'), { width, height } = PICTURE;
-  paintWater(pen, { ...PICTURE, from: FLOOR - 1, to: FLOOR });
+  const canvas = Object.assign(document.createElement('canvas'), SIZE), pen = canvas.getContext('2d'), { width, height } = SIZE;
+  paintWater(pen, { ...SIZE, from: FLOOR - 1, to: FLOOR });
   const light = pen.createRadialGradient(0, 0, 0, 0, 0, 1);
   light.addColorStop(0, TRENCH.glow + '8c'); light.addColorStop(1, TRENCH.glow + '00');
   pen.save(); pen.translate(width / 2, ROOM.middle); pen.scale(width * .56, height * .74); pen.fillStyle = light; pen.fillRect(-1, -1, 2, 2); pen.restore();
 
-  let size = SIZES.most, lines = broken(pen, text, size);
-  while (size > SIZES.least && (lines.length * size * LINE > ROOM.height || lines.some(line => pen.measureText(line).width > ROOM.width))) lines = broken(pen, text, size -= 2);
+  let size = LETTERS.most, lines = broken(pen, text, size);
+  while (size > LETTERS.least && (lines.length * size * LINE > ROOM.height || lines.some(line => pen.measureText(line).width > ROOM.width))) lines = broken(pen, text, size -= 2);
   pen.fillStyle = TRENCH.ink; pen.textAlign = 'center';
   lines.forEach((line, i) => pen.fillText(line, width / 2, ROOM.middle + ((i - (lines.length - 1) / 2) * LINE + RISE - .1) * size));
 

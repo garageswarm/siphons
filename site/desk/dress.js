@@ -12,7 +12,12 @@ import { creaturesAreRight, enforcing, fitting, launching, opening, placing, pro
 const RICH = '0x8ac7230489e80000', HOUR = 3600, DAY = 86400; // ten ETH for everybody
 const [ANN, BEN, CAT, SHOP] = Array.from({ length: 4 }, (_, i) => '0x' + 'a11ce'.padEnd(39, '0') + (i + 1));
 const HANDFUL = 11; // creatures: enough for a few species
-const GAS = [500000, 250000]; // what Pyth gives an answer: for any, and for each creature
+const GAS = [750000, 250000]; // what Pyth gives an answer: for any, and for each creature
+const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'; // Transfer(address,address,uint256)
+
+const same = (one, other) => one.toLowerCase() === other.toLowerCase();
+/** All tokens that came to somebody. logs: what the contracts said, see copy-of-ink.js. */
+const arrivals = (logs, who) => logs.filter(({ topics }) => topics[0] === TRANSFER && topics.length === 3 && same(addressAt(topics[2]), who)).map(({ address, topics, data }) => ({ token: address, by: addressAt(topics[1]), amount: numberAt(data) }));
 
 /** say(sentence, worked) is called for everything that was checked. Resolves to true when all of it worked. creatures: their
     contract, if it is up already. looks: the contract with everybody's looks, list: its SHA-256, table: see js/model/table.js. */
@@ -125,6 +130,9 @@ export async function rehearse({ rpc, from, plan, card, folder, looks, list, cre
     const all = await ann.sell({ money: 'HKT', back: ann.look().numbers, everything: true }); await ann.see();
     check('In the end she sells everything', !!all && !ann.look().numbers.length && ann.look().change < 1e-6);
   } finally { for (const { stop } of people) stop(); }
-  check('The launch wallet got nothing, neither HKT nor coins', await holding(HKT, from) === had && await holding(found.token, from) === 0n);
+  // Whoever holds HKT is paid for that by Hookit while others trade, and this wallet may well hold some. Nothing else may come to it.
+  const came = arrivals(copy.logs, from), drops = came.filter(({ token, by }) => same(token, HKT) && same(by, HOOKIT.drops)), paid = drops.reduce((sum, { amount }) => sum + amount, 0n);
+  check(paid ? 'The launch wallet got nothing for the launch. ' + Math.round(Number(paid) / 1e18) + ' HKT came to it meanwhile, which Hookit pays to everybody who holds HKT' : 'The launch wallet got nothing, neither HKT nor coins',
+    drops.length === came.length && await holding(HKT, from) === had + paid && await holding(found.token, from) === 0n);
   return good;
 }

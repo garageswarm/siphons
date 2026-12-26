@@ -90,7 +90,7 @@ export async function createSiphons({ rpc, address, coin }) {
     /** Throws creatures back and sells these coins, out of them and out of what is left over here. All there are if coins is null.
         worth: what they are worth. */
     sell: (back, coins, worth, money = 'ETH') => ({ to: address, room: TRADE_ROOM + ROOM, data: call('surface(uint256[],uint256,address,bytes)', ids(back), coins === null ? ALL : wei(coins), till, bytes(values(money === 'HKT' ? 1 : 0, wei(worth / (1 + coin.slack())), coin.deadline()))) }),
-    claim: who => ({ ...ask(address, 'claim(address)', who), room: ROOM }),
+    claim: who => ({ ...ask(address, 'claim(address)', who), room: TRADE_ROOM + ROOM }), // it may trade what marketplaces have paid
     /** Allows the till to take HKT, and the creatures' contract to take coins. */
     allowHkt: given => ask(HKT, 'approve(address,uint256)', till, wei(given)),
     allow: coins => ask(coin.token, 'approve(address,uint256)', address, wei(coins)),

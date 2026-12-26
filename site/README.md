@@ -16,8 +16,10 @@ Everything that differs from place to place is in `js/config.js`:
 The site opens in the trench: one screen, dark, and a lamp for whoever moves it. Everything else is a page of its own in the same document, one open at a time, so nothing has to be scrolled to be found. `js/ui/pages.js` turns them, `js/route.js` keeps the address, and `index.html` has their words.
 
 - `js/art/shades.js` has the colors of the trench for whatever is drawn on a canvas, `css/base.css` the same for the page.
-- `js/ui/lamp.js` is the light and the dark around it, `js/ui/water.js` the skin of the water behind everything.
+- `js/ui/lamp.js` is the light and the dark around it, and a lens on the wall, `js/ui/water.js` the skin of the water behind everything.
+- `js/views/sea.js` is the wall with all 151, `js/ui/wall.js` hangs the pictures and lets them swim to new places, and `js/lib/rows.js` works out where. The poster in `js/art/poster.js` hangs them the same way.
 - `js/ui/fit.js` finds out how large pictures can be so that all of them are on the screen at once.
+- `js/ui/tall.js` measures how much of the window one really sees. The browser inside of X hides the rest behind its bar.
 - `js/model/names.js` knows what people call the 151. The search and the font both use it.
 - `js/art/letters.js` writes with Siphons Deep, the font in which a name is its creature. `../type` makes it. It weighs more than all the rest, so only those who search or write load it.
 

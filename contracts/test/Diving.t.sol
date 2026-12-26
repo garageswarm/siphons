@@ -99,7 +99,7 @@ contract DivingTest is World {
     function test_pythIsPaidExactlyAndTheRestComesBack() public {
         give(alice, 100e18);
         uint256 cost = siphons.fee(83); // ten times 8, and 3
-        assertEq(cost, 10 * uint256(entropy.getFeeV2(address(0), 400_000 + 8 * 250_000)) + entropy.getFeeV2(address(0), 400_000 + 3 * 250_000));
+        assertEq(cost, 10 * uint256(entropy.getFeeV2(address(0), 750_000 + 8 * 250_000)) + entropy.getFeeV2(address(0), 750_000 + 3 * 250_000));
         (uint256 before, uint256 paid, uint64 last) = (alice.balance, address(entropy).balance, entropy.last());
         vm.prank(alice);
         siphons.dive{value: 0.5 ether}(83e18, 83, alice);

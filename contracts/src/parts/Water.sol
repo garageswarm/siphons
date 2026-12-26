@@ -10,7 +10,7 @@ abstract contract Water {
     using Bits for Bits.Set;
 
     uint256 public constant CREATURES = 10_000;
-    uint256 private constant TRIES = 24;
+    uint256 private constant TRIES = 100;
 
     /// @notice How many creatures are held.
     uint256 public totalSupply;
@@ -29,31 +29,58 @@ abstract contract Water {
     }
 
     /// @dev Turns a random number into a creature that is in the water, and takes it out. Points at random until it hits
-    /// one that is there, so it does not matter in what order dives come up or what anybody throws back in between. Only
-    /// if the water is nearly empty and nothing was hit it counts through those that are left.
+    /// one that is there, and only if the water is nearly empty and nothing was hit it ranks those that are left.
+    ///
+    /// Either way it does not matter what comes back into the water before the number is used. A creature that does can
+    /// only come up itself. It never makes another one come up, so nobody can choose by throwing something back.
     function _takeOut(uint256 number) internal returns (uint256 id) {
         for (uint256 i; i < TRIES; ++i) {
-            id = uint256(keccak256(abi.encode(number, i))) % CREATURES + 1;
+            id = _mix(number, i) % CREATURES + 1;
             if (!_held.has(id)) return _take(id);
         }
-        uint256 before = number % (CREATURES - totalSupply);
-        for (uint256 word; ; ++word) {
+        uint256 rank = type(uint256).max;
+        for (uint256 word; word < Bits.WORDS; ++word) {
             uint256 there = ~_held.words[word];
             if (word == 0) there &= ~uint256(1); // there is no creature 0
-            uint256 many = Bits.count(there);
-            if (before < many) return _take((word << 8) + Bits.nth(there, before));
-            before -= many;
+            if (word == CREATURES >> 8) there &= type(uint256).max >> (255 - (CREATURES & 255)); // and none after the last
+            (id, rank) = _first(number, word, there, id, rank);
         }
+        require(rank != type(uint256).max); // there is somebody, as there are never more creatures out than coins
+        return _take(id);
     }
 
     /// @dev The same among the numbers from `first` to `last` only, which lie at most one word apart. 0 if all are held.
     function _takeOneOf(uint256 number, uint256 first, uint256 last) internal returns (uint256 id) {
         (uint256 one, uint256 two) = _held.without(first, last);
-        uint256 many = Bits.count(one);
-        uint256 all = many + Bits.count(two);
-        if (all == 0) return 0;
-        uint256 before = number % all;
-        return _take(before < many ? (first >> 8 << 8) + Bits.nth(one, before) : (last >> 8 << 8) + Bits.nth(two, before - many));
+        if (one | two == 0) return 0;
+        uint256 rank = type(uint256).max;
+        (id, rank) = _first(number, first >> 8, one, id, rank);
+        (id,) = _first(number, last >> 8, two, id, rank);
+        return _take(id);
+    }
+
+    /// @dev Every number puts all creatures into an order of its own. This finds the first one in it among those of a word,
+    /// and among whatever has been found before.
+    function _first(uint256 number, uint256 word, uint256 there, uint256 id, uint256 rank)
+        private
+        pure
+        returns (uint256, uint256)
+    {
+        while (there != 0) {
+            uint256 one = word << 8 | Bits.lowest(there);
+            uint256 its = _mix(number, ~one); // the lowest numbers are what `_takeOut` points with
+            if (its < rank) (id, rank) = (one, its);
+            there &= there - 1;
+        }
+        return (id, rank);
+    }
+
+    function _mix(uint256 one, uint256 other) private pure returns (uint256 mixed) {
+        assembly ("memory-safe") {
+            mstore(0, one)
+            mstore(32, other)
+            mixed := keccak256(0, 64)
+        }
     }
 
     /// @dev How many of the numbers from `first` to `last` are in the water.

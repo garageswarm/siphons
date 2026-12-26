@@ -6,7 +6,7 @@ import { KINDS } from '../model/species.js';
 
 export const HANDFUL = 20; // pretend creatures at a time
 
-/** Resolves to { title, text, acts, aside, echoes }. An act is { label, does, main }. echoes: the first page offers the same
+/** Resolves to { title, text, acts, aside, echoes, counts }. An act is { label, does, main }. echoes: the first page offers the same
     right now. */
 export function guide({ logged, rising, day, log, back, others, fromPots, earned, dollars: price }, { world, deeds, share }) {
   const more = { label: 'Get ' + HANDFUL + ' more', does: () => deeds.take(HANDFUL) };
@@ -15,7 +15,7 @@ export function guide({ logged, rising, day, log, back, others, fromPots, earned
 
   const whole = log.size === KINDS, next = NEEDS.find(need => log.size < need);
   return {
-    title: whole ? 'All ' + KINDS + ' species' : log.size + ' of ' + KINDS + ' species',
+    title: whole ? 'All ' + KINDS + ' species' : log.size + ' of ' + KINDS + ' species', counts: true,
     text: coins(fromPots) + ' HKT a day, about ' + dollars(fromPots * price) + (earned ? '. ' + coins(earned) + ' HKT so far.' : '.')
       + (others && next ? ' ' + plural(back.length, 'double') + '.' : next && !earned ? ' ' + (next - log.size) + ' more for the next pot.' : ''),
     aside: [{ label: 'Show it around', does: share }, { label: 'Start over', does: world.startOver }],

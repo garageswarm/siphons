@@ -27,20 +27,11 @@ contract BitsX {
         (uint256 a, uint256 b) = _s.without(first, last);
         return Bits.count(a) + Bits.count(b);
     }
-    /// The exact selection of Water._takeOneOf, read-only, over the real Bits library.
-    function pick(uint256 before, uint256 first, uint256 last) external view returns (uint256) {
-        (uint256 a, uint256 b) = _s.without(first, last);
-        uint256 many = Bits.count(a);
-        uint256 all = many + Bits.count(b);
-        if (all == 0) return 0;
-        before %= all;
-        return before < many ? (first >> 8 << 8) + Bits.nth(a, before) : (last >> 8 << 8) + Bits.nth(b, before - many);
-    }
     function has(uint256 id) external view returns (bool) { return _s.has(id); }
 }
 
 contract DrawAttacksTest is Test {
-    // ---- 1. The dive is uniform, at every depletion, including deep into the counting fallback.
+    // ---- 1. The dive is uniform, at every depletion, including deep into the ranking of the last ones.
 
     function _uniform(uint256 held, uint256 rounds, uint256 cap) internal {
         SeaX sea = new SeaX();
@@ -74,10 +65,10 @@ contract DrawAttacksTest is Test {
     }
 
     function test_uniformHalfEmpty() public { _uniform(5000, 40_000, 5000 + 700); } // try 0/1 almost always
-    function test_uniformDeepFallback_50() public { _uniform(9950, 40_000, 50 + 40); }  // ~89% reach the count
-    function test_uniformDeepFallback_16() public { _uniform(9984, 40_000, 16 + 30); }  // ~96% reach the count
+    function test_uniformDeepFallback_50() public { _uniform(9950, 40_000, 50 + 40); }  // ~61% reach the ranking
+    function test_uniformDeepFallback_16() public { _uniform(9984, 40_000, 16 + 30); }  // ~85% reach the ranking
 
-    /// Down to the very last one, the counting fallback returns exactly the one that is left.
+    /// Down to the very last one, the ranking returns exactly the one that is left.
     function test_theLastOnesAreReachable() public {
         SeaX sea = new SeaX();
         for (uint256 i; i < 10_000; ++i) sea.take(uint256(keccak256(abi.encode(i))));
@@ -91,34 +82,36 @@ contract DrawAttacksTest is Test {
 
     // ---- 2. restyle's _takeOneOf is uniform across a word boundary (real Bits library).
 
-    /// Species 1 is numbers 174..344, which straddles word 0/1 (174>>8=0, 344>>8=1). Every id in range,
-    /// in the water, must be reachable exactly once as `before` runs over [0, count), and never one outside.
+    /// Species 1 is numbers 174..344, which straddles word 0/1 (174>>8=0, 344>>8=1). Everybody in range who is in the water
+    /// has to come up about equally often, and never one outside or one that is held.
     function test_takeOneOfStraddlesAWordBoundary() public {
         (uint256 s, uint256 first, uint256 last) = Species.at(200);
         assertEq(s, 1);
         assertEq(first, 174);
         assertEq(last, 344);
         assertTrue(first >> 8 != last >> 8, "two words");
-        BitsX bits = new BitsX();
-        // Hold a scattered subset, leave the rest; include both word edges (255/256) among those left.
-        uint256 held;
-        for (uint256 id = first; id <= last; ++id) if (uint256(keccak256(abi.encode(id))) % 3 == 0) { bits.add(id); ++held; }
-        uint256 inWater = (last - first + 1) - held;
-        assertEq(bits.countInWater(first, last), inWater, "count matches");
-        bool[] memory seen = new bool[](last + 1);
-        for (uint256 before; before < inWater; ++before) {
-            uint256 id = bits.pick(before, first, last);
-            assertTrue(id >= first && id <= last, "in range");
-            assertFalse(bits.has(id), "not a held one");
-            assertFalse(seen[id], "each at most once");
-            seen[id] = true;
+        SeaX sea = new SeaX();
+        // Hold a scattered subset, leave the rest; both word edges (255/256) are among those left.
+        uint256 left = last - first + 1;
+        for (uint256 id = first; id <= last; ++id) {
+            if (id != 255 && id != 256 && uint256(keccak256(abi.encode(id))) % 3 != 0) { assertEq(sea.one(0, id, id), id); --left; }
         }
-        uint256 reached;
-        for (uint256 id = first; id <= last; ++id) if (seen[id]) ++reached;
-        assertEq(reached, inWater, "every in-water one is reachable exactly once");
-        // The word split itself: 255 and 256 are on opposite sides of the boundary.
-        assertEq(uint256(174) >> 8, 0);
-        assertEq(uint256(344) >> 8, 1);
+        assertEq(sea.inWater(first, last), left, "count matches");
+        uint256[] memory hits = new uint256[](last + 1);
+        uint256 rounds = left * 200;
+        for (uint256 i; i < rounds; ++i) {
+            uint256 id = sea.one(uint256(keccak256(abi.encode("restyle", i))), first, last);
+            assertTrue(id >= first && id <= last, "in range");
+            ++hits[id];
+            sea.put(id);
+        }
+        uint256 sum;
+        for (uint256 id = first; id <= last; ++id) {
+            assertEq(hits[id] != 0, sea.inTheWater(id), "everybody who is there, and nobody else");
+            if (hits[id] != 0) sum += hits[id] > 200 ? (hits[id] - 200) ** 2 : (200 - hits[id]) ** 2;
+        }
+        emit log_named_uint(string.concat("restyle chi^2/E over ", vm.toString(left)), sum / 200);
+        assertLt(sum / 200, left + 40, "fair across the word boundary");
     }
 
     // ---- 3. Knowing the number: a held creature thrown back before the answer lands changes the result.

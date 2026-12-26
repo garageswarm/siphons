@@ -1,23 +1,24 @@
 /* The first page: one window, the words in the middle and somebody all around them. */
 
-#home { position: relative; padding: 0; height: calc(100svh - var(--bar) - var(--foot)); display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+#home { position: relative; padding: 0; height: calc(var(--tall) - var(--bar) - var(--foot)); display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 [data-page=home], [data-page=home] body { overflow: hidden; }
 
 /* The words lie on the dark, the creatures behind it. */
 .home-say, .home-foot { position: relative; z-index: 2; pointer-events: none; }
 :is(.home-say, .home-foot) :is(a, button) { pointer-events: auto; }
-.home-say { align-self: center; justify-self: center; display: grid; justify-items: center; gap: clamp(8px, 1.9svh, 18px); padding: 0 var(--gutter) 2svh; text-align: center; }
-.home-say h1 { font-size: min(9.6vw, 18svh, 164px); line-height: .88; max-width: 6.2em; padding-bottom: .13em; }
+.home-say { align-self: center; justify-self: center; display: grid; justify-items: center; gap: clamp(8px, calc(var(--tall) * .019), 18px); padding: 0 var(--gutter) calc(var(--tall) * .02); text-align: center; }
+.home-say h1 { font-size: min(9.6vw, calc(var(--tall) * .18), 164px); line-height: .88; max-width: 6.2em; padding-bottom: .13em; }
 .home-say .lede { max-width: 54ch; }
 /* Whoever has a log knows all that. */
 .logged .home-say .lede { display: none; }
 .home-say .acts { justify-content: center; margin-top: 6px; }
-.home-say .btn { min-height: 54px; padding: 0 28px; font-size: 17px; }
+.home-say .btn { min-height: 54px; padding: 0 28px; font-size: 18px; }
 .when { font-weight: 650; color: var(--lamp); max-width: 52ch; }
 .when span { display: block; }
+.tide { font-size: 14px; color: var(--soft); }
 
 /* ---- who stands around, by the places in js/views/home.js, which also says how much a --u is */
-.deep { position: absolute; inset: 0; --u: 1svh; touch-action: none; }
+.deep { position: absolute; inset: 0; --u: calc(var(--tall) / 100); touch-action: none; }
 .swimmer { position: absolute; left: calc(var(--x) * 1% - var(--w) * var(--u) / 2); top: calc(var(--y) * 1% - var(--w) * var(--u) / 2); width: calc(var(--w) * var(--u)); aspect-ratio: 1; border-radius: 50%; }
 .sways { display: block; transition: transform .5s cubic-bezier(.2, .7, .3, 1); transform: translate(calc(var(--px, 0) * var(--near) * 12px), calc(var(--py, 0) * var(--near) * 9px)) perspective(700px) rotateY(calc(var(--px, 0) * 14deg)) rotateX(calc(var(--py, 0) * -11deg)); }
 .swimmer img { width: 100%; height: 100%; transition: scale .3s; }
@@ -26,20 +27,20 @@
 @keyframes drift { from { transform: translateY(-1.6%) rotate(-1.2deg); } to { transform: translateY(1.6%) rotate(1.2deg); } }
 .who { position: absolute; z-index: 2; left: 50%; top: 97%; translate: -50% 0; width: max-content; text-align: center; line-height: 1.15; white-space: nowrap; opacity: 0; transition: opacity .35s; pointer-events: none; text-shadow: 0 0 14px var(--ground), 0 0 4px var(--ground); }
 .who b { display: block; font: 400 21px/1.1 var(--display); }
-.who small { display: block; font-size: 13.5px; font-weight: 600; color: var(--lamp); }
+.who small { display: block; font-size: 14px; font-weight: 600; color: var(--lamp); }
 .low > .who { top: auto; bottom: 97%; }
 :is(.closest, .swimmer:focus-visible) > .who { opacity: 1; }
 
 /* ---- the last ones that came up, and the links that everybody looks for first */
 .home-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 32px; align-items: center; padding: 0 var(--gutter) 18px; }
 .latest { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; }
-.latest h2 { font-size: 19px; white-space: nowrap; }
+.latest h2 { font-size: 18px; white-space: nowrap; }
 .strip li { flex: none; }
 .strip { display: flex; gap: 8px; overflow: hidden; padding: 4px; mask: linear-gradient(90deg, #000 88%, transparent); }
 .strip button { display: block; border-radius: 17px; }
 .strip img { width: 58px; height: 58px; border-radius: 17px; background: var(--raised); transition: box-shadow .2s; }
 .strip button:hover img { box-shadow: 0 0 0 3px var(--lamp); }
-.links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 24px; font-weight: 600; font-size: 15px; color: var(--soft); }
+.links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 24px; font-weight: 600; font-size: 16px; color: var(--soft); }
 .links:empty { display: none; }
 .links a, .links .plain { display: inline-flex; align-items: center; min-height: 40px; }
 
@@ -54,14 +55,14 @@
   .home-say { padding-bottom: 14px; }
   .low > .who { top: 97%; bottom: auto; }
   .low-too > .who { top: auto; bottom: 97%; }
-  .home-say h1 { font-size: min(15.6vw, 12svh, 132px); }
+  .home-say h1 { font-size: min(15.6vw, calc(var(--tall) * .12), 132px); }
   .home-foot { grid-template-columns: minmax(0, 1fr); padding-bottom: 12px; }
   .links { justify-content: center; }
   .who b { font-size: 18px; }
 }
 @media (max-width: 700px) {
   .home-say .lede { font-size: 16px; line-height: 1.4; }
-  .when { font-size: 15px; line-height: 1.4; }
+  .when { font-size: 16px; line-height: 1.4; }
   .home-say .btn { flex: 1 1 auto; min-height: 50px; padding: 0 18px; font-size: 16px; }
   .home-say .acts { align-self: stretch; justify-self: stretch; }
   .latest { grid-template-columns: minmax(0, 1fr); gap: 2px; }

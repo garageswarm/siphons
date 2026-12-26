@@ -50,12 +50,15 @@ contract BitsTest is Test {
         assertEq(Bits.count(1 << 255), 1);
     }
 
-    function testFuzz_nth(uint256 x, uint256 k) public pure {
-        vm.assume(x != 0);
-        k = k % Bits.count(x);
-        uint256 at = Bits.nth(x, k);
-        assertEq(x >> at & 1, 1);
-        assertEq(Bits.count(x & ((1 << at) - 1)), k);
+    function testFuzz_lowest(uint256 x, uint8 at) public pure {
+        x = (x | 1) << at;
+        assertEq(Bits.lowest(x), at);
+    }
+
+    function test_lowestEdges() public pure {
+        assertEq(Bits.lowest(1), 0);
+        assertEq(Bits.lowest(1 << 255), 255);
+        assertEq(Bits.lowest(type(uint256).max), 0);
     }
 
     function testFuzz_hasNone(uint256 first, uint256 length, uint256 one) public {

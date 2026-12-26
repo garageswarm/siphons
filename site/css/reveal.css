@@ -1,22 +1,22 @@
 /* The moment somebody comes up. */
 
-#reveal { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 24px var(--gutter); border: 0; color: var(--ink); background: var(--ground); overflow: auto; }
+#reveal { width: 100vw; height: var(--full); max-width: none; max-height: none; padding: 24px var(--gutter); border: 0; color: var(--ink); background: var(--ground); overflow: auto; }
 #reveal::backdrop { background: var(--ground); }
 #reveal[open] { display: grid; place-items: center; }
 .reveal-water { position: fixed; inset: 0; width: 100%; height: 100%; }
 .reveal-stage { position: relative; display: grid; justify-items: center; text-align: center; gap: 4px; cursor: pointer; }
-.reveal-tally { font-size: 19px; font-weight: 650; color: var(--soft); min-height: 38px; display: flex; align-items: baseline; gap: 8px; }
+.reveal-tally { font-size: 18px; font-weight: 650; color: var(--soft); min-height: 38px; display: flex; align-items: baseline; gap: 8px; }
 .reveal-tally b { font: 400 32px/1 var(--display); color: var(--lamp); }
 .reveal-meter { display: grid; justify-items: center; line-height: 1; }
 .reveal-meter b { font: 400 clamp(58px, 11vmin, 108px)/.95 var(--display); color: var(--lamp); }
 .reveal-meter span { font-weight: 700; font-size: 18px; margin-top: 4px; }
-.reveal-one { position: relative; width: min(82vw, 46dvh); aspect-ratio: 1; }
+.reveal-one { position: relative; width: min(82vw, calc(var(--full) * .46)); aspect-ratio: 1; }
 .reveal-one img { width: 100%; height: 100%; }
 .reveal-one img:not([src]) { visibility: hidden; }
 /* The name of a water, passing by as one gets there. */
 .reveal-sign { position: fixed; inset: 0; display: grid; place-items: center; font: 400 clamp(84px, 21vw, 330px)/1 var(--display); color: var(--ink); opacity: 0; pointer-events: none; white-space: nowrap; overflow: hidden; }
 /* How far down that is, all five waters under each other. */
-.reveal-scale { position: fixed; right: clamp(14px, 3vw, 46px); top: 16dvh; bottom: 16dvh; display: grid; grid-template-rows: repeat(5, 1fr); padding-right: 16px; border-right: 3px solid color-mix(in oklab, var(--ink) 34%, transparent); font-weight: 650; font-size: 14px; text-align: right; color: var(--soft); }
+.reveal-scale { position: fixed; right: clamp(14px, 3vw, 46px); top: calc(var(--full) * .16); bottom: calc(var(--full) * .16); display: grid; grid-template-rows: repeat(5, 1fr); padding-right: 16px; border-right: 3px solid color-mix(in oklab, var(--ink) 34%, transparent); font-weight: 650; font-size: 14px; text-align: right; color: var(--soft); }
 .reveal-scale span { border-top: 3px solid color-mix(in oklab, var(--ink) 34%, transparent); margin-right: -16px; padding: 5px 26px 0 14px; }
 .reveal-scale i { position: absolute; right: -11px; width: 19px; height: 19px; margin-top: -9px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 0 5px color-mix(in oklab, var(--lamp) 34%, transparent); }
 .reveal-name { font: 400 clamp(32px, 6vw, 60px)/1 var(--display); min-height: 1.05em; }
@@ -29,20 +29,20 @@
 .reveal-end .hand li:first-child { grid-area: span 2 / span 2; }
 .reveal-end .hand li:first-child img { border-radius: 30px; }
 .reveal-end .hand li:first-child b { font: 400 24px/1.1 var(--display); }
-.reveal-end .hand li:first-child small { font-size: 15px; }
+.reveal-end .hand li:first-child small { font-size: 16px; }
 .reveal-end .hand img { width: 100%; aspect-ratio: 1; border-radius: 20px; margin-bottom: 7px; }
 .reveal-end .hand b { display: block; font-size: 14px; }
-.reveal-end .hand small { font-size: 13px; }
+.reveal-end .hand small { font-size: 14px; }
 /* One that came alone. */
 .reveal-end.sole { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px clamp(26px, 4vw, 56px); align-items: center; }
-.sole > img { width: 100%; max-height: 66dvh; aspect-ratio: 1; object-fit: cover; border-radius: 36px; }
+.sole > img { width: 100%; max-height: calc(var(--full) * .66); aspect-ratio: 1; object-fit: cover; border-radius: 36px; }
 .sole-say { display: grid; gap: 12px; align-content: center; }
 .sole > .acts { grid-column: 1 / -1; justify-content: center; }
-.reveal-end .btn { min-height: 52px; padding: 0 24px; font-size: 17px; }
+.reveal-end .btn { min-height: 52px; padding: 0 24px; font-size: 18px; }
 
 @media (max-width: 620px) {
   #reveal { padding: 18px 18px 22px; }
-  .reveal-scale { right: 11px; top: 22dvh; bottom: 22dvh; padding-right: 9px; font-size: 0; }
+  .reveal-scale { right: 11px; top: calc(var(--full) * .22); bottom: calc(var(--full) * .22); padding-right: 9px; font-size: 0; }
   .reveal-scale span { margin-right: -9px; padding: 0 12px 0 0; }
   .reveal-scale i { width: 15px; height: 15px; margin-top: -7px; right: -9px; }
   .reveal-end .hand { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 9px; }
@@ -50,15 +50,18 @@
   .reveal-end .hand li:first-child img { border-radius: 22px; }
   .reveal-end .hand li:first-child b { font-size: 18px; }
   .reveal-end .hand b { font-size: 12px; }
-  .reveal-end .hand small { font-size: 11.5px; }
+  .reveal-end .hand small { font-size: 12px; letter-spacing: -.02em; white-space: nowrap; }
   .reveal-end .btn { flex: 1 1 auto; }
   .reveal-end.sole { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .sole > img { max-height: 38dvh; border-radius: 26px; }
+  .sole > img { max-height: calc(var(--full) * .38); border-radius: 26px; }
   .sole-say { gap: 8px; }
 }
 
 /* The picture to show around. */
 /* No wider than what lets the whole of it be seen at once. */
-#share { width: min(94vw, 860px, (92dvh - 190px) * 16 / 9 + 56px); }
+#share { width: min(94vw, 860px, max(400px, (var(--full) * .92 - 190px) * var(--shape) + 56px)); }
 #share .acts p { align-self: center; margin: 0; }
-#share img { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 20px; background: var(--raised); }
+#share img { width: 100%; height: auto; max-height: calc(var(--full) * .92 - 180px); aspect-ratio: var(--shape); object-fit: contain; border-radius: 20px; }
+/* While it is being drawn, the light goes over the empty wall. */
+#share img:not([src]) { visibility: visible; background: linear-gradient(105deg, transparent 38%, color-mix(in oklab, var(--glow) 38%, transparent), transparent 62%) 0 0 / 300% 100%, var(--cell); animation: passes 1.5s linear infinite; }
+@keyframes passes { from { background-position: 100% 0; } to { background-position: 0 0; } }

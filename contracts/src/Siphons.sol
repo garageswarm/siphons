@@ -56,6 +56,9 @@ contract Siphons is Once, Collection, Water, Pots, Draws {
     uint256 private constant PAUSE = 5 minutes;
     /// @dev The most gas that collecting from one of Hookit's contracts may take. They need about a tenth of it.
     uint256 private constant GAS_TO_COLLECT = 3_000_000;
+    /// @dev The same for the booth. Its trade takes about 600,000, and a million more every few hours, when HKT pays its holders
+    /// on the way. Should it ever need more than this, anybody can still ask it to trade without going through here.
+    uint256 private constant GAS_TO_TRADE = 3_500_000;
 
     IFactory public immutable FACTORY;
     IFeeForward public immutable FEES;
@@ -177,7 +180,7 @@ contract Siphons is Once, Collection, Water, Pots, Draws {
     /// @notice Pays a wallet everything that it has earned, and collects whatever has come together for the pots. Anyone can
     /// do that for anyone. Buying and throwing back do the second part now and then, so nobody has to think of it.
     function claim(address diver) external once returns (uint256 paid) {
-        try BOOTH.turn() {} catch {}
+        try BOOTH.turn{gas: GAS_TO_TRADE}() {} catch {}
         _gather();
         _settle(diver, _standings[diver]);
         paid = _pay(diver);

@@ -1,106 +1,130 @@
-// All 151, one water at a time, from the sunlight to the trench, or everybody with some letters in their name. Without a log
-// they are in full color. With one, only what you have caught is, and the others are shapes in the dark.
-import { el, fill, num, refresh } from '../lib/dom.js';
+// All 151 on one wall, from the surface down: the deeper they live the fewer there are, and the larger they hang. Without a log
+// everybody is in full color. With one, whoever you have caught is, and the others are shapes in the dark that wait for the
+// light. One can also look at one's own ones alone, or at the ones that are missing, or call somebody by name.
+import { el, num, plural, refresh } from '../lib/dom.js';
 import { spell } from '../art/letters.js';
 import { cutout, face, lazy } from '../art/pictures.js';
+import { partNew } from '../model/chances.js';
 import { called, named } from '../model/names.js';
-import { SPECIES, WATERS } from '../model/species.js';
-import { keepFit } from '../ui/fit.js';
-import { createGauge } from '../ui/gauge.js';
+import { ALL, KINDS, SPECIES, a, speciesOf } from '../model/species.js';
+import { createWall } from '../ui/wall.js';
 
-const SIZES = { gap: 8, least: 72, most: 300 }; // pixels: between two pictures, and how small and large they get
-const NIGHT = 2, DARK = .66; // from which water on it is dark, 0 being the first, and how dark, see js/ui/lamp.js
-const nameOf = water => water.name.toLowerCase(), kindsOf = water => water.species.map(({ i }) => i);
-const LAST = WATERS.length - 1, rarest = SPECIES.at(-1);
+const WALL = { gap: 6, least: { point: 36, press: 46 }, most: 270, grows: 1.6, named: { from: 104, under: 46 } }; // see js/ui/wall.js
+const SWELLS = 1; // how much larger somebody small gets in the light, see js/ui/lamp.js
+const rarest = SPECIES.at(-1);
 
-/** go(name): opens a page, see js/ui/pages.js. lamp: see js/ui/lamp.js. */
-export function createSea(page, { rowOf, onPick, go, lamp }) {
-  const { number: gauge, light, sink } = createGauge(), who = el('p', { class: 'whom' }), say = (name, more) => fill(who, el('b', {}, name), more); // whoever one is looking at
-  const cells = SPECIES.map(species => {
-    const { image, show } = lazy(() => face(species.i)), many = el('small', { class: 'many' }), again = el('i', { class: 'again', 'aria-hidden': 'true' });
-    const node = el('button', { class: 'one', style: `--late:${-(species.i * 1.37 % 7).toFixed(2)}s`, onclick: () => onPick(species.i) }, el('span', { class: 'one-art' }, image), again, el('b', {}, species.name), el('small', {}, num(species.depth) + ' m'), many), cell = { species, node, many, again, show, shown: 0 };
-    for (const type of ['pointerenter', 'focus']) node.addEventListener(type, () => { sink(species.depth); say(species.name, many.textContent); });
-    return cell;
-  });
-  lamp.watch(cells.map(({ node }) => node));
-  function glow(kind) { const { node } = cells[kind]; node.classList.remove('new'); void node.offsetWidth; node.classList.add('new'); }
+/** One picture with its words. */
+function createOne(source, onPick) {
+  const { image, show } = lazy(source), again = el('i', { class: 'again', 'aria-hidden': 'true' }), name = el('b'), more = el('small');
+  const node = el('button', { class: 'one', style: `--late:${-(Math.random() * 7).toFixed(2)}s`, onclick: onPick }, el('span', { class: 'one-art' }, image, again), el('span', { class: 'one-say' }, name, more));
+  return { node, show, say(first, second, times = 1) { name.textContent = first; more.textContent = second; again.textContent = times > 1 ? times : ''; } };
+}
 
-  // ---- the five waters, and a net for whoever is looked for: they come into it from all waters, and go home afterwards
-  const box = props => el('section', { class: 'water fits', hidden: true, ...props }), waters = WATERS.map((water, i) => box({ id: nameOf(water), 'aria-label': water.name, 'data-night': i >= NIGHT })), net = box({ class: 'water fits net', 'aria-label': 'Found' });
+/** about(number): what is known about a creature, see js/model/table.js. onPick(kind, number): somebody is pressed, and number
+    is which one of your own it is. go(name): opens this page. share(): makes a picture of the log. lamp: see js/ui/lamp.js. */
+export function createSea(page, { about, onPick, go, share, lamp }) {
+  const title = el('h2', { tabindex: -1 }), note = el('p', { class: 'soft' }), picks = el('div', { class: 'picks', role: 'group', 'aria-label': 'Who hangs here' }), box = el('div', { class: 'wall' });
   const seek = el('input', { type: 'search', class: 'seek', placeholder: 'Find one', 'aria-label': 'Find one of them by name', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search', maxlength: 40 });
-  const links = el('ol'), note = el('p', { class: 'soft small' });
-  page.append(
-    el('nav', { class: 'rail', 'aria-label': 'The five waters' }, el('h2', { tabindex: -1 }, 'All 151'), seek, gauge, who, el('div', { class: 'stops' }, links, light), note),
-    el('div', { class: 'waters' }, waters, net));
+  const showAround = el('button', { class: 'btn', onclick: share, hidden: true }, 'Make my poster');
+  page.append(el('div', { class: 'wall-say' }, title, note), el('div', { class: 'wall-acts' }, seek, picks, showAround), box);
 
-  let open = -1, netted = null, spotted = -1, logged = false, has = () => false; // netted: the species in the net, while somebody is looked for. spotted: whoever is meant
-  const keep = (node, count) => keepFit(node, { count, ...SIZES, changed: lamp.look }), refit = keep(net, () => netted?.length);
-  waters.forEach((node, i) => keep(node, () => WATERS[i].species.length));
+  const kinds = SPECIES.map(({ i }) => ({ ...createOne(() => face(i), () => onPick(i)), stands: 0 })), doubles = new Map(); // stands: which one of yours stands for its species. doubles: the others, by number
+  let open = false, swells = 0;
+  const wall = createWall(box, { ...WALL, changed(large, still) { swells = large || !still ? 0 : SWELLS; if (open) lamp.swell(swells); } });
+  lamp.watch(kinds.map(({ node }) => node));
 
-  /** Puts these into a box, in this order. Only whoever comes or goes moves. */
-  function gather(into, kinds) {
-    const [measure] = into.children, wanted = kinds.map(kind => cells[kind].node); // see js/ui/fit.js
-    for (const node of [...into.children]) if (node !== measure && !wanted.includes(node)) node.remove();
-    wanted.reduce((before, node) => { if (before.nextSibling !== node) before.after(node); return node; }, measure);
+  let state = { logged: false, log: null, water: null, numbers: [] }, view = 'all', spotted = -1; // spotted: whoever was called last
+  const cellOf = number => kinds[speciesOf(number)].stands === number ? kinds[speciesOf(number)] : doubles.get(number);
+  const VIEWS = {
+    all: { label: () => 'All ' + KINDS, who: () => kinds },
+    yours: { label: () => 'Yours ' + num(state.numbers.length), who: () => state.numbers.map(cellOf) },
+    missing: { label: () => 'Missing ' + state.log.missing.length, who: () => state.log.missing.map(kind => kinds[kind]) },
+  };
+
+  // ---- the words
+
+  const chance = kind => { const there = state.water.of(kind); return there ? 'One dive in ' + num(Math.max(Math.round(state.water.size / there), 1)) : 'All ' + num(SPECIES[kind].count) + ' are held'; };
+  /** What stands above the wall. */
+  function heading() {
+    const { logged, log, water, numbers } = state;
+    if (seek.value.trim()) {
+      const found = named(seek.value), one = spotted >= 0 && SPECIES[spotted];
+      return one ? [one.name, num(one.count) + ' of them, ' + (one.depth ? num(one.depth) + ' m down' : 'on the surface')] : found.length ? [found.length + ' of them', 'Keep typing, or press the one you mean.'] : ['Nobody', 'Not one of the ' + KINDS + ' is called that.'];
+    }
+    if (!logged) return ['All ' + KINDS, 'The deeper they live, the fewer there are. Of the last ones there are only ' + rarest.count + ' each.'];
+    if (view === 'yours') { const best = SPECIES[speciesOf(numbers.at(-1))]; return [plural(numbers.length, 'creature'), 'Your rarest is ' + a(best.name) + ', one of ' + num(best.count) + '.']; }
+    if (!log.missing.length) return ['All ' + KINDS, 'You have every single one of them.'];
+    const fresh = Math.round(100 * partNew(water, log));
+    return view === 'missing' ? [log.missing.length + ' to go', fresh + ' of 100 dives bring up somebody you do not have yet.'] : [log.size + ' of ' + KINDS, 'Lit ones are yours. The rest is still down there.'];
   }
-  const goHome = () => WATERS.forEach((water, i) => gather(waters[i], kindsOf(water)));
-  goHome();
-
-  function mark() {
-    page.classList.toggle('seeking', !!netted);
-    refresh(links, WATERS.map((water, i) => el('li', { 'data-from': num(water.from) + ' m' }, el('a', { href: '#' + nameOf(water), 'aria-current': i === open && !netted && 'true' }, el('b', {}, water.name), el('small', {}, logged ? water.species.filter(has).length + ' of ' + water.species.length : water.species.length)))));
+  function describe() {
+    const { logged, log } = state;
+    for (const { i, name, count } of SPECIES) {
+      const cell = kinds[i], own = cell.stands, times = own ? log.countOf(i) : 0;
+      cell.node.classList.toggle('caught', !!own);
+      if (!own) cell.say(name, logged ? chance(i) : num(count) + ' of them'); else if (view === 'yours') sayOwn(cell, own); else cell.say(name, times > 1 ? 'You have ' + times : 'Yours', times);
+    }
+    for (const [number, cell] of doubles) sayOwn(cell, number);
   }
-  function dive(next) {
-    const water = WATERS[next], deeper = next > open;
-    if (netted) { netted = null; spotted = -1; seek.value = ''; net.hidden = true; goHome(); }
-    waters.forEach((node, i) => { node.hidden = i !== next; node.classList.toggle('from-below', deeper); });
-    open = next;
-    sink(water.from); say(water.name, water.species.length + ' species, ' + num(water.creatures) + ' creatures');
-    note.textContent = next === LAST ? 'There are only ' + rarest.count + ' ' + rarest.name + 's, so at most ' + rarest.count + ' people can ever hold all ' + SPECIES.length + '.' : 'The deeper they live, the fewer there are.';
-    mark();
-  }
-  const dim = () => lamp.set({ dark: !netted && open >= NIGHT ? DARK : 0 });
+  function sayOwn(cell, number) { const { row, rank } = about(number); cell.say(row.species, row.skin + ', rank ' + num(rank)); }
 
-  function search() {
+  // ---- who hangs there
+
+  function hang() {
+    const { logged, log } = state, sought = seek.value.trim();
+    if (!logged || (view === 'yours' && !state.numbers.length)) view = 'all';
+    page.classList.toggle('shapes', logged && view === 'all' && !sought); // whoever is missing is only a shape
+    describe();
+    const [first, second] = heading();
+    title.textContent = first; note.textContent = second;
+    showAround.hidden = picks.hidden = !logged || !log.size;
+    if (logged) refresh(picks, Object.entries(VIEWS).map(([name, { label }]) => el('button', { 'aria-pressed': String(name === view && !sought), onclick: () => choose(name) }, label())));
+    wall.show((sought ? named(sought).map(kind => kinds[kind]) : VIEWS[view].who()).map(({ node }) => node));
+  }
+  function choose(name) { view = name; seek.value = ''; spotted = -1; spell(seek); hang(); scrollTo({ top: 0, behavior: 'smooth' }); }
+  function glow(kind) { const { node } = kinds[kind]; node.classList.remove('new'); void node.offsetWidth; node.classList.add('new'); }
+
+  seek.addEventListener('input', () => {
     spell(seek);
-    if (!seek.value.trim()) { if (netted) { dive(open); dim(); } return; }
-    netted = named(seek.value); net.hidden = false;
-    for (const node of waters) node.hidden = true;
-    gather(net, netted); refit(); mark(); dim();
-    const exact = called(seek.value), meant = exact < 0 ? netted[0] ?? -1 : exact, sure = exact >= 0 || netted.length === 1;
-    if (meant < 0) say('Nobody', 'Not one of the ' + SPECIES.length + ' is called that.'); else { sink(SPECIES[meant].depth); if (sure) say(SPECIES[meant].name, cells[meant].many.textContent); else say(netted.length + ' of them', 'From ' + num(SPECIES[meant].depth) + ' m on down.'); }
-    if (sure && meant !== spotted) glow(meant);
+    const found = named(seek.value), exact = called(seek.value), meant = exact >= 0 ? exact : found.length === 1 ? found[0] : -1;
+    const fresh = meant >= 0 && meant !== spotted;
     spotted = meant;
+    hang();
+    if (fresh) glow(meant);
+  });
+  seek.addEventListener('keydown', ({ key }) => { const kind = spotted >= 0 ? spotted : named(seek.value)[0]; if (key === 'Enter' && kind >= 0) onPick(kind); });
+
+  /** Where the light goes over the wall as long as nobody leads it. */
+  function way(part) {
+    const { left, top, width, height } = box.getBoundingClientRect(), turn = 2 * Math.PI * part, high = Math.min(height, innerHeight - Math.max(top, 0));
+    return [left + width * (.5 - .4 * Math.cos(turn)), Math.max(top, 0) + high * (.5 - .32 * Math.sin(2 * turn))];
   }
-  seek.addEventListener('input', search);
-  seek.addEventListener('keydown', ({ key }) => { if (key === 'Enter' && spotted >= 0) onPick(spotted); });
 
   return {
-    /** Somebody opens the page. name: the water that the address names, or nothing for whatever was open last. */
-    enter(name) {
-      const next = Math.max(waters.findIndex(({ id }) => id === name), name ? -1 : Math.max(open, 0));
-      if (next >= 0 && (next !== open || (name && netted))) dive(next);
-      dim();
-    },
-    draw({ logged: isLogged, log, water }) {
-      logged = isLogged; has = species => log.has(species.i);
-      page.classList.toggle('logged', logged);
-      for (const cell of cells) {
-        const { species, node, many, again, show } = cell, number = log.standIn.get(species.i) || 0, doubles = log.doubles.filter(one => one.kind === species.i).length;
-        node.classList.toggle('caught', !!number);
-        // Your own one stands there as soon as you have one.
-        if (number !== cell.shown) { cell.shown = number; show(number ? () => cutout(rowOf(number)) : () => face(species.i)); }
-        again.textContent = doubles ? doubles + 1 : '';
-        many.textContent = number ? 'Yours' + (doubles ? ' and ' + doubles + ' more' : '') : logged ? num(water.of(species.i)) + ' of ' + num(species.count) + ' left' : num(species.count) + ' of them';
+    /** Somebody opens the page, or leaves it. */
+    enter() { open = true; lamp.set({ dark: 0, way, stays: true, swells }); },
+    leave() { open = false; },
+    draw(next) {
+      state = next;
+      const { log, numbers } = state, spare = new Set(log.doubles.map(({ number }) => number));
+      for (const { i } of SPECIES) {
+        const cell = kinds[i], stands = log.standIn.get(i) || 0;
+        // Your own one hangs there as soon as you have one.
+        if (stands !== cell.stands) { cell.stands = stands; cell.show(stands ? () => cutout(about(stands).row) : () => face(i)); }
       }
-      mark();
+      for (const [number, { node }] of doubles) if (!spare.has(number)) { node.remove(); doubles.delete(number); }
+      for (const number of numbers) if (spare.has(number) && !doubles.has(number)) {
+        const cell = createOne(() => cutout(about(number).row), () => onPick(speciesOf(number), number));
+        cell.node.classList.add('caught'); doubles.set(number, cell); lamp.watch([cell.node]);
+      }
+      hang();
     },
-    /** Goes to where one lives and lets it glow for a moment. */
+    /** Shows where one hangs and lets it glow for a moment. */
     point(kind) {
-      go(nameOf(WATERS[SPECIES[kind].zone]));
-      cells[kind].node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      seek.value = ''; spotted = -1; view = 'all';
+      go('species'); hang();
+      kinds[kind].node.scrollIntoView({ block: 'center', behavior: 'smooth' });
       glow(kind);
-      sink(SPECIES[kind].depth);
     },
   };
 }

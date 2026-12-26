@@ -62,6 +62,7 @@ abstract contract Collection is ICreatorToken {
     /// @notice Where a creature's name, traits and picture are, on Arweave, where nobody can change or remove them. It is
     /// there for all of them, in the water or not. `LOOKS.page(id)` draws the same from Ink alone.
     function tokenURI(uint256 id) external view returns (string memory) {
+        if (id == 0 || id > 10_000) revert Nobody();
         return string.concat(_folder, _text(id));
     }
 

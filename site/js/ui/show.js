@@ -7,16 +7,17 @@ const HERE = location.origin + location.pathname;
 export const SITE = FRAMED ? '' : location.host + location.pathname.replace(/\/(index\.html)?$/, '');
 
 export function createShow(dialog, { toast }) {
-  const title = el('h2', { id: 'share-title' }), picture = el('img', { width: 1200, height: 675 }), acts = el('div', { class: 'acts' }), close = () => dialog.close(), closes = () => el('button', { class: 'btn', onclick: close }, 'Close');
+  const title = el('h2', { id: 'share-title' }), picture = el('img'), acts = el('div', { class: 'acts' }), close = () => dialog.close(), closes = () => el('button', { class: 'btn', onclick: close }, 'Close');
   fill(dialog, title, picture, acts);
   dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
   let shown = '', turn = 0;
 
   /** name: what the file is called. alt: what is on the picture. words: the post that goes with it. part: where on the site its
-      link leads. make(): resolves to the picture. */
-  return async function show({ heading, name, alt, words, part = '', make }) {
+      link leads. size: of the picture. make(): resolves to it. */
+  return async function show({ heading, name, alt, words, part = '', size, make }) {
     const mine = ++turn;
-    title.textContent = heading; picture.alt = alt; picture.removeAttribute('src');
+    title.textContent = heading; picture.removeAttribute('src');
+    Object.assign(picture, { alt, ...size }); dialog.style.setProperty('--shape', size.width / size.height);
     fill(acts, closes());
     if (!dialog.open) dialog.showModal();
     const file = await make();

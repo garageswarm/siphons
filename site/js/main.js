@@ -16,6 +16,7 @@ import { createGiants } from './ui/giants.js';
 import { createLamp } from './ui/lamp.js';
 import { createPages } from './ui/pages.js';
 import { createShow } from './ui/show.js';
+import { createTall } from './ui/tall.js';
 import { toast } from './ui/toast.js';
 import { createWater } from './ui/water.js';
 import { createBoard } from './views/board.js';
@@ -40,17 +41,19 @@ const AT_HOME = calm.matches ? .6 : .9; // how dark it is around the headline, s
 
 // ---- what does not wait
 
+createTall();
 const water = createWater($('#water')), lamp = createLamp();
 let table = null, card = null;
-const home = createHome($('#deep'), { lamp, onPick: kind => card?.openKind(kind) });
-const sea = createSea($('#species'), { rowOf: number => table.row(number), onPick: kind => card?.openKind(kind), go: name => pages.go(name), lamp });
+const home = createHome($('#deep'), $('#tide'), { lamp, onPick: kind => card?.openKind(kind) });
 const show = createShow($('#share'), { toast });
+let share = null, reveal = null;
+const sea = createSea($('#species'), { about: number => table.about(number), onPick: (kind, number) => card?.openKind(kind, number), go: name => pages.go(name), share: () => share(), lamp });
 const write = createWrite({ paper: $('#paper'), text: $('#words'), make: $('#write-picture'), other: $('#write-other'), font: $('#write-font') }, { show, water, toast });
 const pages = createPages($$('.page'), $$('#ways a'));
-pages.turned.on(({ page, part, from }) => {
+pages.turned.on(({ page, from }) => {
   if (from) water.ripple(from);
   lamp.set(page === 'home' ? { dark: AT_HOME, way: home.way } : { dark: 0 });
-  if (page === 'species') sea.enter(part);
+  if (page === 'species') sea.enter(); else sea.leave();
   if (page === 'write') write.enter();
 });
 pages.start();
@@ -67,7 +70,6 @@ async function find() {
     await new Promise(done => setTimeout(done, TRY_AGAIN));
   }
 }
-let share = null, reveal = null;
 const found = await find(), live = !!found;
 table = createTable(live ? found.siphons.looks.seed : SEED);
 const given = { table, sea, toast, go: pages.go, share: () => share(), reveal: (dive, before) => reveal.play(dive, before) };
