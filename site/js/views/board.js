@@ -2,7 +2,7 @@
 // thousand is a big question, so it is only asked while somebody looks at it.
 import { portrait } from '../art/pictures.js';
 import { coins, short } from '../lib/amounts.js';
-import { el, num, plural, refresh } from '../lib/dom.js';
+import { $, el, num, plural, refresh } from '../lib/dom.js';
 import { board } from '../model/board.js';
 import { NEEDS, income, levels } from '../model/pots.js';
 import { KINDS, SPECIES, a, speciesOf } from '../model/species.js';
@@ -19,12 +19,13 @@ const ORDERS = {
 /** none(state): what to say and offer to a visitor without any creatures, { text, act }, see js/ui/act.js. connect: lets a wallet
     in. */
 export function createBoard(page, { world, table, none, connect }) {
-  const note = el('p', { class: 'soft' }), mine = el('div'), steps = el('ol', { class: 'levels' }), picks = el('div', { class: 'picks', role: 'group', 'aria-label': 'What counts' }), list = el('ol', { class: 'board' }), more = el('div', { class: 'acts' });
-  page.append(el('div', { class: 'aside' }, el('h2', { tabindex: -1 }, 'Leaderboard'), note, mine, steps), el('div', {}, picks, el('div', { class: 'board-head', 'aria-hidden': 'true' }, ['', 'Owner', 'Species', ladder(0), 'Creatures', 'Pots pay a day'].map(name => typeof name === 'string' ? el('span', {}, name) : name)), list, more));
+  const note = $('#board-note', page), mine = el('div'), steps = el('ol', { class: 'levels' }), picks = el('div', { class: 'picks', role: 'group', 'aria-label': 'What counts' }), list = el('ol', { class: 'board' }), more = el('div', { class: 'acts' });
+  note.after(mine, steps);
+  $('#board-all', page).append(picks, el('div', { class: 'board-head', 'aria-hidden': 'true' }, ['', 'Owner', 'Species', ladder(0), 'Creatures', 'Pots pay a day'].map(name => typeof name === 'string' ? el('span', {}, name) : name)), list, more);
 
   let state = null, owners = null, by = 'species', count = AT_ONCE; // owners: everybody, once Ink has said who that is
   let near = false, busy = false, asked = -Infinity, holds = '';
-  new IntersectionObserver(([{ isIntersecting }]) => { near = isIntersecting; look(); }).observe(page);
+  new IntersectionObserver(([{ isIntersecting }]) => { near = isIntersecting; draw(); }).observe(page);
 
   async function look() {
     // What the visitor holds has changed, so their place may have too.
@@ -76,5 +77,6 @@ export function createBoard(page, { world, table, none, connect }) {
     if (ranked) rank(ranked); else refresh(list, el('li', { class: 'board-gap soft' }, 'Asking Ink who holds them.'));
   }
 
-  return { draw(next) { state = next; if (near) show(); look(); } };
+  function draw(next = state) { state = next; if (near && state) show(); look(); }
+  return { draw };
 }

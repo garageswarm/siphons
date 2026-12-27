@@ -3892,13 +3892,14 @@ var ORDERS2 = {
   creatures: { label: "Most creatures", note: "Top owners, by how many creatures they have." }
 };
 function createBoard(page, { world: world2, table: table3, none, connect: connect2 }) {
-  const note = el("p", { class: "soft" }), mine = el("div"), steps = el("ol", { class: "levels" }), picks = el("div", { class: "picks", role: "group", "aria-label": "What counts" }), list = el("ol", { class: "board" }), more = el("div", { class: "acts" });
-  page.append(el("div", { class: "aside" }, el("h2", { tabindex: -1 }, "Leaderboard"), note, mine, steps), el("div", {}, picks, el("div", { class: "board-head", "aria-hidden": "true" }, ["", "Owner", "Species", ladder(0), "Creatures", "Pots pay a day"].map((name) => typeof name === "string" ? el("span", {}, name) : name)), list, more));
+  const note = $("#board-note", page), mine = el("div"), steps = el("ol", { class: "levels" }), picks = el("div", { class: "picks", role: "group", "aria-label": "What counts" }), list = el("ol", { class: "board" }), more = el("div", { class: "acts" });
+  note.after(mine, steps);
+  $("#board-all", page).append(picks, el("div", { class: "board-head", "aria-hidden": "true" }, ["", "Owner", "Species", ladder(0), "Creatures", "Pots pay a day"].map((name) => typeof name === "string" ? el("span", {}, name) : name)), list, more);
   let state = null, owners = null, by = "species", count = AT_ONCE;
   let near2 = false, busy = false, asked = -Infinity, holds = "";
   new IntersectionObserver(([{ isIntersecting }]) => {
     near2 = isIntersecting;
-    look();
+    draw2();
   }).observe(page);
   async function look() {
     if (!near2 || busy || !state || document.hidden || performance.now() - asked < (holds === state.numbers.join() ? AGAIN : SOON)) return;
@@ -3962,11 +3963,12 @@ function createBoard(page, { world: world2, table: table3, none, connect: connec
     if (ranked) rank(ranked);
     else refresh(list, el("li", { class: "board-gap soft" }, "Asking Ink who holds them."));
   }
-  return { draw(next) {
+  function draw2(next = state) {
     state = next;
-    if (near2) show2();
+    if (near2 && state) show2();
     look();
-  } };
+  }
+  return { draw: draw2 };
 }
 
 // js/views/facts.js

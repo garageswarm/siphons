@@ -21,7 +21,7 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/figtree.woff2" crossorigin>
 <!-- Two files, so that nobody waits for a hundred of them. tools/files.mjs packs them out of js, art and css. -->
 <link rel="stylesheet" href="packed/main.css?v=3c303148">
-<script type="module" src="packed/main.js?v=d760e02f"></script>
+<script type="module" src="packed/main.js?v=5b548f88"></script>
 </head>
 <body>
 
@@ -70,7 +70,13 @@
 
 <section class="page" id="collection" data-title="Collection" hidden></section>
 
-<section class="page" id="board" data-title="Leaderboard" hidden></section>
+<section class="page" id="board" data-title="Leaderboard" hidden>
+  <div class="aside">
+    <h2 tabindex="-1">Leaderboard</h2>
+    <p class="soft" id="board-note">Asking Ink who holds them.</p>
+  </div>
+  <div id="board-all"></div>
+</section>
 
 <section class="page" id="portraits" data-title="Gallery" hidden>
   <div class="aside">
