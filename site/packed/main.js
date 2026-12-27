@@ -5830,7 +5830,7 @@ function showAddresses({ first, both }, found2, { toast: toast2 }) {
     return;
   }
   fill(first, name, " ", one(found2.coin));
-  fill(both, el("span", { class: "ca" }, "The coin: ", one(found2.coin)), el("span", { class: "ca" }, "The creatures: ", one(found2.creatures)), "This page finds both on Ink by the wallet that launched them. Hookit and OpenSea show the same ones.");
+  fill(both, el("span", { class: "ca" }, "The coin: ", one(found2.coin)), el("span", { class: "ca" }, "The creatures: ", one(found2.creatures)), "This page finds both on Ink by the wallet that launched them. Hookit and OpenSea show the same ones. Any other coin called Siphons is a copy.");
 }
 
 // js/lib/keep.js

@@ -15,5 +15,5 @@ export function showAddresses({ first, both }, found, { toast }) {
     return;
   }
   fill(first, name, ' ', one(found.coin));
-  fill(both, el('span', { class: 'ca' }, 'The coin: ', one(found.coin)), el('span', { class: 'ca' }, 'The creatures: ', one(found.creatures)), 'This page finds both on Ink by the wallet that launched them. Hookit and OpenSea show the same ones.');
+  fill(both, el('span', { class: 'ca' }, 'The coin: ', one(found.coin)), el('span', { class: 'ca' }, 'The creatures: ', one(found.creatures)), 'This page finds both on Ink by the wallet that launched them. Hookit and OpenSea show the same ones. Any other coin called Siphons is a copy.');
 }
