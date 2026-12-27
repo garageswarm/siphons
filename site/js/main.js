@@ -40,6 +40,7 @@ const AT_HOME = calm.matches ? .6 : .9; // how dark it is around the headline, s
 
 // ---- what does not wait
 
+$('#late').remove(); // it says that this script did not come
 const addresses = found => showAddresses({ first: $('#ca'), both: $('#ca-both') }, found, { toast });
 if (COIN) { document.documentElement.classList.add('live'); addresses({ coin: COIN.token, creatures: COIN.creatures }); }
 

@@ -1,6 +1,6 @@
 # Siphons, 151 from the deep
 
-The site and the launch desk. Plain modules, plain CSS, no build step, no dependencies. Any static host serves it as it is.
+The site and the launch desk. Plain modules and plain CSS, without dependencies. Visitors get the page in two files, `packed/main.js` and `packed/main.css`, made out of all the others, so that nobody with a bad connection waits for a hundred of them or is left with a dead page because one got lost. If the script does not come at all, the page says so and offers to load it again. Both files lie here ready made, so any static host serves this folder as it is.
 
 ## Before it goes online
 
@@ -53,7 +53,7 @@ The site opens in the trench: one screen, dark, and a lamp for whoever moves it.
 
 - If anything in `art` or in `contracts/src/Looks.sol` changes, run `node tools/drawing.mjs --write` and the tests. The address of the looks changes with it, so this is over once the code lies on Ink.
 - If a contract changes, run `node tools/code.mjs --write`, `node tools/source.mjs --write` and `node tools/selectors.mjs --write`. The desk launches with what is in `desk/code.js` and hands `desk/source.json` to the explorer.
-- After any change to a file of the page run `node tools/files.mjs --write`. It gives every file its version, so that nobody gets a mix of old and new ones.
+- After any change to a file of the page run `node tools/files.mjs --write`. It packs the page again (`tools/pack.mjs`) and gives every file its version, so that nobody gets a mix of old and new ones.
 - A creature's number says which species it is, and together with Pyth's number how it looks. The numbers go down from the surface, and the last sixteen are the Travelers.
 - The coin's address has to sort after HKT's. Hookit's code cannot deepen the pool otherwise. The desk only launches at such an address, chosen so that two launches by somebody else in between do not matter.
 - The booth buys HKT, and Hookit does not let anybody buy and sell in the same block. So it only runs when somebody collects, never with a sale.

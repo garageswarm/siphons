@@ -220,6 +220,11 @@ html:not(.live) .if-live { display: none; }
 body:has(dialog[open]) #toast { top: max(16px, env(safe-area-inset-top)); bottom: auto; transform: translate(-50%, -24px); }
 #toast.up, body:has(dialog[open]) #toast.up { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 #toast a { color: inherit; white-space: nowrap; }
+/* Without the script nothing on the page works, and then only this can say so. The script takes it away as soon as it runs. It
+   waits and does not move, so it also comes for those who want no motion. */
+.late { position: fixed; z-index: 30; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); translate: -50% 0; width: max-content; max-width: min(92vw, 560px); padding: 14px 24px; border-radius: 26px; background: var(--ink); color: var(--ground); font-weight: 650; text-align: center; text-wrap: balance; visibility: hidden; animation: late 0s 8s forwards !important; }
+.late a { color: inherit; }
+@keyframes late { to { visibility: visible; } }
 
 /* What waits needs the room more than the address, which only leads to the collection like the menu, and than the name
    next to its sign. */
