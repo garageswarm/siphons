@@ -10,6 +10,8 @@ const LEAST = 500, SPARE = 1.04; // cents: what a card payment has to be at leas
 const utf8 = text => new TextEncoder().encode(text), wait = ms => new Promise(done => setTimeout(done, ms));
 const octetsOf = async file => new Uint8Array(await (await fetch(new URL('pictures/' + file, import.meta.url))).arrayBuffer());
 const digest = async octets => new Uint8Array(await crypto.subtle.digest('SHA-256', octets));
+/** Arweave's gateways put a script of their own, against robots, into every page on its way. The page itself has none. */
+const withoutScripts = octets => utf8(new TextDecoder().decode(octets).replace(/<script\b[^>]*><\/script>/g, ''));
 
 const COLLECTION = 'collection.json'; // where a marketplace looks for the page about all of them
 
@@ -98,7 +100,7 @@ export async function createArt({ store, portraits, pathsOf, pictures, about, sa
       for (const [i, name] of chosen.entries()) {
         const portrait = portraits.find(({ key }) => key === paths[name]), should = drawn(portrait), said = JSON.parse(new TextDecoder().decode(await load(from + name)));
         const [a, b] = await Promise.all([load(said.image.replace('ar://', GATEWAY)), load(said.animation_url.replace('ar://', GATEWAY))]);
-        if (said.name !== portrait.title || !same(a, should.still) || !same(b, should.living)) throw Error('Number ' + name + ' is not what it should be');
+        if (said.name !== portrait.title || !same(a, should.still) || !same(withoutScripts(b), should.living)) throw Error('Number ' + name + ' is not what it should be');
         say('Read back ' + (i + 1) + ' of ' + chosen.length + ' and compared them byte by byte.');
       }
       const [shown, page] = await Promise.all([GATEWAY + idOf('card'), from + COLLECTION].map(async url => JSON.parse(new TextDecoder().decode(await load(url)))));
