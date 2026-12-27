@@ -2,7 +2,7 @@
 <html lang="en" data-page="home">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://rpc-gel.inkonchain.com https://rpc-qnd.inkonchain.com https://ink-rpc.publicnode.com https://ink.drpc.org https://57073.rpc.thirdweb.com https://rpc-ten.inkonchain.com https://ink.gateway.tenderly.co https://explorer.inkonchain.com https://fortuna.dourolabs.app; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dVwjCskrgn6gt+96aVUbCIt3EcGWeS1sCUMGuNcg6CQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://rpc-gel.inkonchain.com https://rpc-qnd.inkonchain.com https://ink-rpc.publicnode.com https://ink.drpc.org https://57073.rpc.thirdweb.com https://rpc-ten.inkonchain.com https://ink.gateway.tenderly.co https://explorer.inkonchain.com https://fortuna.dourolabs.app; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Siphons, 151 from the deep</title>
@@ -19,120 +19,121 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23070a18'/%3E%3Cg fill='%23a0ffd2' transform='translate(18 14)'%3E%3Cpath d='M22.96 41.66C23.03 42.22 23.38 43.96 23.38 45.02C23.37 46.07 23.18 47 22.94 48.01C22.69 49.03 22.29 50.02 21.91 51.1C21.53 52.19 21.01 53.3 20.65 54.53C20.28 55.76 19.86 57.07 19.71 58.5C19.57 59.94 19.51 61.48 19.78 63.11C20.06 64.75 21.1 67.46 21.36 68.33A2.2 2.2 0 0 0 25.44 66.67C25.28 65.98 24.6 63.77 24.48 62.55C24.37 61.33 24.52 60.36 24.72 59.34C24.93 58.33 25.31 57.44 25.72 56.46C26.14 55.48 26.69 54.53 27.21 53.44C27.72 52.35 28.35 51.23 28.79 49.92C29.24 48.61 29.73 47.18 29.9 45.59C30.07 43.99 29.85 41.22 29.84 40.34ZM34.16 40.34C34.15 41.22 33.93 43.99 34.1 45.59C34.27 47.18 34.76 48.61 35.21 49.92C35.65 51.23 36.28 52.35 36.79 53.44C37.31 54.53 37.86 55.48 38.28 56.46C38.69 57.44 39.07 58.33 39.28 59.34C39.48 60.36 39.63 61.33 39.52 62.55C39.4 63.77 38.72 65.98 38.56 66.67A2.2 2.2 0 0 0 42.64 68.33C42.9 67.46 43.94 64.75 44.22 63.11C44.49 61.48 44.43 59.94 44.29 58.5C44.14 57.07 43.72 55.76 43.35 54.53C42.99 53.3 42.47 52.19 42.09 51.1C41.71 50.02 41.31 49.03 41.06 48.01C40.82 47 40.63 46.07 40.62 45.02C40.62 43.96 40.97 42.22 41.04 41.66ZM13.05 39.52C13.14 39.97 13.57 41.35 13.57 42.19C13.57 43.03 13.36 43.71 13.03 44.54C12.69 45.37 12.14 46.23 11.56 47.16C10.98 48.09 10.2 49.04 9.57 50.13C8.94 51.22 8.17 52.36 7.77 53.68C7.36 55 7.01 56.52 7.15 58.06C7.29 59.61 8.37 62.14 8.62 62.95A2.2 2.2 0 0 0 12.58 61.05C12.47 60.52 11.9 58.8 11.88 57.89C11.86 56.98 12.12 56.35 12.48 55.58C12.83 54.8 13.39 54.08 14.01 53.25C14.63 52.42 15.46 51.59 16.21 50.6C16.96 49.62 17.88 48.6 18.52 47.32C19.17 46.04 19.87 44.57 20.08 42.93C20.28 41.29 19.8 38.39 19.75 37.48ZM44.25 37.48C44.2 38.39 43.72 41.29 43.92 42.93C44.13 44.57 44.83 46.04 45.48 47.32C46.12 48.6 47.04 49.62 47.79 50.6C48.54 51.59 49.37 52.42 49.99 53.25C50.61 54.08 51.17 54.8 51.52 55.58C51.88 56.35 52.14 56.98 52.12 57.89C52.1 58.8 51.53 60.52 51.42 61.05A2.2 2.2 0 0 0 55.38 62.95C55.63 62.14 56.71 59.61 56.85 58.06C56.99 56.52 56.64 55 56.23 53.68C55.83 52.36 55.06 51.22 54.43 50.13C53.8 49.04 53.02 48.09 52.44 47.16C51.86 46.23 51.31 45.37 50.97 44.54C50.64 43.71 50.43 43.03 50.43 42.19C50.43 41.35 50.86 39.97 50.95 39.52Z'/%3E%3Cpath fill-rule='evenodd' d='M4 33.5C4 15 15.5 4 32 4S60 15 60 33.5C60 38.4 56.4 40.2 52.6 38.8C46 41.9 39.2 43.4 32 43.4S18 41.9 11.4 38.8C7.6 40.2 4 38.4 4 33.5ZM32 9.5C32.72 18.55 35.63 22.1 43 23C35.63 23.9 32.72 27.45 32 36.5C31.29 27.45 28.37 23.9 21 23C28.37 22.1 31.29 18.55 32 9.5Z'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" as="font" type="font/woff2" href="fonts/bagel-fat-one.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/figtree.woff2" crossorigin>
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/page.css">
-<link rel="stylesheet" href="css/home.css">
-<link rel="stylesheet" href="css/sea.css">
-<link rel="stylesheet" href="css/log.css">
-<link rel="stylesheet" href="css/sheet.css">
-<link rel="stylesheet" href="css/reveal.css">
-<link rel="stylesheet" href="css/write.css">
-<!-- Everything the page needs, so it arrives in one go. tests/preloads.mjs writes this list. -->
-<!-- preloads -->
-<link rel="modulepreload" href="js/main.js">
-<link rel="modulepreload" href="js/config.js">
-<link rel="modulepreload" href="js/lib/dom.js">
-<link rel="modulepreload" href="js/ink/index.js">
-<link rel="modulepreload" href="js/ink/abi.js">
-<link rel="modulepreload" href="js/ink/coin.js">
-<link rel="modulepreload" href="js/lib/solve.js">
-<link rel="modulepreload" href="js/model/species.js">
-<link rel="modulepreload" href="art/dex.js">
-<link rel="modulepreload" href="js/ink/network.js">
-<link rel="modulepreload" href="js/ink/rpc.js">
-<link rel="modulepreload" href="js/ink/siphons.js">
-<link rel="modulepreload" href="js/ink/history.js">
-<link rel="modulepreload" href="js/ink/pyth.js">
-<link rel="modulepreload" href="js/ink/wallet.js">
-<link rel="modulepreload" href="js/lib/frame.js">
-<link rel="modulepreload" href="js/lib/signal.js">
-<link rel="modulepreload" href="js/lib/memory.js">
-<link rel="modulepreload" href="js/before/open.js">
-<link rel="modulepreload" href="js/lib/amounts.js">
-<link rel="modulepreload" href="js/model/pots.js">
-<link rel="modulepreload" href="js/model/water.js">
-<link rel="modulepreload" href="js/model/world.js">
-<link rel="modulepreload" href="js/model/log.js">
-<link rel="modulepreload" href="js/live/beat.js">
-<link rel="modulepreload" href="js/live/open.js">
-<link rel="modulepreload" href="js/deeds.js">
-<link rel="modulepreload" href="js/views/board.js">
-<link rel="modulepreload" href="js/views/facts.js">
-<link rel="modulepreload" href="js/views/latest.js">
-<link rel="modulepreload" href="js/art/pictures.js">
-<link rel="modulepreload" href="art/engine.js">
-<link rel="modulepreload" href="art/species/index.js">
-<link rel="modulepreload" href="art/species/fish.js">
-<link rel="modulepreload" href="art/species/parts.js">
-<link rel="modulepreload" href="art/species/sharks.js">
-<link rel="modulepreload" href="art/species/deepfish.js">
-<link rel="modulepreload" href="art/species/facing.js">
-<link rel="modulepreload" href="art/species/eels.js">
-<link rel="modulepreload" href="art/species/rays.js">
-<link rel="modulepreload" href="art/species/cephalopods.js">
-<link rel="modulepreload" href="art/species/jellies.js">
-<link rel="modulepreload" href="art/species/crusts.js">
-<link rel="modulepreload" href="art/species/reef.js">
-<link rel="modulepreload" href="art/species/breathers.js">
-<link rel="modulepreload" href="art/species/legends.js">
-<link rel="modulepreload" href="art/shapes.js">
-<link rel="modulepreload" href="art/extras.js">
-<link rel="modulepreload" href="art/faces.js">
-<link rel="modulepreload" href="js/views/log.js">
-<link rel="modulepreload" href="js/ui/act.js">
-<link rel="modulepreload" href="js/views/reveal.js">
-<link rel="modulepreload" href="js/art/descent.js">
-<link rel="modulepreload" href="js/model/depth.js">
-<link rel="modulepreload" href="js/art/deep.js">
-<link rel="modulepreload" href="js/lib/random.js">
-<link rel="modulepreload" href="js/art/scene.js">
-<link rel="modulepreload" href="js/art/cells.js">
-<link rel="modulepreload" href="js/art/logo.js">
-<link rel="modulepreload" href="js/art/shades.js">
-<link rel="modulepreload" href="js/lib/color.js">
-<link rel="modulepreload" href="js/views/share.js">
-<link rel="modulepreload" href="js/art/poster.js">
-<link rel="modulepreload" href="js/lib/rows.js">
-<link rel="modulepreload" href="js/ui/show.js">
-<link rel="modulepreload" href="js/live/deeds.js">
-<link rel="modulepreload" href="js/live/guide.js">
-<link rel="modulepreload" href="js/live/index.js">
-<link rel="modulepreload" href="js/ink/sign.js">
-<link rel="modulepreload" href="js/model/board.js">
-<link rel="modulepreload" href="js/live/dives.js">
-<link rel="modulepreload" href="js/live/earned.js">
-<link rel="modulepreload" href="js/model/table.js">
-<link rel="modulepreload" href="art/deal.js">
-<link rel="modulepreload" href="js/route.js">
-<link rel="modulepreload" href="js/ui/ask.js">
-<link rel="modulepreload" href="js/ui/connect.js">
-<link rel="modulepreload" href="js/ui/giants.js">
-<link rel="modulepreload" href="js/ui/lamp.js">
-<link rel="modulepreload" href="js/ui/pages.js">
-<link rel="modulepreload" href="js/ui/tall.js">
-<link rel="modulepreload" href="js/ui/toast.js">
-<link rel="modulepreload" href="js/ui/water.js">
-<link rel="modulepreload" href="js/views/address.js">
-<link rel="modulepreload" href="js/views/card.js">
-<link rel="modulepreload" href="js/lib/keep.js">
-<link rel="modulepreload" href="js/views/collection.js">
-<link rel="modulepreload" href="js/ui/fit.js">
-<link rel="modulepreload" href="js/views/dealt.js">
-<link rel="modulepreload" href="js/views/door.js">
-<link rel="modulepreload" href="js/views/explorer.js">
-<link rel="modulepreload" href="js/views/front.js">
-<link rel="modulepreload" href="js/views/home.js">
-<link rel="modulepreload" href="js/views/origin.js">
-<link rel="modulepreload" href="js/views/pots.js">
-<link rel="modulepreload" href="js/views/ready.js">
-<link rel="modulepreload" href="js/views/sea.js">
-<link rel="modulepreload" href="js/art/letters.js">
-<link rel="modulepreload" href="js/model/names.js">
-<link rel="modulepreload" href="js/model/chances.js">
-<link rel="modulepreload" href="js/ui/wall.js">
-<link rel="modulepreload" href="js/views/still.js">
-<link rel="modulepreload" href="js/views/write.js">
-<!-- /preloads -->
+<link rel="stylesheet" href="css/base.css?v=c90a0e24">
+<link rel="stylesheet" href="css/page.css?v=406a9498">
+<link rel="stylesheet" href="css/home.css?v=9e0bce32">
+<link rel="stylesheet" href="css/sea.css?v=72964912">
+<link rel="stylesheet" href="css/log.css?v=11a2a053">
+<link rel="stylesheet" href="css/sheet.css?v=998e98c9">
+<link rel="stylesheet" href="css/reveal.css?v=87655016">
+<link rel="stylesheet" href="css/write.css?v=26fb404b">
+<!-- Everything the page needs, so it arrives in one go, and in the same version. tools/files.mjs writes this. -->
+<!-- files -->
+<script type="importmap">{"imports":{"./js/main.js":"./js/main.js?v=308f00bd","./js/config.js":"./js/config.js?v=ddf6b56b","./js/lib/dom.js":"./js/lib/dom.js?v=047726cd","./js/ink/index.js":"./js/ink/index.js?v=d702f808","./js/ink/abi.js":"./js/ink/abi.js?v=8313d4f4","./js/ink/coin.js":"./js/ink/coin.js?v=d700f523","./js/lib/solve.js":"./js/lib/solve.js?v=421a93b1","./js/model/species.js":"./js/model/species.js?v=586eed9f","./art/dex.js":"./art/dex.js?v=1f1abd78","./js/ink/network.js":"./js/ink/network.js?v=2a68683c","./js/ink/rpc.js":"./js/ink/rpc.js?v=6b9099cb","./js/ink/siphons.js":"./js/ink/siphons.js?v=fe71b93f","./js/ink/history.js":"./js/ink/history.js?v=97d06ff8","./js/ink/pyth.js":"./js/ink/pyth.js?v=52d783b0","./js/ink/wallet.js":"./js/ink/wallet.js?v=e111077e","./js/lib/frame.js":"./js/lib/frame.js?v=de5bec5f","./js/lib/signal.js":"./js/lib/signal.js?v=245e5f16","./js/lib/memory.js":"./js/lib/memory.js?v=782c2477","./js/before/open.js":"./js/before/open.js?v=a4bce8a4","./js/lib/amounts.js":"./js/lib/amounts.js?v=989c7947","./js/model/pots.js":"./js/model/pots.js?v=686657f3","./js/model/water.js":"./js/model/water.js?v=d07929d7","./js/model/world.js":"./js/model/world.js?v=833f1b63","./js/model/log.js":"./js/model/log.js?v=9b765c9a","./js/live/beat.js":"./js/live/beat.js?v=021f5ae0","./js/live/open.js":"./js/live/open.js?v=7caf3c6f","./js/deeds.js":"./js/deeds.js?v=b11f95e9","./js/views/board.js":"./js/views/board.js?v=690c9b7e","./js/views/facts.js":"./js/views/facts.js?v=8beb9fce","./js/views/latest.js":"./js/views/latest.js?v=833be176","./js/art/pictures.js":"./js/art/pictures.js?v=63afb90c","./art/engine.js":"./art/engine.js?v=dda7bff2","./art/species/index.js":"./art/species/index.js?v=9c288184","./art/species/fish.js":"./art/species/fish.js?v=337b9d2a","./art/species/parts.js":"./art/species/parts.js?v=a1bdcbe9","./art/species/sharks.js":"./art/species/sharks.js?v=71dd8f45","./art/species/deepfish.js":"./art/species/deepfish.js?v=91e2a8c4","./art/species/facing.js":"./art/species/facing.js?v=e1b6181d","./art/species/eels.js":"./art/species/eels.js?v=1e698236","./art/species/rays.js":"./art/species/rays.js?v=aedb2aa8","./art/species/cephalopods.js":"./art/species/cephalopods.js?v=e3fb296a","./art/species/jellies.js":"./art/species/jellies.js?v=9409fb74","./art/species/crusts.js":"./art/species/crusts.js?v=d49ccb09","./art/species/reef.js":"./art/species/reef.js?v=a07d47e8","./art/species/breathers.js":"./art/species/breathers.js?v=e10d2eac","./art/species/legends.js":"./art/species/legends.js?v=12740716","./art/shapes.js":"./art/shapes.js?v=9cb11fe8","./art/extras.js":"./art/extras.js?v=6b0691ac","./art/faces.js":"./art/faces.js?v=255bd4cd","./js/views/log.js":"./js/views/log.js?v=bb94929a","./js/ui/act.js":"./js/ui/act.js?v=ef5648c2","./js/views/reveal.js":"./js/views/reveal.js?v=1477cd8a","./js/art/descent.js":"./js/art/descent.js?v=ccee403d","./js/model/depth.js":"./js/model/depth.js?v=c70369d1","./js/art/deep.js":"./js/art/deep.js?v=63b44ae2","./js/lib/random.js":"./js/lib/random.js?v=eae9c576","./js/art/scene.js":"./js/art/scene.js?v=0dae26d6","./js/art/cells.js":"./js/art/cells.js?v=3a7727ea","./js/art/logo.js":"./js/art/logo.js?v=5e163b36","./js/art/shades.js":"./js/art/shades.js?v=dcbcafcd","./js/lib/color.js":"./js/lib/color.js?v=db23855c","./js/views/share.js":"./js/views/share.js?v=53aff2a6","./js/art/poster.js":"./js/art/poster.js?v=1c11f317","./js/lib/rows.js":"./js/lib/rows.js?v=777c5eae","./js/ui/show.js":"./js/ui/show.js?v=c815cb5b","./js/live/deeds.js":"./js/live/deeds.js?v=0e697c0a","./js/live/guide.js":"./js/live/guide.js?v=51ae8219","./js/live/index.js":"./js/live/index.js?v=e3e12a44","./js/ink/sign.js":"./js/ink/sign.js?v=61ebe1f9","./js/model/board.js":"./js/model/board.js?v=d223cf21","./js/live/dives.js":"./js/live/dives.js?v=66114e7f","./js/live/earned.js":"./js/live/earned.js?v=bed316a4","./js/model/table.js":"./js/model/table.js?v=07597fae","./art/deal.js":"./art/deal.js?v=6c35a828","./js/route.js":"./js/route.js?v=817136ff","./js/ui/ask.js":"./js/ui/ask.js?v=7ad92f97","./js/ui/connect.js":"./js/ui/connect.js?v=dbc544ba","./js/ui/giants.js":"./js/ui/giants.js?v=1f113c9b","./js/ui/lamp.js":"./js/ui/lamp.js?v=b0e674b2","./js/ui/pages.js":"./js/ui/pages.js?v=6d82d62b","./js/ui/tall.js":"./js/ui/tall.js?v=d082b8dd","./js/ui/toast.js":"./js/ui/toast.js?v=6c804af3","./js/ui/water.js":"./js/ui/water.js?v=a5584152","./js/views/address.js":"./js/views/address.js?v=d657b460","./js/views/card.js":"./js/views/card.js?v=c7ea03ff","./js/lib/keep.js":"./js/lib/keep.js?v=8dfab3c8","./js/views/collection.js":"./js/views/collection.js?v=edcac731","./js/ui/fit.js":"./js/ui/fit.js?v=ab8a92ce","./js/views/dealt.js":"./js/views/dealt.js?v=86bd31c8","./js/views/door.js":"./js/views/door.js?v=7ee0d510","./js/views/explorer.js":"./js/views/explorer.js?v=e1604190","./js/views/front.js":"./js/views/front.js?v=9a3c2c33","./js/views/home.js":"./js/views/home.js?v=1e191314","./js/views/origin.js":"./js/views/origin.js?v=34077f8f","./js/views/pots.js":"./js/views/pots.js?v=de523029","./js/views/ready.js":"./js/views/ready.js?v=72d312bb","./js/views/sea.js":"./js/views/sea.js?v=11cc7a5b","./js/art/letters.js":"./js/art/letters.js?v=e8494b3b","./js/model/names.js":"./js/model/names.js?v=ab4c4610","./js/model/chances.js":"./js/model/chances.js?v=5a6542d5","./js/ui/wall.js":"./js/ui/wall.js?v=62e36e3e","./js/views/still.js":"./js/views/still.js?v=67d73cb5","./js/views/write.js":"./js/views/write.js?v=d58d635b"}}</script>
+<link rel="modulepreload" href="js/main.js?v=308f00bd">
+<link rel="modulepreload" href="js/config.js?v=ddf6b56b">
+<link rel="modulepreload" href="js/lib/dom.js?v=047726cd">
+<link rel="modulepreload" href="js/ink/index.js?v=d702f808">
+<link rel="modulepreload" href="js/ink/abi.js?v=8313d4f4">
+<link rel="modulepreload" href="js/ink/coin.js?v=d700f523">
+<link rel="modulepreload" href="js/lib/solve.js?v=421a93b1">
+<link rel="modulepreload" href="js/model/species.js?v=586eed9f">
+<link rel="modulepreload" href="art/dex.js?v=1f1abd78">
+<link rel="modulepreload" href="js/ink/network.js?v=2a68683c">
+<link rel="modulepreload" href="js/ink/rpc.js?v=6b9099cb">
+<link rel="modulepreload" href="js/ink/siphons.js?v=fe71b93f">
+<link rel="modulepreload" href="js/ink/history.js?v=97d06ff8">
+<link rel="modulepreload" href="js/ink/pyth.js?v=52d783b0">
+<link rel="modulepreload" href="js/ink/wallet.js?v=e111077e">
+<link rel="modulepreload" href="js/lib/frame.js?v=de5bec5f">
+<link rel="modulepreload" href="js/lib/signal.js?v=245e5f16">
+<link rel="modulepreload" href="js/lib/memory.js?v=782c2477">
+<link rel="modulepreload" href="js/before/open.js?v=a4bce8a4">
+<link rel="modulepreload" href="js/lib/amounts.js?v=989c7947">
+<link rel="modulepreload" href="js/model/pots.js?v=686657f3">
+<link rel="modulepreload" href="js/model/water.js?v=d07929d7">
+<link rel="modulepreload" href="js/model/world.js?v=833f1b63">
+<link rel="modulepreload" href="js/model/log.js?v=9b765c9a">
+<link rel="modulepreload" href="js/live/beat.js?v=021f5ae0">
+<link rel="modulepreload" href="js/live/open.js?v=7caf3c6f">
+<link rel="modulepreload" href="js/deeds.js?v=b11f95e9">
+<link rel="modulepreload" href="js/views/board.js?v=690c9b7e">
+<link rel="modulepreload" href="js/views/facts.js?v=8beb9fce">
+<link rel="modulepreload" href="js/views/latest.js?v=833be176">
+<link rel="modulepreload" href="js/art/pictures.js?v=63afb90c">
+<link rel="modulepreload" href="art/engine.js?v=dda7bff2">
+<link rel="modulepreload" href="art/species/index.js?v=9c288184">
+<link rel="modulepreload" href="art/species/fish.js?v=337b9d2a">
+<link rel="modulepreload" href="art/species/parts.js?v=a1bdcbe9">
+<link rel="modulepreload" href="art/species/sharks.js?v=71dd8f45">
+<link rel="modulepreload" href="art/species/deepfish.js?v=91e2a8c4">
+<link rel="modulepreload" href="art/species/facing.js?v=e1b6181d">
+<link rel="modulepreload" href="art/species/eels.js?v=1e698236">
+<link rel="modulepreload" href="art/species/rays.js?v=aedb2aa8">
+<link rel="modulepreload" href="art/species/cephalopods.js?v=e3fb296a">
+<link rel="modulepreload" href="art/species/jellies.js?v=9409fb74">
+<link rel="modulepreload" href="art/species/crusts.js?v=d49ccb09">
+<link rel="modulepreload" href="art/species/reef.js?v=a07d47e8">
+<link rel="modulepreload" href="art/species/breathers.js?v=e10d2eac">
+<link rel="modulepreload" href="art/species/legends.js?v=12740716">
+<link rel="modulepreload" href="art/shapes.js?v=9cb11fe8">
+<link rel="modulepreload" href="art/extras.js?v=6b0691ac">
+<link rel="modulepreload" href="art/faces.js?v=255bd4cd">
+<link rel="modulepreload" href="js/views/log.js?v=bb94929a">
+<link rel="modulepreload" href="js/ui/act.js?v=ef5648c2">
+<link rel="modulepreload" href="js/views/reveal.js?v=1477cd8a">
+<link rel="modulepreload" href="js/art/descent.js?v=ccee403d">
+<link rel="modulepreload" href="js/model/depth.js?v=c70369d1">
+<link rel="modulepreload" href="js/art/deep.js?v=63b44ae2">
+<link rel="modulepreload" href="js/lib/random.js?v=eae9c576">
+<link rel="modulepreload" href="js/art/scene.js?v=0dae26d6">
+<link rel="modulepreload" href="js/art/cells.js?v=3a7727ea">
+<link rel="modulepreload" href="js/art/logo.js?v=5e163b36">
+<link rel="modulepreload" href="js/art/shades.js?v=dcbcafcd">
+<link rel="modulepreload" href="js/lib/color.js?v=db23855c">
+<link rel="modulepreload" href="js/views/share.js?v=53aff2a6">
+<link rel="modulepreload" href="js/art/poster.js?v=1c11f317">
+<link rel="modulepreload" href="js/lib/rows.js?v=777c5eae">
+<link rel="modulepreload" href="js/ui/show.js?v=c815cb5b">
+<link rel="modulepreload" href="js/live/deeds.js?v=0e697c0a">
+<link rel="modulepreload" href="js/live/guide.js?v=51ae8219">
+<link rel="modulepreload" href="js/live/index.js?v=e3e12a44">
+<link rel="modulepreload" href="js/ink/sign.js?v=61ebe1f9">
+<link rel="modulepreload" href="js/model/board.js?v=d223cf21">
+<link rel="modulepreload" href="js/live/dives.js?v=66114e7f">
+<link rel="modulepreload" href="js/live/earned.js?v=bed316a4">
+<link rel="modulepreload" href="js/model/table.js?v=07597fae">
+<link rel="modulepreload" href="art/deal.js?v=6c35a828">
+<link rel="modulepreload" href="js/route.js?v=817136ff">
+<link rel="modulepreload" href="js/ui/ask.js?v=7ad92f97">
+<link rel="modulepreload" href="js/ui/connect.js?v=dbc544ba">
+<link rel="modulepreload" href="js/ui/giants.js?v=1f113c9b">
+<link rel="modulepreload" href="js/ui/lamp.js?v=b0e674b2">
+<link rel="modulepreload" href="js/ui/pages.js?v=6d82d62b">
+<link rel="modulepreload" href="js/ui/tall.js?v=d082b8dd">
+<link rel="modulepreload" href="js/ui/toast.js?v=6c804af3">
+<link rel="modulepreload" href="js/ui/water.js?v=a5584152">
+<link rel="modulepreload" href="js/views/address.js?v=d657b460">
+<link rel="modulepreload" href="js/views/card.js?v=c7ea03ff">
+<link rel="modulepreload" href="js/lib/keep.js?v=8dfab3c8">
+<link rel="modulepreload" href="js/views/collection.js?v=edcac731">
+<link rel="modulepreload" href="js/ui/fit.js?v=ab8a92ce">
+<link rel="modulepreload" href="js/views/dealt.js?v=86bd31c8">
+<link rel="modulepreload" href="js/views/door.js?v=7ee0d510">
+<link rel="modulepreload" href="js/views/explorer.js?v=e1604190">
+<link rel="modulepreload" href="js/views/front.js?v=9a3c2c33">
+<link rel="modulepreload" href="js/views/home.js?v=1e191314">
+<link rel="modulepreload" href="js/views/origin.js?v=34077f8f">
+<link rel="modulepreload" href="js/views/pots.js?v=de523029">
+<link rel="modulepreload" href="js/views/ready.js?v=72d312bb">
+<link rel="modulepreload" href="js/views/sea.js?v=11cc7a5b">
+<link rel="modulepreload" href="js/art/letters.js?v=e8494b3b">
+<link rel="modulepreload" href="js/model/names.js?v=ab4c4610">
+<link rel="modulepreload" href="js/model/chances.js?v=5a6542d5">
+<link rel="modulepreload" href="js/ui/wall.js?v=62e36e3e">
+<link rel="modulepreload" href="js/views/still.js?v=67d73cb5">
+<link rel="modulepreload" href="js/views/write.js?v=d58d635b">
+<!-- /files -->
 </head>
 <body>
 
@@ -231,6 +232,7 @@
   <div class="faq">
     <details name="faq" open><summary>How do I get one?</summary><div><h3 aria-hidden="true">How do I get one?</h3><p>Buy the coin on Hookit, with ETH or HKT, any amount. Sign in there with a wallet of your own, because you need the same one here. Connect it on this page and press Bring up. Every whole coin becomes a creature, and parts of coins wait for you here, for rerolls or until they make a whole one. The first time your wallet asks twice: once to let the coins in, and once to dive.</p></div></details>
     <details name="faq"><summary>I bought coins and see nothing here. Why?</summary><div><h3 aria-hidden="true">I bought coins and see nothing here. Why?</h3><p>Then this page is looking at another wallet. The menu at the top of Hookit copies the address that you bought with. Connect the wallet with that address here. If you signed in at Hookit with an email, a phone or a social account, your coins are in a wallet inside Hookit, and this page cannot reach that one. So sign in there with a wallet of your own, like MetaMask or Rabby.</p></div></details>
+    <details name="faq"><summary>My wallet says that it would fail. What now?</summary><div><h3 aria-hidden="true">My wallet says that it would fail. What now?</h3><p>Some wallets try a transaction out on computers of their own, and those can be a few seconds behind Ink. Close the window, wait a moment, and press the button again. This page has tried it out on Ink itself before your wallet opens, so if there is a real reason, it says so here.</p></div></details>
     <details name="faq"><summary>What is the contract address (CA)?</summary><div><h3 aria-hidden="true">What is the contract address (CA)?</h3><p><span id="ca-both"></span></p></div></details>
     <details name="faq"><summary>How do I avoid scams?</summary><div><h3 aria-hidden="true">How do I avoid scams?</h3><p>There is no staking, no airdrop, no presale and no whitelist, and nothing to claim or sign up for anywhere else. Whoever offers you any of that is a scammer. You collect and trade as you like, and that is all there is to do. There is one page, siphons.ink. It sells nothing and never asks for your HKT, because coins trade on Hookit and creatures on OpenSea. Nobody from here writes to you first, and nobody ever needs your seed phrase.</p></div></details>
     <details name="faq"><summary>How does the draw work?</summary><div><h3 aria-hidden="true">How does the draw work?</h3><p>Pyth sends a random number for every dive, about three seconds after it has gone through. By then nobody can take it back. Every creature in the water is equally likely, so nobody can see who is next, pick a moment or skip a bad draw. Who looks like what was settled before the launch, by Pyth as well.</p></div></details>
@@ -276,6 +278,6 @@
 <dialog id="reveal" aria-label="Who comes up"></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=308f00bd"></script>
 </body>
 </html>

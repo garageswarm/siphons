@@ -53,7 +53,7 @@ The site opens in the trench: one screen, dark, and a lamp for whoever moves it.
 
 - If anything in `art` or in `contracts/src/Looks.sol` changes, run `node tools/drawing.mjs --write` and the tests. The address of the looks changes with it, so this is over once the code lies on Ink.
 - If a contract changes, run `node tools/code.mjs --write`, `node tools/source.mjs --write` and `node tools/selectors.mjs --write`. The desk launches with what is in `desk/code.js` and hands `desk/source.json` to the explorer.
-- If a module is added or goes, run `node tests/preloads.mjs --write`.
+- After any change to a file of the page run `node tools/files.mjs --write`. It gives every file its version, so that nobody gets a mix of old and new ones.
 - A creature's number says which species it is, and together with Pyth's number how it looks. The numbers go down from the surface, and the last sixteen are the Travelers.
 - The coin's address has to sort after HKT's. Hookit's code cannot deepen the pool otherwise. The desk only launches at such an address, chosen so that two launches by somebody else in between do not matter.
 - The booth buys HKT, and Hookit does not let anybody buy and sell in the same block. So it only runs when somebody collects, never with a sale.

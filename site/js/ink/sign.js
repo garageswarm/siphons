@@ -18,6 +18,10 @@ const REASONS = {
 };
 const NOTHING = 'Nothing happened. ', EXPLORER = 'See it on the explorer';
 const NEXT_BLOCK = 1100, PATIENCE = 3; // ms, and how often to wait for one
+const CAUGHT_UP = 5000; // ms after one has landed until every wallet knows of it
+
+let landed = -Infinity; // when the last one did
+const wait = ms => new Promise(done => setTimeout(done, ms));
 
 const reason = error => refusal([error?.data?.data, error?.data].find(part => typeof part === 'string'));
 
@@ -35,7 +39,7 @@ export function explain(error) {
 async function gasOf(rpc, transaction, room) {
   for (let i = 0; ; i++) {
     try { return await rpc.rehearse(transaction, room); } catch (error) { if (i === PATIENCE || reason(error) !== 'SandwichBlocked') throw error; }
-    await new Promise(done => setTimeout(done, NEXT_BLOCK));
+    await wait(NEXT_BLOCK);
   }
 }
 
@@ -50,19 +54,24 @@ async function firstThatWorks(rpc, from, transactions) {
 
 /** transaction: { to, data, value, room }, or several ways of doing the same, the best one first. say(sentence, { link:
     { href, label }, open }) reports every step, open while there is more to come. late: what to say when it was fine while
-    it was tried out, and not any more when it landed. Resolves to the receipt, or to null when it did not happen. */
+    it was tried out, and not any more when it landed. Resolves to the receipt, or to null when it did not happen.
+
+    Some wallets try it out as well, on nodes of their own that are a few seconds behind. If it builds on the one before, they
+    would say that it fails, so it only gets to them once they have caught up. */
 export async function carryOut({ rpc, wallet }, transaction, say, late = 'Somebody probably came first. Try again.') {
   let hash;
   try {
     say('Trying it out first, without sending anything.', { open: true });
     const ready = await firstThatWorks(rpc, wallet.account, [transaction].flat());
+    const early = landed + CAUGHT_UP - performance.now();
+    if (early > 0) { say('That one is through. Your wallet asks once more in a few seconds.', { open: true }); await wait(early); }
     say('Your wallet has it now. Sign it there.', { open: true });
     hash = await wallet.send(ready);
   } catch (error) { say(explain(error)); return null; }
   const link = { href: transactionUrl(hash), label: EXPLORER };
   say('On its way.', { link, open: true });
   const receipt = await rpc.receipt(hash);
-  if (receipt?.worked) return receipt;
+  if (receipt?.worked) { landed = performance.now(); return receipt; }
   say(receipt ? 'It did not go through, so nothing changed. ' + late : 'Ink is taking its time. The explorer shows what became of it.', { link });
   return null;
 }
