@@ -63,6 +63,13 @@ button:disabled { cursor: default; opacity: .42; }
 .plain { font-weight: 600; font-size: 16px; color: var(--lamp); min-height: 44px; padding: 0 4px; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--lamp) 45%, transparent); text-underline-offset: 4px; }
 .plain:hover:enabled { text-decoration-color: currentColor; }
 
+/* ---- the way to all 151, see js/ui/ladder.js */
+.ladder { position: relative; height: 10px; border-radius: 10px; background: var(--ground); }
+.ladder > i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--lamp); transition: width .9s cubic-bezier(.2, .8, .3, 1); }
+.ladder span { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; translate: -50% -50%; background: var(--ground); box-shadow: 0 0 0 2px var(--line); transition: background .4s .5s, box-shadow .4s .5s; }
+.ladder span.there { background: var(--lamp); box-shadow: 0 0 0 3px var(--raised), 0 0 0 5px var(--lamp); }
+.ladder b { position: absolute; top: 24px; left: 50%; translate: -50% 0; font-size: 14px; font-weight: 650; line-height: 1; color: var(--soft); }
+
 /* ---- small things */
 .acts { display: flex; flex-wrap: wrap; gap: 8px; }
 

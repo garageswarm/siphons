@@ -4,7 +4,7 @@ import { signal } from '../lib/signal.js';
 import { part } from '../lib/amounts.js';
 import { coinUrl, itemUrl } from '../ink/network.js';
 import { carryOut, explain } from '../ink/sign.js';
-import { board, ranking } from '../model/board.js';
+import { ownersOf } from '../model/board.js';
 import { readWater } from '../model/water.js';
 import { describe, othersFor } from '../model/world.js';
 import { createBeat } from './beat.js';
@@ -100,10 +100,7 @@ export async function createLive({ ink, coin, siphons, table, say, extra = () =>
     itemUrl: number => itemUrl(siphons.address, number),
     of: async who => (await siphons.whoIsUp(who)).numbers,
     earnedBy: async who => { const [sent, waiting] = await Promise.all([earned.sentTo(who), siphons.waits(who)]); return sent + waiting; },
-    async board(many) {
-      const { top, ...more } = board(ranking(await siphons.holders()), many, wallet.account);
-      return { ...more, top: top.map(one => ({ ...one, name: one.who })) };
-    },
+    owners: async () => ownersOf(await siphons.holders()),
 
     reroll: back => move(async who => {
       const missing = () => 1 - back.length * (1 - sea.toll) - purse.change;

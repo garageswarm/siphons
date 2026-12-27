@@ -17,7 +17,7 @@ export function createPots(list, foot, note) {
       const { early, logged, pots, who, dollars: price } = state, most = Math.max(...pots.map(({ inside }) => inside), 1);
       refresh(list, pots.map(({ inside, shares }, pot) => {
         const need = pot ? NEEDS[pot - 1] : 1, mine = sharesIn(pot, who);
-        return el('li', { class: 'pot' + (mine ? ' yours' : '') + (shares ? ' open' : '') },
+        return el('li', { class: 'pot' + (mine ? ' mine' : '') + (shares ? ' open' : '') },
           el('div', { class: 'pot-need' }, el('b', {}, need), el('small', {}, !pot ? 'creature' : need === 151 ? 'every species' : 'species')),
           el('div', { class: 'pot-glass', 'aria-hidden': 'true' }, el('i', { style: `height:${8 + 84 * Math.sqrt(inside / most)}%` })),
           !early && el('p', { class: 'pot-inside' }, el('b', {}, coins(inside)), ' HKT', el('small', { class: 'soft' }, dollars(inside * price))),

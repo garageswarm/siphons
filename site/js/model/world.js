@@ -8,7 +8,7 @@
 // up: a promise of their numbers. Who they are is drawn after the dive has gone through, so nobody can know it before.
 // A move resolves to null when it did not happen. The world has said why by then. And it knows everybody else:
 //
-//   board(count)      who is deepest: { top: [{ name, species, creatures, you }], divers, place, species }, see board.js
+//   owners()          everybody who holds a creature, see ownersOf() in board.js
 //   of(name)          the numbers of everybody that somebody has, name being an address
 //   earnedBy(name)    HKT that they have earned so far, sent or waiting
 import { readLog } from './log.js';

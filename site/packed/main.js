@@ -1068,6 +1068,10 @@ var EASE = [1, ...NEEDS.map(() => 10)];
 var reached = (species) => NEEDS.filter((need) => species >= need).length;
 var sharesIn = (pot, { creatures, species }) => pot && species < NEEDS[pot - 1] ? 0 : creatures;
 var flow = (pot, inside, days) => inside * days / (days + EASE[pot]);
+var levels = (pots, { creatures, species }) => NEEDS.map((need, i) => {
+  const { inside, shares } = pots[i + 1], short2 = Math.max(need - species, 0), all = short2 ? shares + creatures : Math.max(shares, creatures);
+  return { need, short: short2, reached: !short2, pays: creatures && flow(i + 1, inside, 1) * creatures / all };
+});
 var income = (pots, who) => pots.reduce((sum, { inside, shares }, pot) => {
   const mine = sharesIn(pot, who);
   return mine ? sum + flow(pot, inside, 1) * mine / Math.max(shares, mine) : sum;
@@ -1222,89 +1226,6 @@ function createDeeds({ world: world2, sea: sea2, toast: toast2, reveal }) {
     /** Throws these back for as many others as that pays for. */
     reroll(numbers) {
       return this.dive(() => world2.reroll(numbers));
-    }
-  };
-}
-
-// js/views/board.js
-var SHOWN = 10;
-var AGAIN = 6e4;
-var SOON = 1500;
-function createBoard(section, list, note, { world: world2 }) {
-  let near2 = false, busy = false, asked = -Infinity, holds = "", state = null;
-  new IntersectionObserver(([{ isIntersecting }]) => {
-    near2 = isIntersecting;
-    look();
-  }, { rootMargin: "300px" }).observe(section);
-  async function look() {
-    if (!near2 || busy || !state || document.hidden || performance.now() - asked < (holds === state.numbers.join() ? AGAIN : SOON)) return;
-    busy = true;
-    asked = performance.now();
-    holds = state.numbers.join();
-    try {
-      draw2(await world2.board(SHOWN));
-    } catch {
-    }
-    busy = false;
-  }
-  function draw2({ top, divers, place, species }) {
-    fill(list, top.map(({ name, species: species2, creatures, you }, i) => el(
-      "li",
-      { class: you ? "you" : "" },
-      el("b", {}, i + 1),
-      el("a", { href: "#" + (you ? "collection" : name) }, you ? "You" : short(name)),
-      el("span", { class: "board-bar", "aria-hidden": "true" }, el("i", { style: `width:${100 * species2 / KINDS}%` })),
-      el("b", {}, species2),
-      el("small", { class: "soft" }, plural(creatures, "creature"))
-    )));
-    fill(note, place > SHOWN ? "You are number " + num(place) + " of " + num(divers) + ", with " + species + " species." : num(divers) + (divers === 1 ? " wallet holds" : " wallets hold") + " creatures right now.");
-  }
-  return { draw(next) {
-    state = next;
-    section.hidden = false;
-    look();
-  } };
-}
-
-// js/views/facts.js
-function createFacts({ list, links, proof }, { world: { coin, siphons }, toast: toast2 }) {
-  const fact = (name, value, more) => el("div", {}, el("dt", {}, name), el("dd", {}, value, el("small", { class: "soft" }, more)));
-  const link2 = (href, text2) => el("a", { href, target: "_blank", rel: "noopener" }, text2);
-  async function copy(address3) {
-    try {
-      await navigator.clipboard.writeText(address3);
-      toast2("Copied: " + address3);
-    } catch {
-      toast2(address3);
-    }
-  }
-  const address2 = (name, where) => el("span", {}, name + " ", el("button", { class: "plain", title: "Copy " + where, onclick: () => copy(where) }, short(where)));
-  return {
-    draw({ coin: now, water: water2, feeIsMandatory }) {
-      const out = SIZE - water2.size;
-      refresh(
-        list,
-        fact("For holders so far", coins(now.collected) + " HKT", dollars(now.collected * now.dollars) + ", not counting the pots."),
-        fact("One coin costs", coins(now.price) + " HKT", dollars(now.price * now.dollars) + " before the fee."),
-        fact("In the pool", coins(now.inPool) + " HKT", dollars(now.inPool * now.dollars) + ", next to " + coins(now.forSale) + " coins."),
-        fact("Burned", coins(now.burned) + " coins", num(out) + " creatures are out. It can never be more than " + num(Math.floor(now.supply)) + " at once."),
-        el("div", { class: "facts-ways" }, address2("Coin", coin.token), address2("Creatures", siphons.address), link2(coinUrl(coin.token), "Chart on Hookit"), link2(collectionUrl(siphons.address), "OpenSea"))
-      );
-      refresh(links, link2(coinUrl(coin.token), "The coin on Hookit"), link2(collectionUrl(siphons.address), "The creatures on OpenSea"));
-      refresh(
-        proof,
-        "The wallet that launched it can edit the page on OpenSea and decide whether marketplaces have to pay the 5%, which they " + (feeIsMandatory ? "have to right now" : "do not have to right now") + ". It can do nothing else. Checked on Ink just now. ",
-        link2(coinUrl(coin.token), "The coin on Hookit"),
-        ", ",
-        link2(collectionUrl(siphons.address), "the creatures on OpenSea"),
-        ", ",
-        link2(addressUrl(coin.token), "the coin’s contract"),
-        ", ",
-        link2(addressUrl(siphons.address), "the creatures’ contract"),
-        ", ",
-        link2(addressUrl(coin.maker), "the launch wallet"),
-        "."
-      );
     }
   };
 }
@@ -3914,8 +3835,185 @@ function lazy(source, className = "") {
   } };
 }
 
+// js/model/board.js
+var ORDERS = {
+  species: (a2, b) => b.species - a2.species || a2.creatures - b.creatures || b.rarest - a2.rarest,
+  creatures: (a2, b) => b.creatures - a2.creatures || b.species - a2.species || b.rarest - a2.rarest
+};
+function ownersOf(holders) {
+  const all = /* @__PURE__ */ new Map();
+  for (let number = 1; number < holders.length; number++) {
+    const who = holders[number];
+    if (!who) continue;
+    if (!all.has(who)) all.set(who, { who, seen: /* @__PURE__ */ new Set(), creatures: 0 });
+    const one = all.get(who);
+    one.seen.add(speciesOf(number));
+    one.creatures++;
+    one.rarest = number;
+  }
+  return [...all.values()].map(({ seen, ...one }) => ({ ...one, species: seen.size }));
+}
+function board(owners, { by = "species", count, me, needs = [] }) {
+  const ranked = [...owners].sort(ORDERS[by]).map((one, i) => ({ ...one, place: i + 1, you: one.who === me }));
+  return { top: ranked.slice(0, count), mine: ranked.find(({ you }) => you) || null, many: ranked.length, there: needs.map((need) => ranked.filter(({ species }) => species >= need).length) };
+}
+
+// js/ui/act.js
+var away = (href) => /^https?:/.test(href) && { target: "_blank", rel: "noopener" };
+function act({ label, does, href, main, twice, off, title }) {
+  const looks = ["btn", main && "main", twice && "twice"].filter(Boolean).join(" ");
+  return href ? el("a", { class: looks, title, href, ...away(href) }, label) : el("button", { class: looks, title, disabled: off, onclick: does }, label);
+}
+
+// js/ui/ladder.js
+var along = (species) => 100 * Math.sqrt(species / KINDS);
+var ladder = (species) => el(
+  "div",
+  { class: "ladder", role: "img", "aria-label": species + " of " + KINDS + " species" },
+  el("i", { style: `width:${along(species)}%` }),
+  NEEDS.map((need) => el("span", { class: species >= need ? "there" : "", style: `left:${along(need)}%` }, el("b", {}, num(need))))
+);
+
+// js/views/yours.js
+var sayYours = ({ amount, text: text2, act: first }) => el("div", { class: "yours" }, el("p", {}, amount && el("b", {}, amount), el("span", {}, text2)), first && act(first));
+var createYours = (box2, yours2) => ({
+  draw(state) {
+    const say = yours2(state);
+    refresh(box2, say && sayYours(say));
+  }
+});
+
+// js/views/board.js
+var AT_ONCE = 25;
+var AGAIN = 6e4;
+var SOON = 1500;
+var ORDERS2 = {
+  species: { label: "Most species", note: "Top owners, by how many of the " + KINDS + " species they have. In a tie, whoever needed fewer creatures comes first." },
+  creatures: { label: "Most creatures", note: "Top owners, by how many creatures they have." }
+};
+function createBoard(page, { world: world2, table: table3, none, connect: connect2 }) {
+  const note = el("p", { class: "soft" }), mine = el("div"), steps = el("ol", { class: "levels" }), picks = el("div", { class: "picks", role: "group", "aria-label": "What counts" }), list = el("ol", { class: "board" }), more = el("div", { class: "acts" });
+  page.append(el("div", { class: "aside" }, el("h2", { tabindex: -1 }, "Leaderboard"), note, mine, steps), el("div", {}, picks, el("div", { class: "board-head", "aria-hidden": "true" }, ["", "Owner", "Species", ladder(0), "Creatures", "Pots pay a day"].map((name) => typeof name === "string" ? el("span", {}, name) : name)), list, more));
+  let state = null, owners = null, by = "species", count = AT_ONCE;
+  let near2 = false, busy = false, asked = -Infinity, holds = "";
+  new IntersectionObserver(([{ isIntersecting }]) => {
+    near2 = isIntersecting;
+    look();
+  }).observe(page);
+  async function look() {
+    if (!near2 || busy || !state || document.hidden || performance.now() - asked < (holds === state.numbers.join() ? AGAIN : SOON)) return;
+    busy = true;
+    asked = performance.now();
+    holds = state.numbers.join();
+    try {
+      owners = await world2.owners();
+      show2();
+    } catch {
+    }
+    busy = false;
+  }
+  function row({ who, place: place2, you, species, creatures, rarest: rarest2 }) {
+    const kind = SPECIES[speciesOf(rarest2)], number = (n, ...words2) => el("span", { class: "board-count" }, el("b", {}, n), " ", words2.map((word2) => el("small", {}, word2)));
+    return el(
+      "li",
+      { class: you ? "you" : "" },
+      el("b", { class: "board-place" }, num(place2)),
+      el("a", { class: "board-who", href: "#" + (you ? "collection" : who), title: "Their rarest is " + a(kind.name) + ", one of " + num(kind.count) }, el("img", { src: portrait(table3.row(rarest2)), alt: "" }), you ? "You" : short(who)),
+      number(num(species), "species"),
+      ladder(species),
+      number(num(creatures), creatures === 1 ? "creature" : "creatures"),
+      number(coins(income(state.pots, { creatures, species })), "HKT", " a day")
+    );
+  }
+  function rank({ top, mine: mine2, many }) {
+    refresh(list, top.map(row), mine2?.place > top.length && [el("li", { class: "board-gap", "aria-hidden": "true" }, "…"), row(mine2)]);
+    refresh(more, many > top.length && act({ label: "Show more", does: () => {
+      count += AT_ONCE;
+      show2();
+    } }));
+  }
+  function climb(there) {
+    const { who } = state, some2 = who.creatures > 0;
+    refresh(steps, levels(state.pots, some2 ? who : { creatures: 1, species: 0 }).map(({ need, short: short2, reached: reached2, pays }, i) => {
+      const others = there && plural(there[i], "owner"), brings = coins(pays) + " HKT a day", small = (words2) => el("small", { class: "soft" }, words2);
+      return el("li", { class: reached2 ? "there" : "" }, el("p", {}, el("b", {}, num(need)), " species"), some2 ? [el("p", { class: "level-far" }, reached2 ? "Reached" : num(short2) + " more"), el("div", { class: "track" }, el("i", { style: `width:${100 * Math.min(who.species / need, 1)}%` })), small((reached2 ? "Pays you " : "Would pay you ") + brings), small(others)] : [small(others), small(brings + " for each creature")]);
+    }));
+  }
+  function place(ranked) {
+    const { account, numbers, log } = state;
+    if (!account) return { text: "Connect your wallet to see your place, and how far it is to the next level.", act: { label: "Connect a wallet", does: connect2, main: true } };
+    if (!numbers.length) {
+      const { text: text2, act: act2 } = none(state);
+      return { text: act2 ? "You are not on it yet. One creature is enough." : text2, act: act2 };
+    }
+    const has = "with " + log.size + " species and " + plural(numbers.length, "creature");
+    return ranked?.mine ? { amount: "Number " + num(ranked.mine.place), text: "of " + num(ranked.many) + " owners, " + has } : { text: "You are in, " + has + "." };
+  }
+  function show2() {
+    const ranked = owners && board(owners, { by, count, me: state.account, needs: NEEDS });
+    note.textContent = ORDERS2[by].note;
+    refresh(picks, Object.entries(ORDERS2).map(([name, { label }]) => el("button", { "aria-pressed": String(name === by), onclick: () => {
+      by = name;
+      show2();
+    } }, label)));
+    refresh(mine, sayYours(place(ranked)));
+    climb(ranked?.there);
+    page.classList.toggle("mine", state.numbers.length > 0);
+    if (ranked) rank(ranked);
+    else refresh(list, el("li", { class: "board-gap soft" }, "Asking Ink who holds them."));
+  }
+  return { draw(next) {
+    state = next;
+    if (near2) show2();
+    look();
+  } };
+}
+
+// js/views/facts.js
+function createFacts({ list, links, proof }, { world: { coin, siphons }, toast: toast2 }) {
+  const fact = (name, value, more) => el("div", {}, el("dt", {}, name), el("dd", {}, value, el("small", { class: "soft" }, more)));
+  const link2 = (href, text2) => el("a", { href, target: "_blank", rel: "noopener" }, text2);
+  async function copy(address3) {
+    try {
+      await navigator.clipboard.writeText(address3);
+      toast2("Copied: " + address3);
+    } catch {
+      toast2(address3);
+    }
+  }
+  const address2 = (name, where) => el("span", {}, name + " ", el("button", { class: "plain", title: "Copy " + where, onclick: () => copy(where) }, short(where)));
+  return {
+    draw({ coin: now, water: water2, feeIsMandatory }) {
+      const out = SIZE - water2.size;
+      refresh(
+        list,
+        fact("For holders so far", coins(now.collected) + " HKT", dollars(now.collected * now.dollars) + ", not counting the pots."),
+        fact("One coin costs", coins(now.price) + " HKT", dollars(now.price * now.dollars) + " before the fee."),
+        fact("In the pool", coins(now.inPool) + " HKT", dollars(now.inPool * now.dollars) + ", next to " + coins(now.forSale) + " coins."),
+        fact("Burned", coins(now.burned) + " coins", num(out) + " creatures are out. It can never be more than " + num(Math.floor(now.supply)) + " at once."),
+        el("div", { class: "facts-ways" }, address2("Coin", coin.token), address2("Creatures", siphons.address), link2(coinUrl(coin.token), "Chart on Hookit"), link2(collectionUrl(siphons.address), "OpenSea"))
+      );
+      refresh(links, link2(coinUrl(coin.token), "The coin on Hookit"), link2(collectionUrl(siphons.address), "The creatures on OpenSea"));
+      refresh(
+        proof,
+        "The wallet that launched it can edit the page on OpenSea and decide whether marketplaces have to pay the 5%, which they " + (feeIsMandatory ? "have to right now" : "do not have to right now") + ". It can do nothing else. Checked on Ink just now. ",
+        link2(coinUrl(coin.token), "The coin on Hookit"),
+        ", ",
+        link2(collectionUrl(siphons.address), "the creatures on OpenSea"),
+        ", ",
+        link2(addressUrl(coin.token), "the coin’s contract"),
+        ", ",
+        link2(addressUrl(siphons.address), "the creatures’ contract"),
+        ", ",
+        link2(addressUrl(coin.maker), "the launch wallet"),
+        "."
+      );
+    }
+  };
+}
+
 // js/views/latest.js
-var SHOWN2 = 14;
+var SHOWN = 14;
 function createLatest(section, list, { table: table3, onPick }) {
   let cards = /* @__PURE__ */ new Map();
   function card2(number, i) {
@@ -3926,7 +4024,7 @@ function createLatest(section, list, { table: table3, onPick }) {
   }
   return {
     draw({ latest }) {
-      const now = latest.slice(0, SHOWN2);
+      const now = latest.slice(0, SHOWN);
       section.hidden = !now.length;
       if (now.join() === [...cards.keys()].join()) return;
       cards = new Map(now.map((number, i) => [number, cards.get(number) || card2(number, i)]));
@@ -3935,16 +4033,8 @@ function createLatest(section, list, { table: table3, onPick }) {
   };
 }
 
-// js/ui/act.js
-var away = (href) => /^https?:/.test(href) && { target: "_blank", rel: "noopener" };
-function act({ label, does, href, main, twice, off, title }) {
-  const looks = ["btn", main && "main", twice && "twice"].filter(Boolean).join(" ");
-  return href ? el("a", { class: looks, title, href, ...away(href) }, label) : el("button", { class: looks, title, disabled: off, onclick: does }, label);
-}
-
 // js/views/log.js
 var BELOW = 14;
-var along = (size) => 100 * Math.sqrt(size / KINDS);
 function createLog(bar, { top }) {
   let atTop = true, same2 = true;
   function settle() {
@@ -3967,12 +4057,7 @@ function createLog(bar, { top }) {
       refresh(
         bar,
         el("div", { class: "log-say" }, el("p", { class: "log-count" }, title), el("div", { class: "soft small" }, el("span", {}, text2), aside && [" ", el("span", { class: "log-more" }, aside.map(({ label, does }) => el("button", { class: "plain", onclick: does }, label)))])),
-        el(
-          "div",
-          { class: "log-track", role: "img", "aria-label": log.size + " of " + KINDS + " species" },
-          el("i", { style: `width:${along(log.size)}%` }),
-          NEEDS.map((need) => el("span", { class: log.size >= need ? "there" : "", style: `left:${along(need)}%` }, el("b", {}, num(need))))
-        ),
+        ladder(log.size),
         el("div", { class: "acts" }, acts.filter(Boolean).map((one) => act({ ...one, off: busy || one.off })))
       );
     }
@@ -4295,7 +4380,7 @@ var RISE = 480;
 var LIGHT = 420;
 var STAY = 560;
 var LAST = { ride: 1.35, rise: 1.8, stay: 1500 };
-var SHOWN3 = 9;
+var SHOWN2 = 9;
 var LATE = 15e3;
 var RARE = 6;
 var wait2 = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -4454,7 +4539,7 @@ function createReveal(dialog, { world: world2, table: table3, deeds: deeds3, sha
     return [
       el("h2", { id: "reveal-title" }, plural(rarest2.length, "creature") + ", " + (fresh ? (fresh === rarest2.length ? "all" : fresh) + " new to you" : "nothing new")),
       el("p", { class: "lede" }, "The rarest is " + a(best.name) + ". There are " + num(best.count) + " in the whole sea. " + pots),
-      el("ul", { class: "hand" }, rarest2.slice(0, SHOWN3).map((number) => el("li", {}, el("img", { src: portrait(table3.row(number)), alt: "" }), el("b", {}, titled(number)), el("small", { class: isNew(number) ? "lamp" : "soft" }, (isNew(number) ? "New, one of " : "One of ") + num(inAll(number))))))
+      el("ul", { class: "hand" }, rarest2.slice(0, SHOWN2).map((number) => el("li", {}, el("img", { src: portrait(table3.row(number)), alt: "" }), el("b", {}, titled(number)), el("small", { class: isNew(number) ? "lamp" : "soft" }, (isNew(number) ? "New, one of " : "One of ") + num(inAll(number))))))
     ];
   }
   return { play };
@@ -4584,7 +4669,7 @@ function createShow(dialog, { toast: toast2 }) {
 var PATIENCE3 = 2500;
 function createShare({ world: world2, table: table3, show: show2 }) {
   return () => {
-    const { log, numbers } = world2.look();
+    const { log, numbers, account } = world2.look();
     if (!log.size) return;
     const rarest2 = SPECIES[Math.max(...log.standIn.keys())];
     return show2({
@@ -4594,11 +4679,11 @@ function createShare({ world: world2, table: table3, show: show2 }) {
       alt: "All " + KINDS + " on a wall, and the " + log.size + " that you have caught are lit",
       words: "I have " + log.size + " of " + KINDS + " from the deep, and " + a(rarest2.name) + " is one of them. How deep can you go?",
       async make() {
-        const standing = await Promise.race([world2.board(1).catch(() => null), new Promise((done) => setTimeout(done, PATIENCE3))]);
+        const owners = await Promise.race([world2.owners().catch(() => null), new Promise((done) => setTimeout(done, PATIENCE3))]), standing = owners && board(owners, { me: account });
         return posterOf({
           looks: new Map([...log.standIn].map(([kind, number]) => [kind, table3.row(number)])),
           site: SITE,
-          lines: ["Rarest: " + rarest2.name + ", one of " + num(rarest2.count), standing?.place ? "Place " + num(standing.place) + " of " + num(standing.divers) + " divers" : plural(numbers.length, "creature")]
+          lines: ["Rarest: " + rarest2.name + ", one of " + num(rarest2.count), standing?.mine ? "Place " + num(standing.mine.place) + " of " + num(standing.many) + " owners" : plural(numbers.length, "creature")]
         });
       }
     });
@@ -4697,24 +4782,6 @@ async function carryOut({ rpc, wallet }, transaction, say, late = "Somebody prob
   }
   say(receipt ? "It did not go through, so nothing changed. " + late : "Ink is taking its time. The explorer shows what became of it.", { link: link2 });
   return null;
-}
-
-// js/model/board.js
-function ranking(holders) {
-  const all = /* @__PURE__ */ new Map();
-  for (let number = 1; number < holders.length; number++) {
-    const who = holders[number];
-    if (!who) continue;
-    if (!all.has(who)) all.set(who, { who, seen: /* @__PURE__ */ new Set(), creatures: 0, first: number });
-    const one = all.get(who);
-    one.seen.add(speciesOf(number));
-    one.creatures++;
-  }
-  return [...all.values()].map(({ seen, ...one }) => ({ ...one, species: seen.size })).sort((a2, b) => b.species - a2.species || a2.creatures - b.creatures || a2.first - b.first);
-}
-function board(ranked, count, me) {
-  const place = ranked.findIndex(({ who }) => who === me) + 1;
-  return { top: ranked.slice(0, count).map((one) => ({ ...one, you: one.who === me })), divers: ranked.length, place, species: place ? ranked[place - 1].species : 0 };
 }
 
 // js/live/dives.js
@@ -4833,7 +4900,7 @@ var SLOWEST = 45e3;
 var LEAST = 1;
 var SPARE2 = 0.25;
 var DUST = 2e-9;
-var AT_ONCE = 200;
+var AT_ONCE2 = 200;
 async function createLive({ ink: ink2, coin, siphons, table: table3, say, extra: extra2 = () => ({}) }) {
   const { wallet } = ink2, dives = createDives({ siphons }), changed = signal(), earned = createEarned({ coin, siphons, told: () => changed.emit(look()) });
   let missed = 0, busy = false, ticket = 0;
@@ -4938,10 +5005,7 @@ async function createLive({ ink: ink2, coin, siphons, table: table3, say, extra:
       const [sent, waiting] = await Promise.all([earned.sentTo(who), siphons.waits(who)]);
       return sent + waiting;
     },
-    async board(many) {
-      const { top, ...more } = board(ranking(await siphons.holders()), many, wallet.account);
-      return { ...more, top: top.map((one) => ({ ...one, name: one.who })) };
-    },
+    owners: async () => ownersOf(await siphons.holders()),
     reroll: (back) => move(async (who) => {
       const missing = () => 1 - back.length * (1 - sea2.toll) - purse.change;
       if (missing() > DUST && !await topUp(who, missing())) return null;
@@ -4960,7 +5024,7 @@ async function createLive({ ink: ink2, coin, siphons, table: table3, say, extra:
     /** Turns whole coins into creatures: those that are left over here, and those from the wallet. What does not make a whole
         one comes along, because rerolls need it. */
     bringUp: () => move(async (who) => {
-      const { change, loose, allLoose, allowed } = purse, whole2 = Math.floor(change + loose + DUST), many = Math.min(whole2, AT_ONCE);
+      const { change, loose, allLoose, allowed } = purse, whole2 = Math.floor(change + loose + DUST), many = Math.min(whole2, AT_ONCE2);
       const [coins2, needed] = many === whole2 ? [allLoose, loose] : Array(2).fill(Math.max(many - change + DUST, 0));
       if (!many || !await siphons.isIntroduced() && !await sign(siphons.introduce()) || allowed < needed && !await sign(siphons.allow(allLoose))) return null;
       return goDown(who, siphons.dive(who, coins2, many));
@@ -4996,7 +5060,7 @@ async function createLive({ ink: ink2, coin, siphons, table: table3, say, extra:
 // js/live/convert.js
 var ELSEWHERE = "Bought some, and they are not here? Then this is another wallet than the one you bought with. If you signed in at Hookit with an email, a phone or a social account, your coins are in a wallet inside Hookit, which no other page can reach. Send them to a wallet of your own, and convert them with that one.";
 var wholeCoins = ({ wallet, change }) => wallet ? Math.floor(change + wallet.loose) : 0;
-var converting = (whole2, deeds3) => ({ label: "Convert " + (whole2 > AT_ONCE ? AT_ONCE + " of " + num(whole2) + " coins" : plural(whole2, "coin")), does: deeds3.bringUp, main: true });
+var converting = (whole2, deeds3) => ({ label: "Convert " + (whole2 > AT_ONCE2 ? AT_ONCE2 + " of " + num(whole2) + " coins" : plural(whole2, "coin")), does: deeds3.bringUp, main: true });
 var FULL = 1e3;
 function onlyCreatures({ pots, dollars: price }) {
   const all = pots.reduce((sum, { inside }) => sum + inside, 0);
@@ -5012,7 +5076,7 @@ function ways(state, { deeds: deeds3, connect: connect2, hookit, pick }) {
     text: "Every whole coin becomes a creature, drawn at random from all 151 species. It earns what a coin earns, and a share of the pots on top. HKT that your coins have earned already stays yours.",
     gain: onlyCreatures(state),
     acts: !account ? [{ label: "Connect the wallet you bought with", does: connect2, main: true }, hookit("Buy on Hookit")] : whole2 ? [converting(whole2, deeds3)] : [{ ...hookit("Buy on Hookit"), main: true }],
-    note: account && wallet && !whole2 && !numbers.length ? ELSEWHERE : (whole2 > AT_ONCE ? "At most " + AT_ONCE + " go at a time, and after the first time your wallet only asks once. " : "") + "Your wallet asks twice: first it lets your coins in, then it converts them. It shows coins going out and nothing coming in. That is not a sale, because the creatures arrive about three seconds later."
+    note: account && wallet && !whole2 && !numbers.length ? ELSEWHERE : (whole2 > AT_ONCE2 ? "At most " + AT_ONCE2 + " go at a time, and after the first time your wallet only asks once. " : "") + "Your wallet asks twice: first it lets your coins in, then it converts them. It shows coins going out and nothing coming in. That is not a sale, because the creatures arrive about three seconds later."
   }, {
     title: "Creatures into coins",
     fee: burned + " fee",
@@ -5083,6 +5147,13 @@ async function openLive({ ink: ink2, coin, siphons, table: table3, sea: sea2, sh
   Object.assign(deeds3, liveDeeds({ world: world2, deeds: deeds3, toast: toast2, sell: hookit("Sell on Hookit") }));
   const share3 = createShare({ world: world2, table: table3, show: show2 }), reveal = createReveal($("#reveal"), { world: world2, table: table3, deeds: deeds3, share: share3, get: more, toast: toast2 });
   const onOpenSea = (number, label = "On OpenSea") => ({ label, href: world2.itemUrl(number) }), log = createLog($("#log"), { top: $("#try") });
+  function none(state) {
+    const { account, wallet, rising } = state;
+    if (!account) return { text: "Connect your wallet to see everybody you hold, how rare they are, and how much HKT they have earned you. The page only reads its address, so there is nothing to sign. Or paste any address below, without a wallet.", act: { label: "Connect a wallet", does: connect2 } };
+    if (!wallet || rising) return { text: rising ? "They are on the way up." : "Looking into your wallet." };
+    const whole2 = wholeCoins(state);
+    return whole2 ? { text: (whole2 === 1 ? "One of your coins is" : num(whole2) + " of your coins are") + (whole2 === 1 ? " not a creature yet." : " not creatures yet.") + " Each of them becomes one, any of the 151.", act: converting(whole2, deeds3) } : { text: "Nobody is here yet. Buy any amount on Hookit with this same wallet, and convert every whole coin into a creature. " + ELSEWHERE, act: hookit("Buy on Hookit") };
+  }
   return {
     world: world2,
     deeds: deeds3,
@@ -5091,13 +5162,7 @@ async function openLive({ ink: ink2, coin, siphons, table: table3, sea: sea2, sh
     ways: (state, pick2) => ways(state, { deeds: deeds3, connect: connect2, hookit, pick: pick2 }),
     collect: (state) => collecting(state, deeds3),
     yours: (state) => yours(state, { deeds: deeds3, connect: connect2 }),
-    none(state) {
-      const { account, wallet, rising } = state;
-      if (!account) return { text: "Connect your wallet to see everybody you hold, how rare they are, and how much HKT they have earned you. The page only reads its address, so there is nothing to sign. Or paste any address below, without a wallet.", act: { label: "Connect a wallet", does: connect2 } };
-      if (!wallet || rising) return { text: rising ? "They are on the way up." : "Looking into your wallet." };
-      const whole2 = wholeCoins(state);
-      return whole2 ? { text: (whole2 === 1 ? "One of your coins is" : num(whole2) + " of your coins are") + (whole2 === 1 ? " not a creature yet." : " not creatures yet.") + " Each of them becomes one, any of the 151.", act: converting(whole2, deeds3) } : { text: "Nobody is here yet. Buy any amount on Hookit with this same wallet, and convert every whole coin into a creature. " + ELSEWHERE, act: hookit("Buy on Hookit") };
-    },
+    none,
     more: {
       missing(kind) {
         const href = world2.marketUrl(kind);
@@ -5109,7 +5174,7 @@ async function openLive({ ink: ink2, coin, siphons, table: table3, sea: sea2, sh
     underPots: () => "Half of what is in the first pot comes out within a day, and half of a deep one within ten days.",
     views: [
       createLatest($("#latest"), $("#latest-list"), { table: table3, onPick: pick }),
-      createBoard($("#board"), $("#board-list"), $("#board-note"), { world: world2 }),
+      createBoard($("#board"), { world: world2, table: table3, none, connect: connect2 }),
       createFacts({ list: $("#facts"), links: $("#links"), proof: $("#proof") }, { world: world2, toast: toast2 }),
       { draw: (state) => log.draw(state, guide(state, { deeds: deeds3, share: share3, connect: connect2, hookit, leave: ink2.wallet.leave })) }
     ]
@@ -5584,6 +5649,10 @@ function createLamp() {
 function createPages(pages2, links, { at }) {
   const turned = signal(), title = document.title, [first] = pages2;
   let open = null, now = null;
+  function bring(link2) {
+    const row = link2.parentNode, all = row.getBoundingClientRect(), one = link2.getBoundingClientRect();
+    row.scrollLeft += one.left + one.width / 2 - all.left - all.width / 2;
+  }
   function show2(name, from) {
     const part2 = name ? document.getElementById(at(name)) : null, page = part2?.closest(".page") || first, other = page !== open;
     if (other) {
@@ -5591,8 +5660,10 @@ function createPages(pages2, links, { at }) {
       for (const one of pages2) one.hidden = one !== page;
       document.documentElement.dataset.page = page.id;
       document.title = page === first ? title : page.dataset.title + ", Siphons";
-      for (const link2 of links) if (link2.hash === "#" + page.id) link2.setAttribute("aria-current", "page");
-      else link2.removeAttribute("aria-current");
+      for (const link2 of links) if (link2.hash === "#" + page.id) {
+        link2.setAttribute("aria-current", "page");
+        bring(link2);
+      } else link2.removeAttribute("aria-current");
     }
     now = { page: page.id, name, part: part2 && part2 !== page ? name : "", from };
     turned.emit(now);
@@ -5988,15 +6059,6 @@ var createDealt = ({ table: table3, onPick }) => (number, { shown = true, words:
   return node;
 };
 var createBlank = (kind) => el("div", { class: "dealt unseen", "aria-hidden": "true" }, lazy(() => cutout(faceOf(kind))).image);
-
-// js/views/yours.js
-var sayYours = ({ amount, text: text2, act: first }) => el("div", { class: "yours" }, el("p", {}, amount && el("b", {}, amount), el("span", {}, text2)), first && act(first));
-var createYours = (box2, yours2) => ({
-  draw(state) {
-    const say = yours2(state);
-    refresh(box2, say && sayYours(say));
-  }
-});
 
 // js/views/collection.js
 var SIZES = { gap: 14, least: 148, most: 300 };
@@ -6422,7 +6484,7 @@ function createPots(list, foot, note) {
         const need = pot ? NEEDS[pot - 1] : 1, mine = sharesIn(pot, who);
         return el(
           "li",
-          { class: "pot" + (mine ? " yours" : "") + (shares ? " open" : "") },
+          { class: "pot" + (mine ? " mine" : "") + (shares ? " open" : "") },
           el("div", { class: "pot-need" }, el("b", {}, need), el("small", {}, !pot ? "creature" : need === 151 ? "every species" : "species")),
           el("div", { class: "pot-glass", "aria-hidden": "true" }, el("i", { style: `height:${8 + 84 * Math.sqrt(inside / most)}%` })),
           !early && el("p", { class: "pot-inside" }, el("b", {}, coins(inside)), " HKT", el("small", { class: "soft" }, dollars(inside * price))),

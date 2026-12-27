@@ -1,14 +1,10 @@
 // The bar at the foot of the window: how far your log has come, and what you can do next. What it says and offers comes
 // from the guide of the world that is on.
-import { el, num, refresh } from '../lib/dom.js';
+import { el, refresh } from '../lib/dom.js';
 import { act } from '../ui/act.js';
-import { NEEDS } from '../model/pots.js';
-import { KINDS } from '../model/species.js';
+import { ladder } from '../ui/ladder.js';
 
 const BELOW = 14; // pixels between the bar and the edge of the window
-
-/** How far along the track a number of species is, in percent. The first steps are short, so they are drawn longer. */
-const along = size => 100 * Math.sqrt(size / KINDS);
 
 /** top: the buttons on the first page, which can offer the same as the bar does. Then the bar waits for as long as one sees them. */
 export function createLog(bar, { top }) {
@@ -30,8 +26,7 @@ export function createLog(bar, { top }) {
       document.documentElement.classList.toggle('known', !!account);
       refresh(bar,
         el('div', { class: 'log-say' }, el('p', { class: 'log-count' }, title), el('div', { class: 'soft small' }, el('span', {}, text), aside && [' ', el('span', { class: 'log-more' }, aside.map(({ label, does }) => el('button', { class: 'plain', onclick: does }, label)))])),
-        el('div', { class: 'log-track', role: 'img', 'aria-label': log.size + ' of ' + KINDS + ' species' }, el('i', { style: `width:${along(log.size)}%` }),
-          NEEDS.map(need => el('span', { class: log.size >= need ? 'there' : '', style: `left:${along(need)}%` }, el('b', {}, num(need))))),
+        ladder(log.size),
         el('div', { class: 'acts' }, acts.filter(Boolean).map(one => act({ ...one, off: busy || one.off }))));
     },
   };

@@ -14,6 +14,13 @@ export const sharesIn = (pot, { creatures, species }) => pot && species < NEEDS[
 /** What a pot lets out in some days. */
 export const flow = (pot, inside, days) => inside * days / (days + EASE[pot]);
 
+/** Every deep pot from where somebody stands: [{ need, short, reached, pays }]. short: how many species are missing for it. pays: HKT
+    a day for the creatures they have now, once they share it. */
+export const levels = (pots, { creatures, species }) => NEEDS.map((need, i) => {
+  const { inside, shares } = pots[i + 1], short = Math.max(need - species, 0), all = short ? shares + creatures : Math.max(shares, creatures);
+  return { need, short, reached: !short, pays: creatures && flow(i + 1, inside, 1) * creatures / all };
+});
+
 /** HKT a day for somebody out of all six. pots: [{ inside, shares }], who: { creatures, species } */
 export const income = (pots, who) => pots.reduce((sum, { inside, shares }, pot) => {
   const mine = sharesIn(pot, who);

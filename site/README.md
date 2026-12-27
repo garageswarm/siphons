@@ -24,6 +24,7 @@ The site opens in the trench: one screen, dark, and a lamp for whoever moves it.
 - `js/views/sea.js` is the wall with all 151, `js/ui/wall.js` hangs the pictures and lets them swim to new places, and `js/lib/rows.js` works out where. The poster in `js/art/poster.js` hangs them the same way.
 - `js/ui/fit.js` finds out how large pictures can be so that all of them are on the screen at once.
 - `js/ui/tall.js` measures how much of the window one really sees. The browser inside of X hides the rest behind its bar.
+- `js/views/board.js` is the leaderboard: who owns the most (`js/model/board.js`), and for a visitor how far it is to every level and what it would pay (`levels` in `js/model/pots.js`). `js/ui/ladder.js` draws the way to all 151, there and in the bar at the foot.
 - `js/model/names.js` knows what people call the 151. The search and the font both use it.
 - `js/art/letters.js` writes with Siphons Deep, the font in which a name is its creature. `../type` makes it. It weighs more than all the rest, so only those who search or write load it.
 
@@ -38,7 +39,7 @@ The site opens in the trench: one screen, dark, and a lamp for whoever moves it.
 
 `js/main.js` asks Ink whether there is a coin. Until there is one it opens `js/before`, which shows what there is already and pretends nothing, keeps asking, and changes over by itself. Then it opens `js/live`, the world on Ink. Both describe themselves with `js/model/world.js`, so the views need not know which one they show, and each has an `open.js` that says what a visitor can do.
 
-- `js/model` knows the rules: species, depth, the table, the water, what somebody has caught, the pots, the ranking of divers. `water.js` and `pots.js` follow `contracts/src/parts` to the letter.
+- `js/model` knows the rules: species, depth, the table, the water, what somebody has caught, the pots, the ranking of owners. `water.js` and `pots.js` follow `contracts/src/parts` to the letter.
 - `js/ink` talks to Ink: calls, nodes, the coin, the creatures, the visitor's wallet, signing. It never touches the page. Everything that is asked in the same breath travels in one question, every visitor starts with another one of the public nodes, and whoever is slow, down or behind is passed over (`rpc.js`). `abi.js` carries the function names, written by `tools/selectors.mjs`.
 - `js/live/dives.js` waits for what is on its way up, and helps if Pyth's machine is late.
 - `js/ink/history.js` asks Ink's explorer what a wallet has been paid so far, because nodes only look back a few hours. `js/live/earned.js` adds what still waits.

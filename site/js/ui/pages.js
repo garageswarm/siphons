@@ -9,6 +9,8 @@ export function createPages(pages, links, { at }) {
   const turned = signal(), title = document.title, [first] = pages;
   let open = null, now = null; // now: { page, name, part, from }, what is open, by what name, which part of it was asked for and from where
 
+  /** On a phone the links are longer than the window, so the one that is open comes into the middle. */
+  function bring(link) { const row = link.parentNode, all = row.getBoundingClientRect(), one = link.getBoundingClientRect(); row.scrollLeft += one.left + one.width / 2 - all.left - all.width / 2; }
   function show(name, from) {
     const part = name ? document.getElementById(at(name)) : null, page = part?.closest('.page') || first, other = page !== open;
     if (other) {
@@ -16,7 +18,7 @@ export function createPages(pages, links, { at }) {
       for (const one of pages) one.hidden = one !== page;
       document.documentElement.dataset.page = page.id;
       document.title = page === first ? title : page.dataset.title + ', Siphons';
-      for (const link of links) if (link.hash === '#' + page.id) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+      for (const link of links) if (link.hash === '#' + page.id) { link.setAttribute('aria-current', 'page'); bring(link); } else link.removeAttribute('aria-current');
     }
     now = { page: page.id, name, part: part && part !== page ? name : '', from };
     turned.emit(now);

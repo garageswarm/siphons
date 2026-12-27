@@ -23,20 +23,22 @@ export async function openLive({ ink, coin, siphons, table, sea, show, toast, co
   Object.assign(deeds, liveDeeds({ world, deeds, toast, sell: hookit('Sell on Hookit') }));
   const share = createShare({ world, table, show }), reveal = createReveal($('#reveal'), { world, table, deeds, share, get: more, toast });
   const onOpenSea = (number, label = 'On OpenSea') => ({ label, href: world.itemUrl(number) }), log = createLog($('#log'), { top: $('#try') });
+  /** What to say and offer to a visitor without any creatures. */
+  function none(state) {
+    const { account, wallet, rising } = state;
+    if (!account) return { text: 'Connect your wallet to see everybody you hold, how rare they are, and how much HKT they have earned you. The page only reads its address, so there is nothing to sign. Or paste any address below, without a wallet.', act: { label: 'Connect a wallet', does: connect } };
+    if (!wallet || rising) return { text: rising ? 'They are on the way up.' : 'Looking into your wallet.' };
+    const whole = wholeCoins(state);
+    return whole ? { text: (whole === 1 ? 'One of your coins is' : num(whole) + ' of your coins are') + (whole === 1 ? ' not a creature yet.' : ' not creatures yet.') + ' Each of them becomes one, any of the 151.', act: converting(whole, deeds) }
+      : { text: 'Nobody is here yet. Buy any amount on Hookit with this same wallet, and convert every whole coin into a creature. ' + ELSEWHERE, act: hookit('Buy on Hookit') };
+  }
   return {
     world, deeds, share,
     start: () => [{ label: 'Convert coins to creatures', href: '#convert' }, hookit('Buy on Hookit')],
     ways: (state, pick) => ways(state, { deeds, connect, hookit, pick }),
     collect: state => collecting(state, deeds),
     yours: state => yours(state, { deeds, connect }),
-    none(state) {
-      const { account, wallet, rising } = state;
-      if (!account) return { text: 'Connect your wallet to see everybody you hold, how rare they are, and how much HKT they have earned you. The page only reads its address, so there is nothing to sign. Or paste any address below, without a wallet.', act: { label: 'Connect a wallet', does: connect } };
-      if (!wallet || rising) return { text: rising ? 'They are on the way up.' : 'Looking into your wallet.' };
-      const whole = wholeCoins(state);
-      return whole ? { text: (whole === 1 ? 'One of your coins is' : num(whole) + ' of your coins are') + (whole === 1 ? ' not a creature yet.' : ' not creatures yet.') + ' Each of them becomes one, any of the 151.', act: converting(whole, deeds) }
-        : { text: 'Nobody is here yet. Buy any amount on Hookit with this same wallet, and convert every whole coin into a creature. ' + ELSEWHERE, act: hookit('Buy on Hookit') };
-    },
+    none,
     more: {
       missing(kind) { const href = world.marketUrl(kind); return [{ label: 'Look for one on OpenSea', href, off: !href }]; },
       own: number => [{ label: 'Convert back to a coin', does: () => deeds.takeOut([number]) }, onOpenSea(number, 'Sell on OpenSea')],
@@ -44,7 +46,7 @@ export async function openLive({ ink, coin, siphons, table, sea, show, toast, co
     },
     underPots: () => 'Half of what is in the first pot comes out within a day, and half of a deep one within ten days.',
     views: [
-      createLatest($('#latest'), $('#latest-list'), { table, onPick: pick }), createBoard($('#board'), $('#board-list'), $('#board-note'), { world }), createFacts({ list: $('#facts'), links: $('#links'), proof: $('#proof') }, { world, toast }),
+      createLatest($('#latest'), $('#latest-list'), { table, onPick: pick }), createBoard($('#board'), { world, table, none, connect }), createFacts({ list: $('#facts'), links: $('#links'), proof: $('#proof') }, { world, toast }),
       { draw: state => log.draw(state, guide(state, { deeds, share, connect, hookit, leave: ink.wallet.leave })) },
     ],
   };
