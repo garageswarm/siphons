@@ -15,7 +15,7 @@ const FAST = 3000, STEADY = 7000, SLOWEST = 45000; // ms between two looks: whil
 const LEAST = 1; // HKT that is worth a signature
 const SPARE = .25; // of a coin that comes over from the wallet for rerolls at least, if there is that much, which is enough for five of them
 export const DUST = 2e-9; // of a coin, so that rounding never leaves one short
-export const AT_ONCE = 100; // creatures that come up or go back with one signature at most
+export const AT_ONCE = 200; // creatures that come up with one signature at most
 
 /** say: tells the visitor how a move is going, see js/ink/sign.js. extra(inside): more moves for somebody who needs them, see
     trades.js. */
@@ -124,7 +124,7 @@ export async function createLive({ ink, coin, siphons, table, say, extra = () =>
     bringUp: () => move(async who => {
       const { change, loose, allLoose, allowed } = purse, whole = Math.floor(change + loose + DUST), many = Math.min(whole, AT_ONCE);
       const [coins, needed] = many === whole ? [allLoose, loose] : Array(2).fill(Math.max(many - change + DUST, 0));
-      if (!many || !await siphons.isIntroduced() && !await sign(siphons.introduce()) || allowed < needed && !await sign(siphons.allow(coins))) return null;
+      if (!many || !await siphons.isIntroduced() && !await sign(siphons.introduce()) || allowed < needed && !await sign(siphons.allow(allLoose))) return null; // all there are, so that whoever has many is only asked once
       return goDown(who, siphons.dive(who, coins, many));
     }),
     /** Brings everything that waits for the visitor, which can take two signatures. Resolves to HKT. */

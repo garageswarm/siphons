@@ -1,6 +1,6 @@
 // Opens the world on Ink, and says what a visitor can do in it and where that is offered. Coins trade on Hookit and creatures
 // on OpenSea. This page takes no money for anything, so nobody has a reason to give it any.
-import { $ } from '../lib/dom.js';
+import { $, num } from '../lib/dom.js';
 import { createDeeds } from '../deeds.js';
 import { coinUrl } from '../ink/network.js';
 import { createBoard } from '../views/board.js';
@@ -31,7 +31,7 @@ export async function openLive({ ink, coin, siphons, table, sea, show, toast, co
       if (!account) return { text: 'Connect your wallet to see everybody you hold, how rare they are, and how much HKT they have earned you. The page only reads its address, so there is nothing to sign. Or paste any address below, without a wallet.', act: { label: 'Connect a wallet', does: connect } };
       if (!wallet || rising) return { text: rising ? 'They are on the way up.' : 'Looking into your wallet.' };
       const whole = wholeCoins(state);
-      return whole ? { text: (whole === 1 ? 'One of your coins is' : whole + ' of your coins are') + (whole === 1 ? ' not a creature yet.' : ' not creatures yet.') + ' Each of them becomes one, any of the 151.', act: converting(whole, deeds) }
+      return whole ? { text: (whole === 1 ? 'One of your coins is' : num(whole) + ' of your coins are') + (whole === 1 ? ' not a creature yet.' : ' not creatures yet.') + ' Each of them becomes one, any of the 151.', act: converting(whole, deeds) }
         : { text: 'Nobody is here yet. Buy any amount on Hookit with this same wallet, and convert every whole coin into a creature. ' + ELSEWHERE, act: hookit('Buy on Hookit') };
     },
     more: {

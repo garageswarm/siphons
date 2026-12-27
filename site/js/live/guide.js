@@ -1,6 +1,6 @@
 // What the bar at the foot of the window says and offers on Ink.
 import { coins, dollars, part, short } from '../lib/amounts.js';
-import { plural } from '../lib/dom.js';
+import { num, plural } from '../lib/dom.js';
 import { NEEDS } from '../model/pots.js';
 import { KINDS } from '../model/species.js';
 import { converting } from './convert.js';
@@ -24,9 +24,9 @@ export function guide({ numbers, log, account, wallet, change, rising, late, ove
 
   // Coins that are no creature yet: from Hookit, or left over here.
   const over = change + wallet.loose, whole = Math.floor(over);
-  const up = whole > 0 && converting(whole, deeds), asleep = whole === 1 ? 'One of your coins is not a creature yet.' : whole + ' of your coins are not creatures yet.';
+  const up = whole > 0 && converting(whole, deeds), asleep = whole === 1 ? 'One of your coins is not a creature yet.' : num(whole) + ' of your coins are not creatures yet.';
   if (!numbers.length) return {
-    title: whole ? plural(whole, 'coin') + ' to convert' : over >= LEAST ? part(over) + ' of a coin' : 'Your collection is empty',
+    title: whole ? num(whole) + (whole === 1 ? ' coin' : ' coins') + ' to convert' : over >= LEAST ? part(over) + ' of a coin' : 'Your collection is empty',
     text: whole ? 'Each of them becomes a creature, any of the 151.' : over >= LEAST ? 'Another ' + part(1 - over) + ' make a creature.' : 'Buy any amount on Hookit with this same wallet. Every whole coin becomes a creature.',
     aside, acts: [waits, change >= LEAST && { label: 'Take it out', does: () => deeds.takeOut([]) }, get(!whole), up],
   };

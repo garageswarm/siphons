@@ -71,8 +71,8 @@ export function createWallet() {
 
     /** Asks the wallet to sign and send. Resolves to the hash. */
     async send(transaction) {
-      await onInk();
-      return provider.request({ method: 'eth_sendTransaction', params: [{ from: account, ...transaction }] });
+      try { await onInk(); return await provider.request({ method: 'eth_sendTransaction', params: [{ from: account, ...transaction }] }); }
+      catch (error) { throw Object.assign(Error(error?.message || ''), { code: error?.code, data: error?.data, byWallet: true }); } // wallets throw all kinds of things
     },
   };
 }

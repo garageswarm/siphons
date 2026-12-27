@@ -25,12 +25,17 @@ const wait = ms => new Promise(done => setTimeout(done, ms));
 
 const reason = error => refusal([error?.data?.data, error?.data].find(part => typeof part === 'string'));
 
+/** A wallet that would not send it knows best why, so it gets to say that itself. */
+const byWallet = ({ code, message }) => code === -32002 || /already pending/i.test(message) ? 'Your wallet has a question open already. Open it, answer that one, and press the button again.'
+  : 'Your wallet did not send it' + (message ? '. It says: ' + message.replace(/\s+/g, ' ').trim().slice(0, 140).replace(/\.$/, '') : '') + '. Open it, make sure that it is on Ink, and press the button again.';
+
 /** What went wrong, in a sentence. */
 export function explain(error) {
   if (declined(error)) return NOTHING + 'You said no in your wallet.';
   const why = reason(error);
   if (REASONS[why]) return NOTHING + REASONS[why];
   if (/insufficient funds|out ?of ?funds|gas required exceeds/i.test(error?.message)) return NOTHING + 'There is not enough ETH on Ink in this wallet.';
+  if (error?.byWallet) return NOTHING + byWallet(error);
   if (error?.refused) return NOTHING + 'Ink says no to this one' + (why ? ' (' + why + ').' : '.');
   return NOTHING + 'No answer from Ink right now. Try again in a moment.';
 }
