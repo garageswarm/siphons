@@ -6,17 +6,18 @@ import { createRpc } from './rpc.js';
 import { createSiphons } from './siphons.js';
 import { createWallet, wallets } from './wallet.js';
 
-/** maker: the wallet that launches the coin. While it is not known there is no coin to find. */
-export function createInk({ maker, symbol }) {
+/** maker: the wallet that launches the coin. While it is not known there is no coin to find. known: the coin itself, once it is
+    live, { token, id, creatures }. */
+export function createInk({ maker, symbol, known }) {
   const rpc = createRpc();
   return {
     rpc, wallet: createWallet(), wallets,
     /** Resolves to { coin, siphons }, or to null while there is no coin. */
     async find() {
-      const found = maker && await findCoin(rpc, maker, symbol);
+      const found = known || maker && await findCoin(rpc, maker, symbol);
       if (!found) return null;
-      const coin = await createCoin({ rpc, ...found });
-      return { coin, siphons: await createSiphons({ rpc, address: found.creatures, coin }) };
+      const [coin, siphons] = await Promise.all([createCoin({ rpc, ...found }), createSiphons({ rpc, address: found.creatures, coin: found })]);
+      return { coin, siphons };
     },
     /** What an address can pay with: { ETH, HKT }. */
     async purse(address) {

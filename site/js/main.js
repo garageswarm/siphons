@@ -1,7 +1,7 @@
 // Puts the page together. The dark, the lamp and the pictures do not wait for anything. Everything else waits for Ink to say
 // whether there is a coin, because then it also says from which number everybody's looks are dealt. Until there is one, the
 // page only shows what there is already.
-import { MAKER, OPENS, SYMBOL } from './config.js';
+import { COIN, MAKER, OPENS, SYMBOL } from './config.js';
 import { $, $$, calm } from './lib/dom.js';
 import { createInk } from './ink/index.js';
 import { EXAMPLES, openBefore } from './before/open.js';
@@ -38,6 +38,9 @@ const AT_HOME = calm.matches ? .6 : .9; // how dark it is around the headline, s
 
 // ---- what does not wait
 
+const addresses = found => showAddresses({ first: $('#ca'), both: $('#ca-both') }, found, { toast });
+if (COIN) { document.documentElement.classList.add('live'); addresses({ coin: COIN.token, creatures: COIN.creatures }); }
+
 createTall();
 const water = createWater($('#water')), lamp = createLamp();
 let table = null, card = null;
@@ -57,7 +60,7 @@ createGiants();
 
 // ---- which world
 
-const ink = createInk({ maker: MAKER, symbol: SYMBOL }), connect = createConnect({ ...ink, ask: createAsk($('#ask')), toast });
+const ink = createInk({ maker: MAKER, symbol: SYMBOL, known: COIN }), connect = createConnect({ ...ink, ask: createAsk($('#ask')), toast });
 /** While Ink does not answer nobody can know whether there is a coin, so it keeps asking. */
 async function find() {
   for (;;) {
@@ -73,7 +76,7 @@ document.documentElement.classList.toggle('live', live);
 // ---- its views
 
 card = createCard($('#card'), { table, toast, ...room });
-showAddresses({ first: $('#ca'), both: $('#ca-both') }, found && { coin: found.coin.token, creatures: found.siphons.address }, { toast });
+if (!COIN) addresses(found && { coin: found.coin.token, creatures: found.siphons.address });
 createOrigin($('#origin-list'), $('#origin-note'), { siphons: found?.siphons, world, table, toast });
 const explorer = createExplorer({ species: $('#find-species'), trait: $('#find-trait'), number: $('#find-number'), deal: $('#deal'), found: $('#found'), hand: $('#hand') }, { table, onPick: card.openNumber });
 const collection = createCollection($('#collection'), { pages, world, table, onOwn: card.openKind, onPick: card.openNumber, share, none: room.none, deeds, toast });
