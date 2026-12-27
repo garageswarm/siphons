@@ -69,7 +69,8 @@ createGiants();
 // ---- which world
 
 const ink = createInk({ maker: MAKER, symbol: SYMBOL, known: COIN }), connect = createConnect({ ...ink, ask: createAsk($('#ask')), toast });
-if (ink.wallet.kept) document.documentElement.classList.add('known'); // js/views/log.js says it for certain, once Ink has answered
+// Whoever comes back with a wallet most likely has some of their own, and js/views/log.js says it for certain once Ink has answered.
+if (ink.wallet.kept) document.documentElement.classList.add('known'); else sea.begin();
 /** While Ink does not answer nobody can know whether there is a coin, so it keeps asking. */
 async function find() {
   for (;;) {

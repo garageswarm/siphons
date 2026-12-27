@@ -6773,7 +6773,7 @@ function createOne(source, onPick) {
   } };
 }
 function createSea(page, { row, onPick, go }) {
-  const title = el("h2", { tabindex: -1 }), note = el("p", { class: "soft" }), picks = el("div", { class: "picks", role: "group", "aria-label": "Who hangs here" }), box2 = el("div", { class: "wall" });
+  const title = el("h2", { tabindex: -1 }), note = el("p", { class: "soft" }), picks = el("div", { class: "picks", role: "group", "aria-label": "Who hangs here", hidden: true }), box2 = el("div", { class: "wall" });
   const seek = el("input", { type: "search", class: "seek", placeholder: "Find one", "aria-label": "Find one of them by name", autocomplete: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "search", maxlength: 40 });
   const own = el("a", { class: "btn", href: "#collection", hidden: true }, "Your collection");
   page.append(el("div", { class: "wall-say" }, title, note), el("div", { class: "wall-acts" }, seek, picks, own), box2);
@@ -6847,6 +6847,8 @@ function createSea(page, { row, onPick, go }) {
     if (key === "Enter" && kind >= 0) onPick(kind);
   });
   return {
+    /** All of them in full color. That takes nothing from Ink, so whoever is new here need not wait for it. */
+    begin: hang,
     draw(next) {
       state = next;
       for (const { i } of SPECIES) {
@@ -7011,6 +7013,7 @@ createGiants();
 var ink = createInk({ maker: MAKER, symbol: SYMBOL, known: COIN });
 var connect = createConnect({ ...ink, ask: createAsk($("#ask")), toast });
 if (ink.wallet.kept) document.documentElement.classList.add("known");
+else sea.begin();
 async function find() {
   for (; ; ) {
     try {

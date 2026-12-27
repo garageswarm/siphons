@@ -21,7 +21,7 @@ function createOne(source, onPick) {
 
 /** row(number): the looks of a creature, see js/model/table.js. onPick(kind): somebody is pressed. go(name): opens a page. */
 export function createSea(page, { row, onPick, go }) {
-  const title = el('h2', { tabindex: -1 }), note = el('p', { class: 'soft' }), picks = el('div', { class: 'picks', role: 'group', 'aria-label': 'Who hangs here' }), box = el('div', { class: 'wall' });
+  const title = el('h2', { tabindex: -1 }), note = el('p', { class: 'soft' }), picks = el('div', { class: 'picks', role: 'group', 'aria-label': 'Who hangs here', hidden: true }), box = el('div', { class: 'wall' });
   const seek = el('input', { type: 'search', class: 'seek', placeholder: 'Find one', 'aria-label': 'Find one of them by name', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search', maxlength: 40 });
   const own = el('a', { class: 'btn', href: '#collection', hidden: true }, 'Your collection');
   page.append(el('div', { class: 'wall-say' }, title, note), el('div', { class: 'wall-acts' }, seek, picks, own), box);
@@ -86,6 +86,8 @@ export function createSea(page, { row, onPick, go }) {
   seek.addEventListener('keydown', ({ key }) => { const kind = spotted >= 0 ? spotted : named(seek.value)[0]; if (key === 'Enter' && kind >= 0) onPick(kind); });
 
   return {
+    /** All of them in full color. That takes nothing from Ink, so whoever is new here need not wait for it. */
+    begin: hang,
     draw(next) {
       state = next;
       for (const { i } of SPECIES) {

@@ -2221,8 +2221,11 @@ body:has(dialog[open]) #toast.up {
 .log-turn {
   display: none;
 }
-html.known {
-  --foot: 105px;
+html.live {
+  --log: 105px;
+}
+html.live:is(:not([data-page=home], [data-page=convert], [data-page=collection]), .known:not([data-page=convert])) {
+  --foot: var(--log);
 }
 .log.waits {
   translate: -50% 130%;
@@ -2286,8 +2289,8 @@ body:has(#collection:is(.vacant, .picking):not([hidden])) .log {
   }
 }
 @media (max-width: 1000px), (max-height: 500px) {
-  html.known {
-    --foot: 70px;
+  html.live {
+    --log: 70px;
   }
   .log,
   .log.empty,
