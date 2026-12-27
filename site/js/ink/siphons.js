@@ -10,6 +10,7 @@ const ALL = (1n << 256n) - 1n;
 const POTS = 6, WORDS = 40, LATEST = 16, HOLDERS = 2500; // HOLDERS: how many holders one question covers
 const ROOM = 900000; // gas on top of the estimate: others can come first, and then there is more to put right
 const ROOM_TO_CLAIM = 3400000; // the same for claiming, which may trade what marketplaces have paid
+const SPARE = 100; // blocks to look at before the launch, in case the clocks differ
 export const PER_DRAW = 8; // creatures that come up with one number
 const STARTS = ['Dived(address,uint64,uint256)', 'Restyled(address,uint64,uint256)'].map(name => EVENTS[name]);
 const ids = numbers => table(numbers.map(number => [number]));
@@ -82,10 +83,13 @@ export async function createSiphons({ rpc, address, coin }) {
       const [numbers, rising] = await rpc.read([ask(address, 'creaturesOf(address)', who), ask(address, 'risingOf(address)', who)]);
       return { numbers: numbersIn(numbers), rising: Number(numberAt(rising)) };
     },
-    /** HKT that a wallet has been sent so far: by the pots for its creatures, and by Hookit for coins that were loose in it. */
-    async paid(who) {
-      const events = await Promise.all([eventsOf(address, 'Paid(address,uint256)', [who]), eventsOf(HOOKIT.vault, 'Paid(address,address,address,uint256)', [coin.token, HKT, who])]);
-      return events.flat().reduce((sum, { data }) => sum + amountAt(data), 0);
+    /** What a wallet has been sent since a block, by the pots for its creatures and by Hookit for coins that were loose in it:
+        { newest, paid: [{ amount, block }] }. newest: the last block that this covers. age: how many seconds ago the coin was
+        launched, because there is nothing to find before that. */
+    async paid(who, since, age) {
+      const newest = Number(await rpc.ask('eth_blockNumber')), first = Math.max(since, newest - Math.ceil(age) - SPARE, 0); // Ink makes one block a second
+      const events = await Promise.all([eventsOf(rpc, address, 'Paid(address,uint256)', [who], first, newest), eventsOf(rpc, HOOKIT.vault, 'Paid(address,address,address,uint256)', [coin.token, HKT, who], first, newest)]);
+      return { newest, paid: events.flat().map(({ data, blockNumber }) => ({ amount: amountAt(data), block: Number(blockNumber) })) };
     },
     /** What waits for a wallet right now, from both. */
     async waits(who) {

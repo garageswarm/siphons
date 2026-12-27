@@ -20,7 +20,7 @@ export const AT_ONCE = 200; // creatures that come up with one signature at most
 /** say: tells the visitor how a move is going, see js/ink/sign.js. extra(inside): more moves for somebody who needs them, see
     trades.js. */
 export async function createLive({ ink, coin, siphons, table, say, extra = () => ({}) }) {
-  const { wallet } = ink, dives = createDives({ siphons }), changed = signal(), earned = createEarned({ siphons, told: () => changed.emit(look()) });
+  const { wallet } = ink, dives = createDives({ siphons }), changed = signal(), earned = createEarned({ coin, siphons, told: () => changed.emit(look()) });
   let missed = 0, busy = false, ticket = 0; // missed: looks in a row that Ink did not answer
   let now = null, sea = null, purse = null; // at the last look: the coin, the creatures of everybody, and what the visitor has
 
@@ -99,7 +99,7 @@ export async function createLive({ ink, coin, siphons, table, say, extra = () =>
     marketUrl(kind) { const number = sea.water.heldOf(kind); return number ? itemUrl(siphons.address, number) : ''; },
     itemUrl: number => itemUrl(siphons.address, number),
     of: async who => (await siphons.whoIsUp(who)).numbers,
-    earnedBy: async who => { const [sent, waiting] = await Promise.all([siphons.paid(who), siphons.waits(who)]); return sent + waiting; },
+    earnedBy: async who => { const [sent, waiting] = await Promise.all([earned.sentTo(who), siphons.waits(who)]); return sent + waiting; },
     async board(many) {
       const { top, ...more } = board(ranking(await siphons.holders()), many, wallet.account);
       return { ...more, top: top.map(one => ({ ...one, name: one.who })) };

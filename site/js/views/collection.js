@@ -84,17 +84,18 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
   function say(own, numbers, log) {
     const link = own ? state.account : whose, back = !own && act({ label: 'Your own', href: '#' + page.id }), hkt = own ? state.earned : gave;
     const fact = (name, value, small) => [el('dt', {}, name), el('dd', {}, value, small && el('small', {}, small))], money = (name, hkt) => fact(name, coins(hkt), ' about ' + dollars(hkt * state.dollars));
+    const waits = own && state.wallet?.waiting > 0 && act({ label: 'Collect ' + coins(state.wallet.waiting) + ' HKT', main: true, off: state.busy, does: deeds.collect });
     title.textContent = own ? 'Your collection' : short(whose);
     if (!numbers.length) {
       const { text, act: first } = own ? none(state) : { text: theirs ? 'This wallet holds nobody right now.' : 'Looking into this wallet.' };
-      refresh(about, el('p', { class: 'soft' }, text), hkt >= 1 && el('dl', { class: 'tally' }, money('HKT earned', hkt)), el('div', { class: 'acts' }, first && act({ main: true, ...first }), back));
+      refresh(about, el('p', { class: 'soft' }, text), hkt >= 1 && el('dl', { class: 'tally' }, money('HKT earned', hkt)), el('div', { class: 'acts' }, waits, first && act({ main: !waits, ...first }), back));
       return;
     }
     const best = SPECIES[Math.max(...log.standIn.keys())], day = income(state.pots, { creatures: numbers.length, species: log.size });
     refresh(about,
       el('p', { class: 'soft' }, (own ? 'Your rarest is ' : 'Somebody else’s collection. The rarest in it is ') + a(best.name) + ', one of ' + num(best.count) + '.'),
       el('dl', { class: 'tally' }, typeof hkt === 'number' && money('HKT earned', hkt), money('HKT a day', day), fact('Species', num(log.size), ' of ' + KINDS), fact('Creatures', num(numbers.length))),
-      el('div', { class: 'acts' }, own && [act({ label: 'Make my poster', does: share, main: true }), act({ label: 'Convert back to coins', does: () => pickThese([]) })], link && act({ label: 'Copy the link', does: () => copy(link) }), back));
+      el('div', { class: 'acts' }, waits, own && [act({ label: 'Make my poster', does: share, main: !waits }), act({ label: 'Convert back to coins', does: () => pickThese([]) })], link && act({ label: 'Copy the link', does: () => copy(link) }), back));
   }
 
   // ---- the pictures
