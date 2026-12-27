@@ -41,6 +41,7 @@
 .one.caught .one-say small { color: var(--lamp); }
 .one[data-side=left] > .one-say { left: 0; translate: 0 0; text-align: left; }
 .one[data-side=right] > .one-say { left: auto; right: 0; translate: 0 0; text-align: right; }
+.wall:not(.named) > .one[data-words=above] > .one-say { top: auto; bottom: calc(50% + 50% * var(--closer)); }
 .one:is(:focus-visible, :hover) > .one-say { opacity: 1; }
 .named .one > .one-say { left: 0; right: 0; width: auto; padding: 0; background: none; translate: 0 0; opacity: 1; text-align: center; }
 .named .one-say :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -7,6 +7,9 @@ import { el } from '../lib/dom.js';
 const AGAIN = 250; // ms between two looks
 const TOUCH = matchMedia('(pointer: coarse)');
 
+/** Where the window ends for what is on the page, in pixels from its top: above the bar at the foot, see js/views/log.js. */
+export const floor = () => innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--foot')) || 0);
+
 /** Keeps --seen at that height, on everything that one holds in the hand. */
 export function createTall() {
   if (!TOUCH.matches) return;

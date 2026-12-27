@@ -9,6 +9,7 @@ import { createLatest } from '../views/latest.js';
 import { createLog } from '../views/log.js';
 import { createReveal } from '../views/reveal.js';
 import { createShare } from '../views/share.js';
+import { collecting, yours } from './collect.js';
 import { ELSEWHERE, converting, ways, wholeCoins } from './convert.js';
 import { liveDeeds } from './deeds.js';
 import { guide } from './guide.js';
@@ -26,6 +27,8 @@ export async function openLive({ ink, coin, siphons, table, sea, show, toast, co
     world, deeds, share,
     start: () => [{ label: 'Convert coins to creatures', href: '#convert' }, hookit('Buy on Hookit')],
     ways: (state, pick) => ways(state, { deeds, connect, hookit, pick }),
+    collect: state => collecting(state, deeds),
+    yours: state => yours(state, { deeds, connect }),
     none(state) {
       const { account, wallet, rising } = state;
       if (!account) return { text: 'Connect your wallet to see everybody you hold, how rare they are, and how much HKT they have earned you. The page only reads its address, so there is nothing to sign. Or paste any address below, without a wallet.', act: { label: 'Connect a wallet', does: connect } };

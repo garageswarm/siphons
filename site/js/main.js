@@ -9,6 +9,7 @@ import { createBeat } from './live/beat.js';
 import { openLive } from './live/open.js';
 import { createTable } from './model/table.js';
 import { follow, walletIn } from './route.js';
+import { createAnswers } from './ui/answers.js';
 import { createAsk } from './ui/ask.js';
 import { createConnect } from './ui/connect.js';
 import { createGiants } from './ui/giants.js';
@@ -32,6 +33,7 @@ import { createReady } from './views/ready.js';
 import { createSea } from './views/sea.js';
 import { drawStill } from './views/still.js';
 import { createWrite } from './views/write.js';
+import { createYours } from './views/yours.js';
 
 const LOOK_FOR_COIN = 5000, LONG_BEFORE = 60000, NEAR = 600000, TRY_AGAIN = 4000; // ms: between two looks for the coin when it is near, and before that, and when that is
 const AT_HOME = calm.matches ? .6 : .9; // how dark it is around the headline, see js/ui/lamp.js. Not as much where the lamp stands still
@@ -48,11 +50,13 @@ const home = createHome($('#deep'), $('#tide'), { lamp, onPick: kind => card?.op
 const show = createShow($('#share'), { toast });
 const sea = createSea($('#species'), { row: number => table.row(number), onPick: kind => card?.openKind(kind), go: name => pages.go(name) });
 const write = createWrite({ paper: $('#paper'), text: $('#words'), make: $('#write-picture'), other: $('#write-other'), font: $('#write-font') }, { show, water, toast });
+const answers = createAnswers($('.faq'), $('.top'));
 const pages = createPages($$('.page'), $$('#ways a'), { at: name => walletIn(name) ? 'collection' : name });
 pages.turned.on(({ page, from }) => {
   if (from) water.ripple(from);
   lamp.set(page === 'home' ? { dark: AT_HOME, way: home.way } : { dark: 0 });
   if (page === 'write') write.enter();
+  if (page === 'faq') answers.rest();
 });
 pages.start();
 drawStill({ steps: $$('[data-kinds]'), split: $('#split-list') });
@@ -79,10 +83,10 @@ card = createCard($('#card'), { table, toast, ...room });
 if (!COIN) addresses(found && { coin: found.coin.token, creatures: found.siphons.address });
 createOrigin($('#origin-list'), $('#origin-note'), { siphons: found?.siphons, world, table, toast });
 const explorer = createExplorer({ species: $('#find-species'), trait: $('#find-trait'), number: $('#find-number'), deal: $('#deal'), found: $('#found'), hand: $('#hand') }, { table, onPick: card.openNumber });
-const collection = createCollection($('#collection'), { pages, world, table, onOwn: card.openKind, onPick: card.openNumber, share, none: room.none, deeds, toast });
+const collection = createCollection($('#collection'), { pages, world, table, onOwn: card.openKind, onPick: card.openNumber, share, none: room.none, yours: room.yours, deeds, toast });
 const goBack = () => { pages.go('collection'); collection.pick(); }, convert = createConvert($('#convert-ways'), { ways: state => room.ways(state, goBack) });
 const views = [
-  sea, card, explorer, collection, convert, createFront($('#when'), $('#try'), { live, start: room.start }), createDoor($('#door'), { connect, go: pages.go }), createPots($('#pot-list'), $('#pot-note'), room.underPots), ...room.views,
+  sea, card, explorer, collection, convert, createFront($('#when'), $('#try'), { live, start: room.start }), createDoor($('#door'), { connect, go: pages.go, collect: room.collect }), createYours($('#yours'), room.yours), createPots($('#pot-list'), $('#pot-note'), room.underPots), ...room.views,
 ];
 
 function draw(state) { for (const view of views) view.draw(state); }

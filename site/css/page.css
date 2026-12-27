@@ -9,7 +9,7 @@ html.live [data-when=early], html:not(.live) [data-when=live] { display: none; }
 body { min-height: var(--tall); display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
 
 /* ---- the header */
-.top { position: sticky; top: 0; z-index: 20; height: var(--bar); padding: 0 var(--gutter); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0 20px; }
+.top { position: sticky; top: 0; z-index: 20; height: var(--bar); padding: 0 var(--gutter); display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 0 20px; }
 html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%, transparent); }
 .brand { display: flex; align-items: center; justify-self: start; gap: 10px; color: var(--ink); text-decoration: none; }
 .brand-mark { width: 38px; height: 43px; color: var(--lamp); }
@@ -20,7 +20,7 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 .ways a { display: grid; grid-auto-flow: column; place-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; font-weight: 600; color: var(--soft); text-decoration: none; white-space: pre; }
 .ways a:hover { color: var(--ink); }
 .ways a[aria-current] { color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
-.door { justify-self: end; }
+.door { justify-self: end; display: flex; gap: 8px; }
 .tag { display: inline-block; padding: 7px 15px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); color: var(--soft); font-weight: 600; font-size: 14px; line-height: 1.2; }
 
 /* ---- behind everything: the skin of the water, the light, and whoever swims through it */
@@ -91,6 +91,13 @@ button.dealt.unseen:hover img { box-shadow: none; opacity: .26; }
 .tally dt { color: var(--soft); font-weight: 600; }
 .tally dd { font: 400 24px/1.15 var(--display); }
 .tally small { font: 600 14px/1.2 var(--text); color: var(--soft); }
+/* What waits for the visitor. */
+.yours { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 16px 18px 16px 22px; border-radius: 28px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
+.yours:has(b) { box-shadow: inset 0 0 0 2px var(--lamp); }
+.yours b { display: block; font: 400 clamp(30px, 3vw, 44px)/1.05 var(--display); color: var(--lamp); }
+.yours span { font-weight: 600; }
+.yours .btn { min-height: 52px; padding: 0 28px; font-size: 18px; }
+.pots-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 18px 40px; align-items: center; }
 .frame { position: relative; }
 .finder { display: grid; gap: 12px; width: 100%; margin: 6px 0 2px; }
 .finder label { display: grid; gap: 6px; font-weight: 650; font-size: 16px; color: var(--soft); }
@@ -193,7 +200,8 @@ html:not(.live) .if-live { display: none; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary:hover { color: var(--ink); }
 .faq details[open] summary { color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
-.faq details > div { position: absolute; inset: 0 0 auto calc(var(--left) + clamp(28px, 4vw, 72px)); font-size: 21px; line-height: 1.55; }
+/* js/ui/answers.js says how far down. */
+.faq details > div { position: absolute; inset: var(--at, 0px) 0 auto calc(var(--left) + clamp(28px, 4vw, 72px)); font-size: 21px; line-height: 1.55; }
 .faq details h3 { font-size: clamp(30px, 3vw, 44px); margin-bottom: 14px; }
 .faq details p { max-width: 56ch; color: var(--soft); }
 .faq code { font: 500 14px/1.4 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
@@ -213,6 +221,10 @@ body:has(dialog[open]) #toast { top: max(16px, env(safe-area-inset-top)); bottom
 #toast.up, body:has(dialog[open]) #toast.up { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 #toast a { color: inherit; white-space: nowrap; }
 
+/* What waits needs the room more than the address, which only leads to the collection like the menu, and than the name
+   next to its sign. */
+@media (max-width: 1360px) { .door:has(.main) .btn:not(.main) { display: none; } }
+@media (max-width: 420px), (min-width: 1001px) and (max-width: 1200px) { .top:has(.door .main) .brand-name { display: none; } }
 @media (max-width: 1200px) {
   .brand small { display: none; }
   .brand-name { width: 100px; height: 31px; }
@@ -246,7 +258,7 @@ body:has(dialog[open]) #toast { top: max(16px, env(safe-area-inset-top)); bottom
   .picking .aside-say .btn { min-height: 40px; padding: 0 13px; font-size: 14px; }
   .finder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .finder label:last-child { grid-column: 1 / -1; }
-  .halves, .both { grid-template-columns: minmax(0, 1fr); }
+  .halves, .both, .pots-top { grid-template-columns: minmax(0, 1fr); }
   .way .btn { flex: 1 1 auto; padding: 0 18px; font-size: 16px; }
   .faq { min-height: 0; }
   .faq details { width: auto; border-top: 1px solid color-mix(in oklab, var(--line) 55%, transparent); }

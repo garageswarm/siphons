@@ -11,6 +11,7 @@ import { linkTo, walletIn } from '../route.js';
 import { act } from '../ui/act.js';
 import { keepFit } from '../ui/fit.js';
 import { createBlank, createDealt } from './dealt.js';
+import { sayYours } from './yours.js';
 
 const SIZES = { gap: 14, least: 148, most: 300 }, MANY = 240; // pixels, see js/ui/fit.js, and how many hang there until somebody asks for more
 const BLANK = ['Hammerhead', 'Octo', 'Nautilus', 'Angler', 'Seahorse', 'Kraken', 'Moon Jelly', 'Leviathan']; // who stands for those that are not there yet
@@ -18,9 +19,9 @@ const AGAIN = 30000; // ms between two looks into somebody else's wallet
 const MOST = 100; // that many can go with one signature
 
 /** pages: see js/ui/pages.js. onOwn(kind, number): somebody wants to see one of their own up close, and onPick(number) one of
-    somebody else. none(state): what to say and offer to a visitor without any, { text, act }, see js/ui/act.js. deeds: see
-    js/deeds.js. */
-export function createCollection(page, { pages, world, table, onOwn, onPick, share, none, deeds, toast }) {
+    somebody else. none(state): what to say and offer to a visitor without any, { text, act }, see js/ui/act.js. yours(state): what waits
+    for the visitor, see js/views/yours.js. deeds: see js/deeds.js. */
+export function createCollection(page, { pages, world, table, onOwn, onPick, share, none, yours, deeds, toast }) {
   const title = el('h2', { tabindex: -1 }), about = el('div', { class: 'aside-say' }), hand = el('div', { class: 'hand fits', id: 'hand-of' }), more = el('button', { class: 'btn', hidden: true, onclick: () => { many += MANY; draw(); } }, 'Show more');
   const address = el('input', { placeholder: '0x…', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', maxlength: 60 }), finder = el('form', { class: 'finder', onsubmit: lookUp }, el('label', {}, 'Look into any wallet', el('span', {}, address, el('button', { class: 'btn' }, 'Look'))));
   page.append(el('div', { class: 'aside' }, title, about, finder), el('div', { class: 'frame' }, hand, more));
@@ -84,18 +85,18 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
   function say(own, numbers, log) {
     const link = own ? state.account : whose, back = !own && act({ label: 'Your own', href: '#' + page.id }), hkt = own ? state.earned : gave;
     const fact = (name, value, small) => [el('dt', {}, name), el('dd', {}, value, small && el('small', {}, small))], money = (name, hkt) => fact(name, coins(hkt), ' about ' + dollars(hkt * state.dollars));
-    const waits = own && state.wallet?.waiting > 0 && act({ label: 'Collect ' + coins(state.wallet.waiting) + ' HKT', main: true, off: state.busy, does: deeds.collect });
+    const mine = own && yours(state), waits = mine?.amount && sayYours(mine);
     title.textContent = own ? 'Your collection' : short(whose);
     if (!numbers.length) {
       const { text, act: first } = own ? none(state) : { text: theirs ? 'This wallet holds nobody right now.' : 'Looking into this wallet.' };
-      refresh(about, el('p', { class: 'soft' }, text), hkt >= 1 && el('dl', { class: 'tally' }, money('HKT earned', hkt)), el('div', { class: 'acts' }, waits, first && act({ main: !waits, ...first }), back));
+      refresh(about, el('p', { class: 'soft' }, text), waits, hkt >= 1 && el('dl', { class: 'tally' }, money('HKT earned', hkt)), el('div', { class: 'acts' }, first && act({ main: !waits, ...first }), back));
       return;
     }
     const best = SPECIES[Math.max(...log.standIn.keys())], day = income(state.pots, { creatures: numbers.length, species: log.size });
     refresh(about,
-      el('p', { class: 'soft' }, (own ? 'Your rarest is ' : 'Somebody else’s collection. The rarest in it is ') + a(best.name) + ', one of ' + num(best.count) + '.'),
+      el('p', { class: 'soft' }, (own ? 'Your rarest is ' : 'Somebody else’s collection. The rarest in it is ') + a(best.name) + ', one of ' + num(best.count) + '.'), waits,
       el('dl', { class: 'tally' }, typeof hkt === 'number' && money('HKT earned', hkt), money('HKT a day', day), fact('Species', num(log.size), ' of ' + KINDS), fact('Creatures', num(numbers.length))),
-      el('div', { class: 'acts' }, waits, own && [act({ label: 'Make my poster', does: share, main: !waits }), act({ label: 'Convert back to coins', does: () => pickThese([]) })], link && act({ label: 'Copy the link', does: () => copy(link) }), back));
+      el('div', { class: 'acts' }, own && [act({ label: 'Make my poster', does: share, main: !waits }), act({ label: 'Convert back to coins', does: () => pickThese([]) })], link && act({ label: 'Copy the link', does: () => copy(link) }), back));
   }
 
   // ---- the pictures

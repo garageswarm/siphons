@@ -3,19 +3,21 @@ import { coins, dollars, part, short } from '../lib/amounts.js';
 import { num, plural } from '../lib/dom.js';
 import { NEEDS } from '../model/pots.js';
 import { KINDS } from '../model/species.js';
+import { collecting } from './collect.js';
 import { converting } from './convert.js';
 
 const LEAST = .005; // of a coin that is worth a word
 
 /** Resolves to { title, text, acts, aside, echoes, counts }. acts: see js/ui/act.js. echoes: the first page offers the same right
     now. hookit(label): the way to the coin on Hookit. */
-export function guide({ numbers, log, account, wallet, change, rising, late, overdue, toll, back, others, fromPots, dollars: price }, { deeds, hookit, connect, leave, share }) {
+export function guide(state, { deeds, hookit, connect, leave, share }) {
+  const { numbers, log, account, wallet, change, rising, late, overdue, toll, back, others, fromPots, dollars: price } = state;
   if (!account) return { title: 'Got SIPHON?', text: 'Connect the wallet you bought with, and convert your coins into creatures. One coin, one creature, and back whenever you like.', echoes: true, acts: [hookit('Buy on Hookit'), { label: 'Connect a wallet', does: connect, main: true }] };
 
   const get = main => ({ ...hookit(numbers.length ? 'Trade on Hookit' : 'Buy on Hookit'), main });
   const aside = [numbers.length > 0 && { label: 'Share', does: share }, { label: 'Disconnect ' + short(account), does: leave }].filter(Boolean);
   if (!wallet) return { title: 'Your collection', text: 'Looking into your wallet.', aside, acts: [get(true)] };
-  const waits = wallet.waiting > 0 && { label: 'Collect ' + coins(wallet.waiting) + ' HKT', does: deeds.collect };
+  const waits = wallet.waiting > 0 && { ...collecting(state, deeds), main: false, twice: true }; // it is the main thing at the top
   if (rising) return {
     title: plural(rising, 'creature') + ' on the way up', aside,
     text: overdue ? 'Pyth has not answered for more than an hour. The answer can still come, or you can bring it. Calling the dive off costs ' + Math.round(toll * 100) + '% of a coin for each, like throwing back.' : late ? 'Pyth is taking longer than usual. Anybody can bring the number it has published, so you can, too.' : 'Who they are is being drawn right now.',

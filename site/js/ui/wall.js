@@ -1,10 +1,11 @@
 // Hangs pictures on a wall, as large as the window lets them be. When others come or some go, everybody swims to the new place.
 import { arrange, calm, el } from '../lib/dom.js';
 import { inRows } from '../lib/rows.js';
+import { floor } from './tall.js';
 
 const SWIMS = 640, LATE = 260; // ms: for the way to a new place, and how long after the first one the last one sets out
 const COMES = 34; // pixels from below, for whoever was not there before
-const WORDS = 90; // pixels from the middle of a picture to where the longest words below it end
+const WORDS = 90, LINES = 62; // pixels from the middle of a picture to where the longest words below it end, and from its lower edge
 const FINGERS = matchMedia('(pointer: coarse)'); // they need larger pictures than a pointer
 
 /** The css of the box says how high the room is, with --room. Every picture gets back --x, --y and --size. named: from which size
@@ -32,6 +33,14 @@ export function createWall(box, { named, least, ...sizes }) {
     return true;
   }
   new ResizeObserver(hang).observe(room);
+
+  // Where there is no room for words, they lie over the next row, or over the one before where the bar at the foot would hide them.
+  function turn({ target }) {
+    const node = target.closest('[data-side]');
+    if (node) node.dataset.words = node.getBoundingClientRect().bottom + LINES > floor() ? 'above' : 'below';
+  }
+  box.addEventListener('pointerover', turn);
+  box.addEventListener('focusin', turn);
 
   const middleOf = node => { const { left, top, width } = node.getBoundingClientRect(); return { x: left + width / 2, y: top + width / 2, wide: width }; };
   return {

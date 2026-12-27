@@ -30,7 +30,7 @@ export function openBefore({ ink: { wallet, purse }, table, connect }) {
   return {
     world: { look, changed }, deeds: {}, // nobody can do anything until there is a coin, and then the page starts anew
     start: () => [{ label: 'Meet all 151', href: '#species' }, { label: 'How it works', href: '#how' }],
-    ways: () => [], // there is nothing to convert yet
+    ways: () => [], collect: () => null, yours: () => null, // there is nothing to convert or to collect yet
     none: ({ account }) => account
       ? { text: 'You are connected' + (has ? ', with ' + ether(has.ETH) + ' ETH and ' + coins(has.HKT) + ' HKT on Ink' : '') + '. The coin is not live yet. As soon as it is, everybody you bring up hangs here, with the HKT they have earned you.', act: { label: 'Disconnect', does: wallet.leave, main: false } }
       : { text: 'Connect your wallet to see everybody you hold, how rare they are, and how much HKT they have earned you. The page only reads its address, so there is nothing to sign. The coin is not live yet, so for now this is empty for everybody.', act: { label: 'Connect a wallet', does: connect } },

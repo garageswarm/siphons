@@ -20,6 +20,8 @@ body:has(#collection:is(.vacant, .picking):not([hidden])) .log { display: none; 
 .log-track span.there { background: var(--lamp); box-shadow: 0 0 0 3px var(--raised), 0 0 0 5px var(--lamp); }
 .log-track b { position: absolute; top: 24px; left: 50%; translate: -50% 0; font-size: 14px; font-weight: 650; line-height: 1; color: var(--soft); }
 .log .acts { justify-content: flex-end; flex-wrap: nowrap; }
+/* Of three things to press, the one that stands at the top as well goes. */
+.log .acts:has(> :nth-child(3)) .twice { display: none; }
 /* Nobody has come up yet, so there is no way to show. */
 .log.empty { grid-template-columns: minmax(0, 1fr) auto; width: min(820px, 100vw - 28px); }
 .log.empty .log-track { display: none; }
@@ -55,6 +57,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .log:not(.empty) { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 16px; }
   .log-track { margin: 2px 14px 18px 4px; }
   .log:not(.empty) .acts .btn { flex: 1 1 auto; padding: 0 12px; }
+  .log .acts .twice { display: none; }
   .log-say .small { max-width: none; }
 }
 @media (max-width: 720px) {
@@ -75,5 +78,6 @@ body:has(dialog[open]) { overflow: hidden; }
   /* What one can do comes before the long list. */
   .card-say > :is(.traits, .card-turn) { order: 1; }
   .log-count { font-size: 18px; }
+  .log .acts { flex-wrap: wrap; }
   .log .acts .btn { font-size: 14px; }
 }

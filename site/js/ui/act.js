@@ -3,7 +3,9 @@ import { el } from '../lib/dom.js';
 
 const away = href => /^https?:/.test(href) && { target: '_blank', rel: 'noopener' };
 
-/** { label, does } or { label, href }. main: what most people want. off: not right now. title: more about it. */
-export const act = ({ label, does, href, main, off, title }) => href
-  ? el('a', { class: 'btn' + (main ? ' main' : ''), title, href, ...away(href) }, label)
-  : el('button', { class: 'btn' + (main ? ' main' : ''), title, disabled: off, onclick: does }, label);
+/** { label, does } or { label, href }. main: what most people want. twice: the same stands somewhere else on the screen, so
+    this one goes first where it gets tight. off: not right now. title: more about it. */
+export function act({ label, does, href, main, twice, off, title }) {
+  const looks = ['btn', main && 'main', twice && 'twice'].filter(Boolean).join(' ');
+  return href ? el('a', { class: looks, title, href, ...away(href) }, label) : el('button', { class: looks, title, disabled: off, onclick: does }, label);
+}

@@ -28,8 +28,14 @@ const present = children => children.flat(Infinity).filter(child => child !== nu
 export const fill = (node, ...children) => { node.replaceChildren(...present(children)); return node; };
 
 /** Like fill, but only the parts that look different are put in anew. So a button keeps its focus, and a press that is under
-    way, while the numbers around it move. */
+    way, while the numbers around it move, or the one it says itself. */
 export function refresh(node, ...children) { patch(node, fill(node.cloneNode(false), ...children)); return node; }
+
+const words = node => node.textContent.replace(/[\d.,]+/g, '');
+/** Is it the same element still, with other numbers or other children? A button with other words is another button, so nobody
+    presses what did not stand there when the finger went down. */
+const keeps = (here, child) => child.nodeType === Node.ELEMENT_NODE && (child.childElementCount > 0 || words(here) === words(child))
+  && here.cloneNode(false).isEqualNode(child.cloneNode(false));
 
 function patch(old, next) {
   const from = [...old.childNodes], to = [...next.childNodes];
@@ -37,7 +43,7 @@ function patch(old, next) {
   to.forEach((child, i) => {
     const here = from[i];
     if (here.isEqualNode(child)) takeOver(here, child);
-    else if (child.childElementCount && here.cloneNode(false).isEqualNode(child.cloneNode(false))) { takeOver(here, child, false); patch(here, child); }
+    else if (keeps(here, child)) { takeOver(here, child, false); patch(here, child); }
     else here.replaceWith(child);
   });
 }
