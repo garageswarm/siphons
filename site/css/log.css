@@ -3,6 +3,8 @@
 .log { position: fixed; z-index: 25; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); translate: -50% 0; width: min(1180px, 100vw - 28px); padding: 12px 14px 12px 24px; border-radius: 30px; background: color-mix(in oklab, var(--raised) 94%, transparent); box-shadow: 0 0 0 1px var(--line), 0 18px 60px #0008; backdrop-filter: blur(14px);
   display: grid; grid-template-columns: minmax(230px, auto) minmax(0, 1fr) auto; gap: 8px 30px; align-items: center; transition: translate .35s, opacity .25s; }
 .log:empty, .log-turn { display: none; }
+/* Its room, for as long as Ink has not answered whoever comes back with a wallet. Then js/views/log.js says how much it takes. */
+html.known { --foot: 105px; }
 /* While the first page offers the same, the bar waits. */
 .log.waits { translate: -50% 130%; opacity: 0; visibility: hidden; transition: translate .35s, opacity .25s, visibility 0s .35s; }
 .log-count { font: 400 24px/1.1 var(--display); }
@@ -31,6 +33,7 @@ body:has(#collection:is(.vacant, .picking):not([hidden])) .log { display: none; 
 /* What one holds in the hand: one line, with how far one is and what comes next. A press on it shows the rest, see
    js/views/log.js. What waits for one is offered at the top already. */
 @media (max-width: 1000px), (max-height: 500px) {
+  html.known { --foot: 70px; }
   .log, .log.empty, .log:not(.empty) { width: min(520px, 100vw - 20px); bottom: max(10px, env(safe-area-inset-bottom)); grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 11px; padding: 8px 8px 8px 16px; border-radius: 30px; }
   .log-say, .log-say .small { display: contents; }
   .log .log-count { display: block; grid-area: 1 / 2; font-size: 17px; text-wrap: balance; }

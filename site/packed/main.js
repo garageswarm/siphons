@@ -996,6 +996,10 @@ function createWallet() {
     get account() {
       return account;
     },
+    /** Whether the last visit ended with one. Then this one most likely starts with it, see resume(). */
+    get kept() {
+      return !!recall(KEPT, "");
+    },
     async connect(wallet) {
       use(wallet, await wallet.provider.request({ method: "eth_requestAccounts" }));
       remember(KEPT, wallet.id);
@@ -5148,6 +5152,9 @@ function guide(state, { deeds: deeds3, hookit, connect: connect2, leave, share: 
   };
 }
 
+// js/live/start.js
+var firstSteps = (token) => [{ label: longer("Convert coins", " to creatures"), href: "#convert" }, { label: "Buy on Hookit", href: coinUrl(token) }];
+
 // js/live/open.js
 async function openLive({ ink: ink2, coin, siphons, table: table3, sea: sea2, show: show2, toast: toast2, connect: connect2, pick, letGo: letGo2 }) {
   await ink2.wallet.resume();
@@ -5167,7 +5174,7 @@ async function openLive({ ink: ink2, coin, siphons, table: table3, sea: sea2, sh
     world: world2,
     deeds: deeds3,
     share: share3,
-    start: () => [{ label: longer("Convert coins", " to creatures"), href: "#convert" }, hookit("Buy on Hookit")],
+    start: () => firstSteps(coin.token),
     ways: (state) => ways(state, { deeds: deeds3, connect: connect2, hookit }),
     collect: (state) => collecting(state, deeds3),
     yours: (state) => yours(state, { deeds: deeds3, connect: connect2 }),
@@ -6391,6 +6398,15 @@ function createExplorer({ species, trait, number, deal: deal3, found: found2, ha
 }
 
 // js/views/front.js
+var TOLL = 0.05;
+var fees = (toll) => el("span", { class: "fees" }, "Coins into creatures: 0% fee. Back into coins: " + Math.round(toll * 100) + "%.");
+var later = () => el("span", {}, " ");
+var offer = (acts, steps) => refresh(acts, steps.map((one, i) => act({ ...one, main: !i })));
+function sayFirst(when, acts, steps) {
+  refresh(when, fees(TOLL), later(), later());
+  when.hidden = false;
+  offer(acts, steps);
+}
 function createFront(when, acts, { live: live2, start }) {
   function before() {
     if (!OPENS) return [];
@@ -6400,7 +6416,7 @@ function createFront(when, acts, { live: live2, start }) {
   function now({ water: water2, opening, coin, toll }) {
     const out = SIZE - water2.size;
     return [
-      el("span", { class: "fees" }, "Coins into creatures: 0% fee. Back into coins: " + Math.round(toll * 100) + "%."),
+      fees(toll),
       el("span", {}, !out ? "All 10,000 are still in the water." : (out === 1 ? "One is out." : num(out) + " are out.") + (water2.size ? " Any of the other " + num(water2.size) + " can be next." : "")),
       el("span", {}, opening.left ? "The fee is " + opening.fee.toFixed(0) + "% right now, and 3% in " + clock(opening.left) + "." : num(coin.forSale) + " coins are left in the pool.")
     ];
@@ -6410,7 +6426,7 @@ function createFront(when, acts, { live: live2, start }) {
       const lines = live2 ? now(state) : before();
       refresh(when, lines);
       when.hidden = !lines.length;
-      refresh(acts, start().map((one, i) => act({ ...one, main: !i })));
+      offer(acts, start());
     }
   };
 }
@@ -6968,6 +6984,7 @@ var addresses = (found2) => showAddresses({ first: $("#ca"), both: $("#ca-both")
 if (COIN) {
   document.documentElement.classList.add("live");
   addresses({ coin: COIN.token, creatures: COIN.creatures });
+  sayFirst($("#when"), $("#try"), firstSteps(COIN.token));
 }
 createTall();
 createShy();
@@ -6993,6 +7010,7 @@ drawStill({ steps: $$("[data-kinds]"), split: $("#split-list") });
 createGiants();
 var ink = createInk({ maker: MAKER, symbol: SYMBOL, known: COIN });
 var connect = createConnect({ ...ink, ask: createAsk($("#ask")), toast });
+if (ink.wallet.kept) document.documentElement.classList.add("known");
 async function find() {
   for (; ; ) {
     try {

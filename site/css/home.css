@@ -62,7 +62,7 @@
   .far-left > .who { left: 0; translate: 0 0; text-align: left; }
   .far-right > .who { left: auto; right: 0; translate: 0 0; text-align: right; }
   .home-say h1 { font-size: min(15.6vw, calc(var(--tall) * .1), 132px); }
-  .home-foot { grid-template-columns: minmax(0, 1fr); padding-bottom: 12px; min-height: 0; }
+  .home-foot { grid-template-columns: minmax(0, 1fr); align-content: end; padding-bottom: 12px; min-height: 126px; }
   .links { justify-content: center; }
   .who b { font-size: 18px; }
 }
@@ -79,9 +79,11 @@
   .when, .when .fees { font-size: 14px; line-height: 1.4; }
   .when .fees { margin-bottom: 2px; }
   /* Who came up last, and next to that the way to all of them. The way to the coin is one of the buttons. */
-  .home-foot { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding-bottom: 10px; }
+  .home-foot { grid-template: 36px 56px / minmax(0, 1fr) auto; gap: 0 12px; padding-bottom: 10px; min-height: 0; }
   .latest { display: contents; }
   .latest h2 { font-size: 16px; }
+  .latest h2 { grid-area: 1 / 1; }
+  .links { grid-area: 1 / -2; }
   .strip { grid-area: 2 / 1 / auto / -1; }
   .strip img { width: 48px; height: 48px; border-radius: 14px; }
   .strip button { border-radius: 14px; }
@@ -95,7 +97,7 @@
 @media (max-width: 700px) and (max-height: 650px) { .when span:nth-child(2) { display: none; } }
 @media (max-width: 700px) and (max-height: 600px) {
   .latest { display: none; }
-  .links { grid-column: 1 / -1; }
+  .home-foot { grid-template: 36px / minmax(0, 1fr); }
 }
 @media (max-width: 700px) and (max-height: 530px) { .home-say .lede { display: none; } }
 /* A phone on its side: the question in one line, and what to do. */

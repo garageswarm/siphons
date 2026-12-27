@@ -56,6 +56,8 @@ export function createWallet() {
   return {
     changed,
     get account() { return account; },
+    /** Whether the last visit ended with one. Then this one most likely starts with it, see resume(). */
+    get kept() { return !!recall(KEPT, ''); },
 
     async connect(wallet) {
       use(wallet, await wallet.provider.request({ method: 'eth_requestAccounts' }));

@@ -16,6 +16,7 @@ import { liveDeeds } from './deeds.js';
 import { guide } from './guide.js';
 import { createLive } from './index.js';
 import { rerolling } from './reroll.js';
+import { firstSteps } from './start.js';
 
 /** connect and show: see js/ui. pick(number): shows a creature up close. letGo(want): see js/deeds.js. */
 export async function openLive({ ink, coin, siphons, table, sea, show, toast, connect, pick, letGo }) {
@@ -36,7 +37,7 @@ export async function openLive({ ink, coin, siphons, table, sea, show, toast, co
   }
   return {
     world, deeds, share,
-    start: () => [{ label: longer('Convert coins', ' to creatures'), href: '#convert' }, hookit('Buy on Hookit')],
+    start: () => firstSteps(coin.token),
     ways: state => ways(state, { deeds, connect, hookit }),
     collect: state => collecting(state, deeds),
     yours: state => yours(state, { deeds, connect }),

@@ -7,6 +7,7 @@ import { createInk } from './ink/index.js';
 import { EXAMPLES, openBefore } from './before/open.js';
 import { createBeat } from './live/beat.js';
 import { openLive } from './live/open.js';
+import { firstSteps } from './live/start.js';
 import { createTable } from './model/table.js';
 import { follow, walletIn } from './route.js';
 import { showAnswers } from './ui/answers.js';
@@ -26,7 +27,7 @@ import { createCollection } from './views/collection.js';
 import { createConvert } from './views/convert.js';
 import { createDoor } from './views/door.js';
 import { createExplorer } from './views/explorer.js';
-import { createFront } from './views/front.js';
+import { createFront, sayFirst } from './views/front.js';
 import { createHome } from './views/home.js';
 import { createOrigin } from './views/origin.js';
 import { createPots } from './views/pots.js';
@@ -43,7 +44,7 @@ const AT_HOME = calm.matches ? .6 : .9; // how dark it is around the headline, s
 
 $('#late').remove(); // it says that this script did not come
 const addresses = found => showAddresses({ first: $('#ca'), both: $('#ca-both') }, found, { toast });
-if (COIN) { document.documentElement.classList.add('live'); addresses({ coin: COIN.token, creatures: COIN.creatures }); }
+if (COIN) { document.documentElement.classList.add('live'); addresses({ coin: COIN.token, creatures: COIN.creatures }); sayFirst($('#when'), $('#try'), firstSteps(COIN.token)); }
 
 createTall();
 createShy();
@@ -68,6 +69,7 @@ createGiants();
 // ---- which world
 
 const ink = createInk({ maker: MAKER, symbol: SYMBOL, known: COIN }), connect = createConnect({ ...ink, ask: createAsk($('#ask')), toast });
+if (ink.wallet.kept) document.documentElement.classList.add('known'); // js/views/log.js says it for certain, once Ink has answered
 /** While Ink does not answer nobody can know whether there is a coin, so it keeps asking. */
 async function find() {
   for (;;) {
