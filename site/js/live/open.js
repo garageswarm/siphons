@@ -9,7 +9,7 @@ import { createLatest } from '../views/latest.js';
 import { createLog } from '../views/log.js';
 import { createReveal } from '../views/reveal.js';
 import { createShare } from '../views/share.js';
-import { converting, ways, wholeCoins } from './convert.js';
+import { ELSEWHERE, converting, ways, wholeCoins } from './convert.js';
 import { liveDeeds } from './deeds.js';
 import { guide } from './guide.js';
 import { createLive } from './index.js';
@@ -32,7 +32,7 @@ export async function openLive({ ink, coin, siphons, table, sea, show, toast, co
       if (!wallet || rising) return { text: rising ? 'They are on the way up.' : 'Looking into your wallet.' };
       const whole = wholeCoins(state);
       return whole ? { text: (whole === 1 ? 'One of your coins is' : whole + ' of your coins are') + (whole === 1 ? ' not a creature yet.' : ' not creatures yet.') + ' Each of them becomes one, any of the 151.', act: converting(whole, deeds) }
-        : { text: 'Nobody is here yet. Buy any amount on Hookit with this same wallet, and convert every whole coin into a creature.', act: hookit('Buy on Hookit') };
+        : { text: 'Nobody is here yet. Buy any amount on Hookit with this same wallet, and convert every whole coin into a creature. ' + ELSEWHERE, act: hookit('Buy on Hookit') };
     },
     more: {
       missing(kind) { const href = world.marketUrl(kind); return [{ label: 'Look for one on OpenSea', href, off: !href }]; },

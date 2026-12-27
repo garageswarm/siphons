@@ -2,11 +2,12 @@
 import { el, refresh } from '../lib/dom.js';
 import { act } from '../ui/act.js';
 
-/** ways(state): what to say and offer in each direction, [{ title, has, text, acts, note }]. acts: see js/ui/act.js. */
+/** ways(state): what to say and offer in each direction, [{ title, fee, cost, has, text, acts, note }].
+    fee: how much, for everybody to see at once, and cost: what that means. acts: see js/ui/act.js. */
 export const createConvert = (box, { ways }) => ({
   draw(state) {
-    refresh(box, ways(state).map(({ title, has, text, acts, note }) => el('section', { class: 'way' },
-      el('h3', {}, title), has && el('p', { class: 'way-has' }, has), el('p', {}, text),
+    refresh(box, ways(state).map(({ title, fee, cost, has, text, acts, note }) => el('section', { class: 'way' },
+      el('h3', {}, title), el('p', { class: 'way-fee' }, el('b', {}, fee), el('span', {}, cost)), has && el('p', { class: 'way-has' }, has), el('p', {}, text),
       acts.length > 0 && el('div', { class: 'acts' }, acts.map(one => act({ ...one, off: state.busy || one.off }))), el('p', { class: 'soft small' }, note))));
   },
 });

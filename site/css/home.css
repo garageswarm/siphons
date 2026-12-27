@@ -16,6 +16,7 @@
 .home-say .ca { color: var(--ink); }
 .when { font-weight: 650; color: var(--lamp); max-width: 52ch; }
 .when span { display: block; }
+.when .fees { font-size: 1.15em; color: var(--ink); margin-bottom: 4px; text-wrap: balance; }
 .tide { font-size: 14px; color: var(--soft); }
 /* With a coin there are more important things to say. */
 .live .tide { display: none; }
