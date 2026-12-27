@@ -5071,22 +5071,26 @@ async function createLive({ ink: ink2, coin, siphons, table: table3, say, extra:
 // js/live/convert.js
 var ELSEWHERE = "Bought some, and they are not here? Then this is another wallet than the one you bought with. If you signed in at Hookit with an email, a phone or a social account, your coins are in a wallet inside Hookit, which no other page can reach. Send them to a wallet of your own, and convert them with that one.";
 var wholeCoins = ({ wallet, change }) => wallet ? Math.floor(change + wallet.loose) : 0;
+var enough = ({ numbers }, whole2) => "Your SIPHON is enough for " + (whole2 === 1 ? "one" : num(whole2)) + (numbers.length ? " more" : "") + (whole2 === 1 ? " creature" : " creatures");
 var converting = (whole2, deeds3) => ({ label: "Convert " + (whole2 > AT_ONCE2 ? AT_ONCE2 + " of " + num(whole2) + " coins" : plural(whole2, "coin")), does: deeds3.bringUp, main: true });
 var FULL = 1e3;
 function onlyCreatures({ pots, dollars: price }) {
   const all = pots.reduce((sum, { inside }) => sum + inside, 0);
   return all >= FULL && coins(all) + " HKT are in the pots right now, " + dollars(all * price) + ". Only creatures get a share.";
 }
+var whereabouts = ({ wallet, change }) => (wallet.loose >= LEAST ? part(wallet.loose) + " is in your wallet. Another " + part(change) : "It") + " waits with your creatures, left over from converting and rerolling. Your wallet does not show it, but it is yours and counts.";
 function ways(state, { deeds: deeds3, connect: connect2, hookit }) {
   const { account, wallet, change, numbers, rising, toll } = state, whole2 = wholeCoins(state), burned = Math.round(toll * 100) + "%";
+  const left = account && wallet && !rising && change >= LEAST;
   return [{
     title: "Coins into creatures",
     fee: "0% fee",
     cost: "Only gas and the draw, together a few cents.",
     has: account && (!wallet ? "Looking into your wallet" : rising ? plural(rising, "creature") + " on the way up" : "You have " + part(change + wallet.loose) + " SIPHON"),
+    where: left && whereabouts(state),
     text: "Every whole coin becomes a creature, drawn at random from all 151 species. It earns what a coin earns, and a share of the pots on top. HKT that your coins have earned already stays yours.",
     gain: onlyCreatures(state),
-    acts: !account ? [{ label: "Connect the wallet you bought with", does: connect2, main: true }, hookit("Buy on Hookit")] : whole2 ? [converting(whole2, deeds3)] : [{ ...hookit("Buy on Hookit"), main: true }],
+    acts: !account ? [{ label: "Connect the wallet you bought with", does: connect2, main: true }, hookit("Buy on Hookit")] : [whole2 ? converting(whole2, deeds3) : { ...hookit("Buy on Hookit"), main: true }, left && { label: "Take out " + part(change), does: () => deeds3.takeOut([]) }].filter(Boolean),
     note: account && wallet && !whole2 && !numbers.length ? ELSEWHERE : (whole2 > AT_ONCE2 ? "At most " + AT_ONCE2 + " go at a time, and after the first time your wallet only asks once. " : "") + "Your wallet asks twice: first it lets your coins in, then it converts them. It shows coins going out and nothing coming in. That is not a sale, because the creatures arrive about three seconds later."
   }, {
     title: "Creatures into coins",
@@ -5132,7 +5136,7 @@ function guide(state, { deeds: deeds3, hookit, connect: connect2, leave, share: 
     acts: [overdue && { label: "Call it off", does: deeds3.callOff }, late && { label: "Bring them up", does: deeds3.help, main: true }, get(!late)]
   };
   const over = change + wallet.loose, whole2 = Math.floor(over);
-  const up = whole2 > 0 && converting(whole2, deeds3), asleep = whole2 === 1 ? "One of your coins is not a creature yet." : num(whole2) + " of your coins are not creatures yet.";
+  const up = whole2 > 0 && converting(whole2, deeds3);
   if (!numbers.length) return {
     title: whole2 ? num(whole2) + (whole2 === 1 ? " coin" : " coins") + " to convert" : over >= LEAST ? part(over) + " of a coin" : "Your collection is empty",
     text: whole2 ? "Each of them becomes a creature, any of the 151." : over >= LEAST ? "Another " + part(1 - over) + " make a creature." : "Buy any amount on Hookit with this same wallet. Every whole coin becomes a creature.",
@@ -5144,7 +5148,7 @@ function guide(state, { deeds: deeds3, hookit, connect: connect2, leave, share: 
     title: longer(log.size === KINDS ? "All " + KINDS : log.size + " of " + KINDS, " species"),
     counts: true,
     text: [
-      whole2 ? asleep : fromPots ? "The pots pay you about " + coins(fromPots) + " HKT a day, " + dollars(fromPots * price) + "." : "",
+      whole2 ? enough(state, whole2) + "." : fromPots ? "The pots pay you about " + coins(fromPots) + " HKT a day, " + dollars(fromPots * price) + "." : "",
       next && next - log.size + " more for the " + (next === NEEDS[0] ? "first deep" : "next") + " pot."
     ].filter(Boolean).join(" "),
     aside,
@@ -5168,7 +5172,7 @@ async function openLive({ ink: ink2, coin, siphons, table: table3, sea: sea2, sh
     if (!account) return { text: "Connect your wallet to see everybody you hold, how rare they are, and how much HKT they have earned you. The page only reads its address, so there is nothing to sign. Or paste any address below, without a wallet.", act: { label: "Connect a wallet", does: connect2 } };
     if (!wallet || rising) return { text: rising ? "They are on the way up." : "Looking into your wallet." };
     const whole2 = wholeCoins(state);
-    return whole2 ? { text: (whole2 === 1 ? "One of your coins is" : num(whole2) + " of your coins are") + (whole2 === 1 ? " not a creature yet." : " not creatures yet.") + " Each of them becomes one, any of the 151.", act: converting(whole2, deeds3) } : { text: "Nobody is here yet. Buy any amount on Hookit with this same wallet, and convert every whole coin into a creature. " + ELSEWHERE, act: hookit("Buy on Hookit") };
+    return whole2 ? { text: enough(state, whole2) + ", any of the 151.", act: converting(whole2, deeds3) } : { text: "Nobody is here yet. Buy any amount on Hookit with this same wallet, and convert every whole coin into a creature. " + ELSEWHERE, act: hookit("Buy on Hookit") };
   }
   return {
     world: world2,
@@ -6275,12 +6279,13 @@ function createCollection(page, { pages: pages2, world: world2, table: table3, o
 // js/views/convert.js
 var createConvert = (box2, { ways: ways2 }) => ({
   draw(state) {
-    refresh(box2, ways2(state).map(({ title, fee, cost, has, text: text2, gain, acts, note }) => el(
+    refresh(box2, ways2(state).map(({ title, fee, cost, has, where, text: text2, gain, acts, note }) => el(
       "section",
       { class: "way" },
       el("h3", {}, title),
       el("p", { class: "way-fee" }, el("b", {}, fee), el("span", {}, cost)),
       has && el("p", { class: "way-has" }, has),
+      where && el("p", { class: "way-where" }, where),
       el("p", {}, text2),
       gain && el("p", { class: "way-gain" }, gain),
       acts.length > 0 && el("div", { class: "acts" }, acts.map((one) => act({ ...one, off: state.busy || one.off }))),
@@ -6583,12 +6588,12 @@ function createReady(section, { wallet, connect: connect2, purse }) {
   let has = null;
   const step2 = (done, name, more) => el("li", { class: done ? "done" : "" }, el("b", {}, name), el("span", { class: "soft" }, more));
   function draw2() {
-    const { account } = wallet, enough = has && Object.keys(ENOUGH).some((kind) => has[kind] >= ENOUGH[kind]);
+    const { account } = wallet, enough2 = has && Object.keys(ENOUGH).some((kind) => has[kind] >= ENOUGH[kind]);
     fill(
       list,
       step2(!!account, "A wallet", account ? short(account) + " is connected." : "MetaMask, Rabby or any other. On a phone, open this page inside it."),
       step2(!!account, "Ink", account ? "Your wallet knows the way." : "The network it runs on. Connecting adds it to your wallet."),
-      step2(enough, "ETH or HKT on Ink", has ? ether(has.ETH) + " ETH and " + coins(has.HKT) + " HKT are there." + (enough ? "" : " That is not enough for a whole creature yet, but any amount works.") : ["Either will do, and any amount. ", el("a", { href: BRIDGE_HELP, target: "_blank", rel: "noopener" }, "How to get ETH onto Ink")])
+      step2(enough2, "ETH or HKT on Ink", has ? ether(has.ETH) + " ETH and " + coins(has.HKT) + " HKT are there." + (enough2 ? "" : " That is not enough for a whole creature yet, but any amount works.") : ["Either will do, and any amount. ", el("a", { href: BRIDGE_HELP, target: "_blank", rel: "noopener" }, "How to get ETH onto Ink")])
     );
     go.textContent = !account ? "Connect and check" : "Check again";
   }

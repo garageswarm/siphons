@@ -1012,6 +1012,10 @@ html:not([data-page=home]) .top {
   font-size: 20px;
   color: var(--lamp);
 }
+.way-where {
+  margin-top: -8px;
+  color: var(--soft);
+}
 .way p:not(.small) {
   max-width: 46ch;
 }

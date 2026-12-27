@@ -161,6 +161,7 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 .way-fee b { font: 400 clamp(38px, 4.4vw, 62px)/1 var(--display); letter-spacing: -.012em; color: var(--lamp); }
 .way-fee span, .way-gain { font-weight: 600; }
 .way-has { font-weight: 650; font-size: 20px; color: var(--lamp); }
+.way-where { margin-top: -8px; color: var(--soft); }
 .way p:not(.small) { max-width: 46ch; }
 .way .btn { min-height: 54px; padding: 0 28px; font-size: 18px; }
 /* The bar at the foot would only offer the same. */

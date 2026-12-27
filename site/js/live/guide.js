@@ -5,7 +5,7 @@ import { NEEDS } from '../model/pots.js';
 import { KINDS } from '../model/species.js';
 import { longer } from '../ui/act.js';
 import { collecting } from './collect.js';
-import { converting } from './convert.js';
+import { converting, enough } from './convert.js';
 import { rerolling } from './reroll.js';
 
 /** Resolves to { title, text, acts, aside, echoes, counts }. acts: see js/ui/act.js. echoes: the first page offers the same right
@@ -26,7 +26,7 @@ export function guide(state, { deeds, hookit, connect, leave, share }) {
 
   // Coins that are no creature yet: from Hookit, or left over here.
   const over = change + wallet.loose, whole = Math.floor(over);
-  const up = whole > 0 && converting(whole, deeds), asleep = whole === 1 ? 'One of your coins is not a creature yet.' : num(whole) + ' of your coins are not creatures yet.';
+  const up = whole > 0 && converting(whole, deeds);
   if (!numbers.length) return {
     title: whole ? num(whole) + (whole === 1 ? ' coin' : ' coins') + ' to convert' : over >= LEAST ? part(over) + ' of a coin' : 'Your collection is empty',
     text: whole ? 'Each of them becomes a creature, any of the 151.' : over >= LEAST ? 'Another ' + part(1 - over) + ' make a creature.' : 'Buy any amount on Hookit with this same wallet. Every whole coin becomes a creature.',
@@ -37,7 +37,7 @@ export function guide(state, { deeds, hookit, connect, leave, share }) {
   return {
     title: longer(log.size === KINDS ? 'All ' + KINDS : log.size + ' of ' + KINDS, ' species'), counts: true,
     text: [
-      whole ? asleep : fromPots ? 'The pots pay you about ' + coins(fromPots) + ' HKT a day, ' + dollars(fromPots * price) + '.' : '',
+      whole ? enough(state, whole) + '.' : fromPots ? 'The pots pay you about ' + coins(fromPots) + ' HKT a day, ' + dollars(fromPots * price) + '.' : '',
       next && (next - log.size) + ' more for the ' + (next === NEEDS[0] ? 'first deep' : 'next') + ' pot.',
     ].filter(Boolean).join(' '),
     aside,

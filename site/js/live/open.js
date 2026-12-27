@@ -11,7 +11,7 @@ import { createLog } from '../views/log.js';
 import { createReveal } from '../views/reveal.js';
 import { createShare } from '../views/share.js';
 import { collecting, yours } from './collect.js';
-import { ELSEWHERE, converting, ways, wholeCoins } from './convert.js';
+import { ELSEWHERE, converting, enough, ways, wholeCoins } from './convert.js';
 import { liveDeeds } from './deeds.js';
 import { guide } from './guide.js';
 import { createLive } from './index.js';
@@ -32,7 +32,7 @@ export async function openLive({ ink, coin, siphons, table, sea, show, toast, co
     if (!account) return { text: 'Connect your wallet to see everybody you hold, how rare they are, and how much HKT they have earned you. The page only reads its address, so there is nothing to sign. Or paste any address below, without a wallet.', act: { label: 'Connect a wallet', does: connect } };
     if (!wallet || rising) return { text: rising ? 'They are on the way up.' : 'Looking into your wallet.' };
     const whole = wholeCoins(state);
-    return whole ? { text: (whole === 1 ? 'One of your coins is' : num(whole) + ' of your coins are') + (whole === 1 ? ' not a creature yet.' : ' not creatures yet.') + ' Each of them becomes one, any of the 151.', act: converting(whole, deeds) }
+    return whole ? { text: enough(state, whole) + ', any of the 151.', act: converting(whole, deeds) }
       : { text: 'Nobody is here yet. Buy any amount on Hookit with this same wallet, and convert every whole coin into a creature. ' + ELSEWHERE, act: hookit('Buy on Hookit') };
   }
   return {
