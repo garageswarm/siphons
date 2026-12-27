@@ -44,7 +44,7 @@ The site opens in the trench: one screen, dark, and a lamp for whoever moves it.
 - `js/live/dives.js` waits for what is on its way up, and helps if Pyth's machine is late.
 - `js/ink/history.js` asks Ink's explorer what a wallet has been paid so far, because nodes only look back a few hours. `js/live/earned.js` adds what still waits.
 - `js/ink/till.js` and `js/live/trades.js` buy and sell in one signature through our own till. Only the desk loads them, to try everything out.
-- `js/views/collection.js` shows what a wallet has caught, and lets its owner pick who goes. `#0x…` is the address of anybody's.
+- `js/views/collection.js` shows what a wallet has caught, and lets its owner pick who goes back, for their coins or for others. Doubles never go without that. `#0x…` is the address of anybody's.
 - `js/art` paints what is not a creature: the cells in the water, the way down (`deep.js` how the water looks, `descent.js` how one moves through it), the logo, the pictures to share.
 - `js/views` holds one file for each part of the site, `js/ui` what they share, `js/deeds.js` the moves and the words for what came of them, `js/route.js` the addresses that open a creature or a collection.
 - `desk` launches: the wallet, the drawing code and Pyth's number, the art onto Arweave, a dress rehearsal on a copy of live Ink, the creatures, the coin, the marketplace fee. `desk/?rehearsal` does all of it with a worthless test coin.

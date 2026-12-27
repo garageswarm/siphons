@@ -14,14 +14,15 @@ import { ELSEWHERE, converting, ways, wholeCoins } from './convert.js';
 import { liveDeeds } from './deeds.js';
 import { guide } from './guide.js';
 import { createLive } from './index.js';
+import { rerolling } from './reroll.js';
 
-/** connect and show: see js/ui. pick(number): shows a creature up close. */
-export async function openLive({ ink, coin, siphons, table, sea, show, toast, connect, pick }) {
+/** connect and show: see js/ui. pick(number): shows a creature up close. letGo(want): see js/deeds.js. */
+export async function openLive({ ink, coin, siphons, table, sea, show, toast, connect, pick, letGo }) {
   await ink.wallet.resume();
   const hookit = label => ({ label, href: coinUrl(coin.token) }), more = hookit('Get more on Hookit');
-  const world = await createLive({ ink, coin, siphons, table, say: toast }), deeds = createDeeds({ world, sea, toast, reveal: (dive, before) => reveal.play(dive, before) });
+  const world = await createLive({ ink, coin, siphons, table, say: toast }), deeds = createDeeds({ world, sea, toast, letGo, reveal: (dive, before) => reveal.play(dive, before) });
   Object.assign(deeds, liveDeeds({ world, deeds, toast, sell: hookit('Sell on Hookit') }));
-  const share = createShare({ world, table, show }), reveal = createReveal($('#reveal'), { world, table, deeds, share, get: more, toast });
+  const share = createShare({ world, table, show }), reveal = createReveal($('#reveal'), { world, table, deeds, share, get: more, reroll: state => rerolling(state, deeds), toast });
   const onOpenSea = (number, label = 'On OpenSea') => ({ label, href: world.itemUrl(number) }), log = createLog($('#log'), { top: $('#try') });
   /** What to say and offer to a visitor without any creatures. */
   function none(state) {
@@ -35,7 +36,7 @@ export async function openLive({ ink, coin, siphons, table, sea, show, toast, co
   return {
     world, deeds, share,
     start: () => [{ label: 'Convert coins to creatures', href: '#convert' }, hookit('Buy on Hookit')],
-    ways: (state, pick) => ways(state, { deeds, connect, hookit, pick }),
+    ways: state => ways(state, { deeds, connect, hookit }),
     collect: state => collecting(state, deeds),
     yours: state => yours(state, { deeds, connect }),
     none,

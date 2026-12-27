@@ -1,12 +1,12 @@
 // What a wallet has caught, every single one of them, the rarest first: the visitor's own, or anybody's whose address is in
 // the link. Looking into somebody else's takes no wallet, and looking into one's own nothing to sign. Of their own ones a
 // visitor can pick some to let go, and nothing happens to the others.
-import { coins, dollars, part, short } from '../lib/amounts.js';
+import { LEAST, coins, dollars, part, short } from '../lib/amounts.js';
 import { arrange, el, num, refresh } from '../lib/dom.js';
 import { readLog } from '../model/log.js';
 import { income } from '../model/pots.js';
 import { KINDS, SPECIES, a, speciesOf } from '../model/species.js';
-import { othersFor } from '../model/world.js';
+import { MOST_BACK, othersFor } from '../model/world.js';
 import { linkTo, walletIn } from '../route.js';
 import { act } from '../ui/act.js';
 import { keepFit } from '../ui/fit.js';
@@ -16,7 +16,6 @@ import { sayYours } from './yours.js';
 const SIZES = { gap: 14, least: 148, most: 300 }, MANY = 240; // pixels, see js/ui/fit.js, and how many hang there until somebody asks for more
 const BLANK = ['Hammerhead', 'Octo', 'Nautilus', 'Angler', 'Seahorse', 'Kraken', 'Moon Jelly', 'Leviathan']; // who stands for those that are not there yet
 const AGAIN = 30000; // ms between two looks into somebody else's wallet
-const MOST = 100; // that many can go with one signature
 
 /** pages: see js/ui/pages.js. onOwn(kind, number): somebody wants to see one of their own up close, and onPick(number) one of
     somebody else. none(state): what to say and offer to a visitor without any, { text, act }, see js/ui/act.js. yours(state): what waits
@@ -27,7 +26,7 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
   page.append(el('div', { class: 'aside' }, title, about, finder), el('div', { class: 'frame' }, hand, more));
 
   let state = null, whose = null, theirs = null, gave = null, asked = 0; // whose: '' for the visitor's own, a wallet, or null while the page is closed. theirs: the numbers in that wallet, and gave: HKT that they have earned, once that is known
-  let many = MANY, cards = new Map(), blanks = null, picked = null; // cards: who hangs there, by number. picked: the numbers of those that are to go, while the visitor picks some
+  let many = MANY, cards = new Map(), blanks = null, picked = null, want = ''; // cards: who hangs there, by number. picked: the numbers of those that are to go, while the visitor picks some, and want: what for, 'coins' or 'others'
   const isOwn = () => !whose || whose === state.account || !world.of;
   const dealt = createDealt({ table, onPick: number => picked ? pick(number) : isOwn() ? onOwn(speciesOf(number), number) : onPick(number) });
   const measure = keepFit(hand, { count: () => cards.size, ...SIZES }), room = hand.firstChild;
@@ -56,27 +55,46 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
 
   // ---- letting some go
 
-  function pickThese(numbers) { picked = new Set(numbers.slice(0, MOST)); draw(); }
+  /** Lets the visitor pick who goes back. For others their doubles are picked already, because those are the ones that go most of
+      the time. */
+  function letGo(what) {
+    if (!state.numbers.length) return;
+    want = what; scrollTo(0, 0);
+    pickThese(want === 'others' ? state.doubles : []);
+  }
+  function pickThese(numbers) { picked = new Set(numbers.slice(0, MOST_BACK)); draw(); }
   function pick(number) {
-    if (picked.has(number)) picked.delete(number); else if (picked.size < MOST) picked.add(number); else toast('At most ' + MOST + ' at a time.');
+    if (picked.has(number)) picked.delete(number); else if (picked.size < MOST_BACK) picked.add(number); else toast('At most ' + MOST_BACK + ' at a time.');
     draw();
   }
   function stop() { picked = null; draw(); }
   /** They go, and the visitor sees what is left. move(numbers): resolves to nothing if they have not. */
-  const letGo = move => async () => { if (await move([...picked])) stop(); };
+  const sends = move => async () => { if (await move([...picked])) stop(); };
 
-  function sayPicking({ numbers, log, toll, change, busy }) {
-    const chosen = picked.size, doubles = log.doubles.map(({ number }) => number), others = Math.max(othersFor(chosen, state), 1);
-    title.textContent = 'Convert back to coins';
+  /** What the visitor picks them for: the words, and what happens to those that go. */
+  const WANTS = {
+    coins: {
+      title: 'Convert back to coins', ask: 'Press everybody you want to convert back. Nothing happens to the others.', hint: 'A rare one may bring more on OpenSea.',
+      says: (many, { toll, change }) => 'back into the water, which burns ' + Math.round(toll * 100) + '% of ' + (many === 1 ? 'its coin. ' : 'their coins. ') + part(many * (1 - toll) + change) + ' coins come into your wallet, and you can sell them on Hookit.',
+      label: many => 'Convert ' + num(many) + ' back', does: numbers => deeds.takeOut(numbers),
+    },
+    others: {
+      title: 'Reroll', ask: 'Press everybody you want to throw back. Others come up for them, any of the 151.', hint: 'Your doubles are on top, the rarest first.',
+      says(many, { toll, change }) {
+        const others = Math.max(othersFor(many, { toll, change }), 1), over = many * (1 - toll) + change - others;
+        return 'back, which burns ' + Math.round(toll * 100) + '% of ' + (many === 1 ? 'its coin, and another one comes' : 'their coins, and ' + num(others) + (others === 1 ? ' other comes' : ' others come')) + ' up, any of the 151. ' + (over >= LEAST ? part(over) + ' SIPHON stays here for the next one. ' : '') + (many === 1 ? 'Press it again to keep it.' : 'Press the ones you want to keep.');
+      },
+      label: many => 'Reroll ' + num(many), does: numbers => deeds.reroll(numbers),
+    },
+  };
+  function sayPicking({ numbers, doubles, busy, ...state }) {
+    const { title: heading, ask, hint, says, label, does } = WANTS[want], chosen = picked.size;
+    title.textContent = heading;
     refresh(about,
-      chosen ? el('p', {}, el('b', {}, num(chosen) + ' picked. '), (chosen === 1 ? 'It goes' : 'They go') + ' back into the water, which burns ' + Math.round(toll * 100) + '% of ' + (chosen === 1 ? 'its coin. ' : 'their coins. ') + part(chosen * (1 - toll) + change) + ' coins come into your wallet, and you can sell them on Hookit.')
-        : el('p', { class: 'soft' }, 'Press everybody you want to convert back. Nothing happens to the others.'),
-      el('div', { class: 'acts' }, doubles.length > 0 && act({ label: 'My doubles', does: () => pickThese(doubles) }), act({ label: 'All', does: () => pickThese([...numbers].sort(table.rarer).reverse()) }), chosen > 0 && act({ label: 'Nobody', does: () => pickThese([]) })),
-      chosen > 0 && el('p', { class: 'soft small' }, 'A rare one may bring more on OpenSea.'),
-      el('div', { class: 'acts' }, chosen > 0 && [
-        act({ label: 'Convert ' + num(chosen) + ' back', main: true, off: busy, does: letGo(deeds.takeOut) }),
-        act({ label: 'Swap for ' + (others === 1 ? 'another' : others + ' others'), off: busy, does: letGo(chosen => deeds.reroll(chosen)) }),
-      ], act({ label: 'Keep them all', does: stop })));
+      chosen ? el('p', {}, el('b', {}, num(chosen) + ' picked. '), (chosen === 1 ? 'It goes ' : 'They go ') + says(chosen, state)) : el('p', { class: 'soft' }, ask),
+      el('div', { class: 'acts' }, doubles.length > 0 && act({ label: 'My doubles', does: () => pickThese(doubles) }), want === 'coins' && act({ label: 'All', does: () => pickThese([...numbers].sort(table.rarer).reverse()) }), chosen > 0 && act({ label: 'Nobody', does: () => pickThese([]) })),
+      chosen > 0 && (want === 'coins' || doubles.length > 0) && el('p', { class: 'soft small' }, hint),
+      el('div', { class: 'acts' }, chosen > 0 && act({ label: label(chosen), main: true, off: busy, does: sends(does) }), act({ label: 'Keep them all', does: stop })));
   }
 
   // ---- the words
@@ -96,13 +114,15 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
     refresh(about,
       el('p', { class: 'soft' }, (own ? 'Your rarest is ' : 'Somebody else’s collection. The rarest in it is ') + a(best.name) + ', one of ' + num(best.count) + '.'), waits,
       el('dl', { class: 'tally' }, typeof hkt === 'number' && money('HKT earned', hkt), money('HKT a day', day), fact('Species', num(log.size), ' of ' + KINDS), fact('Creatures', num(numbers.length))),
-      el('div', { class: 'acts' }, own && [act({ label: 'Make my poster', does: share, main: !waits }), act({ label: 'Convert back to coins', does: () => pickThese([]) })], link && act({ label: 'Copy the link', does: () => copy(link) }), back));
+      el('div', { class: 'acts' }, own && [act({ label: 'Make my poster', does: share, main: !waits }), act({ label: 'Pick and reroll', does: () => letGo('others') }), act({ label: 'Convert back to coins', does: () => letGo('coins') })], link && act({ label: 'Copy the link', does: () => copy(link) }), back));
   }
 
   // ---- the pictures
 
-  function hang(numbers) {
-    const order = [...numbers].sort(table.rarer).slice(0, many), before = cards;
+  function hang(numbers, log) {
+    // Whoever looks for others wants to see first whom they have twice, next to each other.
+    const twice = new Set(picked && want === 'others' ? log.doubles.map(({ kind }) => kind) : []), below = number => twice.has(speciesOf(number)) ? 0 : 1;
+    const order = [...numbers].sort((one, two) => below(one) - below(two) || table.rarer(one, two)).slice(0, many), before = cards;
     blanks ||= new Map(SPECIES.filter(({ name }) => BLANK.includes(name)).map(({ i, name }) => [name, createBlank(i)]));
     cards = order.length ? new Map(order.map((number, place) => [number, before.get(number) || dealt(number, { words: 'Rank ' + num(table.rankOf(number)) + ' of ' + num(SPECIES[speciesOf(number)].count), place })])) : blanks;
     for (const [key, node] of before) if (!cards.has(key)) node.remove();
@@ -120,10 +140,10 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
     if (!own || !numbers.length) picked = null;
     page.classList.toggle('vacant', own && !numbers.length); page.classList.toggle('picking', !!picked); finder.hidden = !!picked || !world.of;
     if (picked) sayPicking(state); else say(own, numbers, log);
-    hang(numbers);
+    hang(numbers, log);
     if (!own) look();
   }
 
   pages.turned.on(turn); turn(pages.now());
-  return { draw, /** Lets the visitor pick who goes back. */ pick() { if (state.numbers.length) pickThese([]); } };
+  return { draw, letGo };
 }

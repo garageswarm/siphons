@@ -14,19 +14,19 @@
 import { readLog } from './log.js';
 import { income } from './pots.js';
 
-export const MOST_BACK = 40; // doubles in one go
+export const MOST_BACK = 100; // creatures in one go, with one signature
 
 /** numbers: the creatures of the visitor. rankOf: see log.js. water: see water.js. latest: who came up last, the newest
     first. pots: all six, [{ inside, shares }]. change: parts of coins that wait for the next creature. toll: the part of a
     coin that is burned with each one that is thrown back. early: whether there is no coin yet. Then the
     portraits are examples, and everybody can see them. */
 export function describe({ numbers, rankOf, water, latest, pots, change, toll, early = false, ...more }) {
-  const log = readLog(numbers, rankOf), back = log.doubles.slice(0, MOST_BACK).map(({ number }) => number), who = { creatures: numbers.length, species: log.size };
+  const log = readLog(numbers, rankOf), who = { creatures: numbers.length, species: log.size };
   const shown = number => early || !!water.held[number];
   return {
     numbers, log, water, latest: latest.filter(shown), pots, change, toll, who, early,
     shown, // whether the looks of this creature may be seen. For as long as one is in the water nobody gets to
-    back, others: othersFor(back.length, { change, toll }), // the doubles that would go back in one go, and how many would come up for them
+    doubles: log.doubles.slice(0, MOST_BACK).map(({ number }) => number), // as many as can go back in one go, the most common ones
     fromPots: income(pots, who), // HKT a day
     ...more,
   };

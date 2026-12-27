@@ -9,7 +9,7 @@ import { createBeat } from './live/beat.js';
 import { openLive } from './live/open.js';
 import { createTable } from './model/table.js';
 import { follow, walletIn } from './route.js';
-import { createAnswers } from './ui/answers.js';
+import { showAnswers } from './ui/answers.js';
 import { createAsk } from './ui/ask.js';
 import { createConnect } from './ui/connect.js';
 import { createGiants } from './ui/giants.js';
@@ -51,13 +51,12 @@ const home = createHome($('#deep'), $('#tide'), { lamp, onPick: kind => card?.op
 const show = createShow($('#share'), { toast });
 const sea = createSea($('#species'), { row: number => table.row(number), onPick: kind => card?.openKind(kind), go: name => pages.go(name) });
 const write = createWrite({ paper: $('#paper'), text: $('#words'), make: $('#write-picture'), other: $('#write-other'), font: $('#write-font') }, { show, water, toast });
-const answers = createAnswers($('.faq'), $('.top'));
+showAnswers($('.faq'));
 const pages = createPages($$('.page'), $$('#ways a'), { at: name => walletIn(name) ? 'collection' : name });
 pages.turned.on(({ page, from }) => {
   if (from) water.ripple(from);
   lamp.set(page === 'home' ? { dark: AT_HOME, way: home.way } : { dark: 0 });
   if (page === 'write') write.enter();
-  if (page === 'faq') answers.rest();
 });
 pages.start();
 drawStill({ steps: $$('[data-kinds]'), split: $('#split-list') });
@@ -75,7 +74,7 @@ async function find() {
 }
 const found = await find(), live = !!found;
 table = createTable(live ? found.siphons.looks.seed : EXAMPLES);
-const room = live ? await openLive({ ink, ...found, table, sea, show, toast, connect, pick: number => card.openNumber(number) }) : openBefore({ ink, table, connect }), { world, deeds, share } = room;
+const room = live ? await openLive({ ink, ...found, table, sea, show, toast, connect, letGo, pick: number => card.openNumber(number) }) : openBefore({ ink, table, connect }), { world, deeds, share } = room;
 document.documentElement.classList.toggle('live', live);
 
 // ---- its views
@@ -85,7 +84,9 @@ if (!COIN) addresses(found && { coin: found.coin.token, creatures: found.siphons
 createOrigin($('#origin-list'), $('#origin-note'), { siphons: found?.siphons, world, table, toast });
 const explorer = createExplorer({ species: $('#find-species'), trait: $('#find-trait'), number: $('#find-number'), deal: $('#deal'), found: $('#found'), hand: $('#hand') }, { table, onPick: card.openNumber });
 const collection = createCollection($('#collection'), { pages, world, table, onOwn: card.openKind, onPick: card.openNumber, share, none: room.none, yours: room.yours, deeds, toast });
-const goBack = () => { pages.go('collection'); collection.pick(); }, convert = createConvert($('#convert-ways'), { ways: state => room.ways(state, goBack) });
+/** Opens the collection, where the visitor picks who goes back. */
+function letGo(want) { pages.go('collection'); collection.letGo(want); }
+const convert = createConvert($('#convert-ways'), { ways: room.ways });
 const views = [
   sea, card, explorer, collection, convert, createFront($('#when'), $('#try'), { live, start: room.start }), createDoor($('#door'), { connect, go: pages.go, collect: room.collect }), createYours($('#yours'), room.yours), createPots($('#pot-list'), $('#pot-note'), room.underPots), ...room.views,
 ];

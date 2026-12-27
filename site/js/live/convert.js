@@ -19,8 +19,8 @@ function onlyCreatures({ pots, dollars: price }) {
   return all >= FULL && coins(all) + ' HKT are in the pots right now, ' + dollars(all * price) + '. Only creatures get a share.';
 }
 
-/** hookit(label): the way to the coin on Hookit. pick: opens the collection, where one picks who goes back. */
-export function ways(state, { deeds, connect, hookit, pick }) {
+/** hookit(label): the way to the coin on Hookit. */
+export function ways(state, { deeds, connect, hookit }) {
   const { account, wallet, change, numbers, rising, toll } = state, whole = wholeCoins(state), burned = Math.round(toll * 100) + '%';
   return [{
     title: 'Coins into creatures', fee: '0% fee', cost: 'Only gas and the draw, together a few cents.',
@@ -32,7 +32,7 @@ export function ways(state, { deeds, connect, hookit, pick }) {
     title: 'Creatures into coins', fee: burned + ' fee', cost: 'Burned for good, nobody gets it. One creature gives ' + part(1 - toll) + ' SIPHON.',
     has: account && wallet && 'You have ' + plural(numbers.length, 'creature'),
     text: 'The coins come into your wallet, to sell on Hookit or to convert again.',
-    acts: numbers.length ? [{ label: 'Pick who goes back', does: pick, main: !whole }] : [],
+    acts: numbers.length ? [{ label: 'Pick who goes back', does: () => deeds.letGo('coins'), main: !whole }] : [],
     note: 'You pick them one by one, and nothing happens to the others. It burns a little so that nobody can flip for free until a rare one comes up. A creature can also be sold as it is, on OpenSea.',
   }];
 }

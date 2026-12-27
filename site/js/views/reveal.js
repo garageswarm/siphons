@@ -23,8 +23,9 @@ const wait = ms => new Promise(done => setTimeout(done, ms));
 const inOrder = numbers => [...numbers].sort((one, two) => one - two);
 const placeOf = number => stepOf(SPECIES[speciesOf(number)].depth);
 
-/** What can be done at the end. deeds: see js/deeds.js. share: shows a picture to post. get: { label, does }, for more. */
-export function createReveal(dialog, { world, table, deeds, share, get, toast }) {
+/** What can be done at the end. deeds: see js/deeds.js. share: shows a picture to post. get: { label, does }, for
+    more. reroll(state): the same for doubles, or null. */
+export function createReveal(dialog, { world, table, deeds, share, get, reroll, toast }) {
   const image = el('img', { alt: '' }), name = el('p', { class: 'reveal-name' }), line = el('p', { class: 'soft' }), tally = el('p', { class: 'reveal-tally' });
   const canvas = el('canvas', { class: 'reveal-water', 'aria-hidden': 'true' }), meters = el('b'), water = el('span'), sign = el('p', { class: 'reveal-sign', 'aria-hidden': 'true' }), mark = el('i');
   const scale = el('div', { class: 'reveal-scale', 'aria-hidden': 'true' }, WATERS.map(({ name }) => el('span', {}, name)), mark);
@@ -109,7 +110,7 @@ export function createReveal(dialog, { world, table, deeds, share, get, toast })
   function finish() {
     if (!dialog.open || !end.hidden) return;
     turn++;
-    const { numbers, before } = shown, { log, back, others } = world.look(), isNew = number => !before.log.has(speciesOf(number));
+    const { numbers, before } = shown, state = world.look(), { log } = state, again = reroll(state), isNew = number => !before.log.has(speciesOf(number));
     const now = reached(log.size), won = NEEDS.slice(reached(before.log.size), now), next = NEEDS[now], rarest = [...numbers].reverse(), fresh = rarest.filter(isNew);
     const pots = won.length ? 'You share the ' + (won.length > 1 ? 'pots' : 'pot') + ' for ' + listed(won) + ' now.' : next ? 'You have ' + log.size + ' species, and ' + (next - log.size) + ' more open the ' + (now ? 'next' : 'first') + ' deep pot.' : '';
     const leave = does => () => { dialog.close(); does?.(); };
@@ -119,8 +120,7 @@ export function createReveal(dialog, { world, table, deeds, share, get, toast })
     descent.stay(placeOf(numbers.at(-1))); enter(waterAt(placeOf(numbers.at(-1))));
     end.classList.toggle('sole', numbers.length === 1);
     fill(end, numbers.length === 1 ? sole(numbers[0], !!fresh.length, pots) : several(rarest, new Set(fresh.map(speciesOf)).size, isNew, pots), el('div', { class: 'acts' },
-      others > 0 && el('button', { class: 'btn main', onclick: leave(() => deeds.reroll(back)) }, 'Throw ' + (back.length === 1 ? 'a double' : back.length + ' doubles') + ' back for ' + (others === 1 ? 'another' : others + ' others')),
-      act({ ...get, does: get.does && leave(get.does), main: !others }), el('button', { class: 'btn', onclick: leave(share) }, 'Share'), el('button', { class: 'btn', onclick: leave(fresh.length ? () => deeds.show(speciesOf(fresh[0])) : null) }, 'Look around')));
+      again && act({ ...again, does: leave(again.does) }), act({ ...get, does: get.does && leave(get.does), main: !again }), el('button', { class: 'btn', onclick: leave(share) }, 'Share'), el('button', { class: 'btn', onclick: leave(fresh.length ? () => deeds.show(speciesOf(fresh[0])) : null) }, 'Look around')));
   }
   const inAll = number => SPECIES[speciesOf(number)].count;
 

@@ -1,17 +1,16 @@
 // What the bar at the foot of the window says and offers on Ink.
-import { coins, dollars, part, short } from '../lib/amounts.js';
+import { LEAST, coins, dollars, part, short } from '../lib/amounts.js';
 import { num, plural } from '../lib/dom.js';
 import { NEEDS } from '../model/pots.js';
 import { KINDS } from '../model/species.js';
 import { collecting } from './collect.js';
 import { converting } from './convert.js';
-
-const LEAST = .005; // of a coin that is worth a word
+import { rerolling } from './reroll.js';
 
 /** Resolves to { title, text, acts, aside, echoes, counts }. acts: see js/ui/act.js. echoes: the first page offers the same right
     now. hookit(label): the way to the coin on Hookit. */
 export function guide(state, { deeds, hookit, connect, leave, share }) {
-  const { numbers, log, account, wallet, change, rising, late, overdue, toll, back, others, fromPots, dollars: price } = state;
+  const { numbers, log, account, wallet, change, rising, late, overdue, toll, fromPots, dollars: price } = state;
   if (!account) return { title: 'Got SIPHON?', text: 'Connect the wallet you bought with, and convert your coins into creatures. One coin, one creature, and back whenever you like.', echoes: true, acts: [hookit('Buy on Hookit'), { label: 'Connect a wallet', does: connect, main: true }] };
 
   const get = main => ({ ...hookit(numbers.length ? 'Trade on Hookit' : 'Buy on Hookit'), main });
@@ -33,7 +32,7 @@ export function guide(state, { deeds, hookit, connect, leave, share }) {
     aside, acts: [waits, change >= LEAST && { label: 'Take it out', does: () => deeds.takeOut([]) }, get(!whole), up],
   };
 
-  const next = NEEDS.find(need => log.size < need), dives = others > 0 && !!next;
+  const next = NEEDS.find(need => log.size < need), again = next && rerolling(state, deeds);
   return {
     title: log.size === KINDS ? 'All ' + KINDS + ' species' : log.size + ' of ' + KINDS + ' species', counts: true,
     text: [
@@ -41,6 +40,6 @@ export function guide(state, { deeds, hookit, connect, leave, share }) {
       next && (next - log.size) + ' more for the ' + (next === NEEDS[0] ? 'first deep' : 'next') + ' pot.',
     ].filter(Boolean).join(' '),
     aside,
-    acts: [waits, get(!whole && !dives), up || dives && { label: 'Throw ' + (back.length === 1 ? 'a double' : back.length + ' doubles') + ' back', does: () => deeds.reroll(back), main: true }],
+    acts: [waits, get(!whole && !again), up || again],
   };
 }
