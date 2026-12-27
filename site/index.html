@@ -20,8 +20,8 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/bagel-fat-one.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/figtree.woff2" crossorigin>
 <!-- Two files, so that nobody waits for a hundred of them. tools/files.mjs packs them out of js, art and css. -->
-<link rel="stylesheet" href="packed/main.css?v=8b77a320">
-<script type="module" src="packed/main.js?v=d9a9ad4a"></script>
+<link rel="stylesheet" href="packed/main.css?v=9538c44b">
+<script type="module" src="packed/main.js?v=3885e30c"></script>
 </head>
 <body>
 
@@ -71,11 +71,11 @@
 <section class="page" id="collection" data-title="Collection" hidden></section>
 
 <section class="page" id="board" data-title="Leaderboard" hidden>
-  <div class="aside">
+  <div class="aside" id="board-mine">
     <h2 tabindex="-1">Leaderboard</h2>
-    <p class="soft" id="board-note">Asking Ink who holds them.</p>
+    <p class="soft">Everybody who holds creatures, by how many of the 151 species they have. In a tie, whoever needed fewer creatures comes first.</p>
   </div>
-  <div id="board-all"></div>
+  <div id="board-all"><p class="soft">Asking Ink who holds them.</p></div>
 </section>
 
 <section class="page" id="portraits" data-title="Gallery" hidden>

@@ -3837,10 +3837,7 @@ function lazy(source, className = "") {
 }
 
 // js/model/board.js
-var ORDERS = {
-  species: (a2, b) => b.species - a2.species || a2.creatures - b.creatures || b.rarest - a2.rarest,
-  creatures: (a2, b) => b.creatures - a2.creatures || b.species - a2.species || b.rarest - a2.rarest
-};
+var inOrder = (a2, b) => b.species - a2.species || a2.creatures - b.creatures || b.rarest - a2.rarest;
 function ownersOf(holders) {
   const all = /* @__PURE__ */ new Map();
   for (let number = 1; number < holders.length; number++) {
@@ -3854,8 +3851,8 @@ function ownersOf(holders) {
   }
   return [...all.values()].map(({ seen, ...one }) => ({ ...one, species: seen.size }));
 }
-function board(owners, { by = "species", count, me, needs = [] }) {
-  const ranked = [...owners].sort(ORDERS[by]).map((one, i) => ({ ...one, place: i + 1, you: one.who === me }));
+function board(owners, { count, me, needs = [] }) {
+  const ranked = [...owners].sort(inOrder).map((one, i) => ({ ...one, place: i + 1, you: one.who === me }));
   return { top: ranked.slice(0, count), mine: ranked.find(({ you }) => you) || null, many: ranked.length, there: needs.map((need) => ranked.filter(({ species }) => species >= need).length) };
 }
 
@@ -3886,17 +3883,14 @@ var createYours = (box2, yours2) => ({
 
 // js/views/board.js
 var AT_ONCE = 25;
+var MORE = 50;
 var AGAIN = 6e4;
 var SOON = 1500;
-var ORDERS2 = {
-  species: { label: "Most species", note: "Top owners, by how many of the " + KINDS + " species they have. In a tie, whoever needed fewer creatures comes first." },
-  creatures: { label: "Most creatures", note: "Top owners, by how many creatures they have." }
-};
 function createBoard(page, { world: world2, table: table3, none, connect: connect2 }) {
-  const note = $("#board-note", page), mine = el("div"), steps = el("ol", { class: "levels" }), picks = el("div", { class: "picks", role: "group", "aria-label": "What counts" }), list = el("ol", { class: "board" }), more = el("div", { class: "acts" });
-  note.after(mine, steps);
-  $("#board-all", page).append(picks, el("div", { class: "board-head", "aria-hidden": "true" }, ["", "Owner", "Species", ladder(0), "Creatures", "Pots pay a day"].map((name) => typeof name === "string" ? el("span", {}, name) : name)), list, more);
-  let state = null, owners = null, by = "species", count = AT_ONCE;
+  const mine = el("div"), steps = el("ol", { class: "levels" }), all = $("#board-all", page), list = el("ol", { class: "board" }), more = el("div", { class: "acts" });
+  $("#board-mine", page).append(mine, steps);
+  const head = el("div", { class: "board-head", "aria-hidden": "true" }, ["", "Owner", "Species", ladder(0), "Creatures", "Pots pay a day"].map((name) => typeof name === "string" ? el("span", {}, name) : name));
+  let state = null, owners = null, count = AT_ONCE;
   let near2 = false, busy = false, asked = -Infinity, holds = "";
   new IntersectionObserver(([{ isIntersecting }]) => {
     near2 = isIntersecting;
@@ -3914,11 +3908,11 @@ function createBoard(page, { world: world2, table: table3, none, connect: connec
     }
     busy = false;
   }
-  function row({ who, place: place2, you, species, creatures, rarest: rarest2 }) {
+  function row({ who, place: place2, you, species, creatures, rarest: rarest2 }, apart2) {
     const kind = SPECIES[speciesOf(rarest2)], number = (n, ...words2) => el("span", { class: "board-count" }, el("b", {}, n), " ", words2.map((word2) => el("small", {}, word2)));
     return el(
       "li",
-      { class: you ? "you" : "" },
+      { class: [you && "you", apart2 && "apart", place2 <= 3 && "ahead"].filter(Boolean).join(" ") },
       el("b", { class: "board-place" }, num(place2)),
       el("a", { class: "board-who", href: "#" + (you ? "collection" : who), title: "Their rarest is " + a(kind.name) + ", one of " + num(kind.count) }, el("img", { src: portrait(table3.row(rarest2)), alt: "" }), you ? "You" : short(who)),
       number(num(species), "species"),
@@ -3928,9 +3922,10 @@ function createBoard(page, { world: world2, table: table3, none, connect: connec
     );
   }
   function rank({ top, mine: mine2, many }) {
-    refresh(list, top.map(row), mine2?.place > top.length && [el("li", { class: "board-gap", "aria-hidden": "true" }, "…"), row(mine2)]);
+    if (!list.isConnected) fill(all, head, list, more);
+    refresh(list, mine2?.place > top.length && row(mine2, true), top.map((one) => row(one)));
     refresh(more, many > top.length && act({ label: "Show more", does: () => {
-      count += AT_ONCE;
+      count += MORE;
       show2();
     } }));
   }
@@ -3952,17 +3947,11 @@ function createBoard(page, { world: world2, table: table3, none, connect: connec
     return ranked?.mine ? { amount: "Number " + num(ranked.mine.place), text: "of " + num(ranked.many) + " owners, " + has } : { text: "You are in, " + has + "." };
   }
   function show2() {
-    const ranked = owners && board(owners, { by, count, me: state.account, needs: NEEDS });
-    note.textContent = ORDERS2[by].note;
-    refresh(picks, Object.entries(ORDERS2).map(([name, { label }]) => el("button", { "aria-pressed": String(name === by), onclick: () => {
-      by = name;
-      show2();
-    } }, label)));
+    const ranked = owners && board(owners, { count, me: state.account, needs: NEEDS });
     refresh(mine, sayYours(place(ranked)));
     climb(ranked?.there);
     page.classList.toggle("mine", state.numbers.length > 0);
     if (ranked) rank(ranked);
-    else refresh(list, el("li", { class: "board-gap soft" }, "Asking Ink who holds them."));
   }
   function draw2(next = state) {
     state = next;
@@ -4387,7 +4376,7 @@ var SHOWN2 = 9;
 var LATE = 15e3;
 var RARE = 6;
 var wait2 = (ms) => new Promise((done) => setTimeout(done, ms));
-var inOrder = (numbers) => [...numbers].sort((one, two) => one - two);
+var inOrder2 = (numbers) => [...numbers].sort((one, two) => one - two);
 var placeOf = (number) => stepOf(SPECIES[speciesOf(number)].depth);
 function createReveal(dialog, { world: world2, table: table3, deeds: deeds3, share: share3, get, reroll, toast: toast2 }) {
   const image = el("img", { alt: "" }), name = el("p", { class: "reveal-name" }), line = el("p", { class: "soft" }), tally = el("p", { class: "reveal-tally" });
@@ -4436,7 +4425,7 @@ function createReveal(dialog, { world: world2, table: table3, deeds: deeds3, sha
     const late = setTimeout(() => {
       if (mine === turn2) fill(line, "This draw takes longer than usual. You can look around meanwhile, they come up all the same.");
     }, LATE);
-    const numbers = inOrder(await up);
+    const numbers = inOrder2(await up);
     clearTimeout(late);
     if (!numbers.length) {
       if (mine === turn2) dialog.close();

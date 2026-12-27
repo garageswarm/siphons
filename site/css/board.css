@@ -15,7 +15,6 @@
 .levels .there .level-far { color: var(--lamp); }
 
 /* ---- everybody */
-#board .picks { width: max-content; margin-bottom: 14px; }
 .board-head, .board li { display: grid; grid-template-columns: var(--row); gap: 0 20px; align-items: center; padding: 0 14px; }
 .board-head { font-weight: 600; color: var(--soft); padding-bottom: 6px; }
 .board-head > * { font-size: 14px; }
@@ -27,10 +26,10 @@
 .board li { min-height: 60px; border-top: 1px solid color-mix(in oklab, var(--line) 55%, transparent); }
 .board li.you { border-top-color: transparent; border-radius: 20px; background: var(--raised); box-shadow: inset 0 0 0 2px var(--lamp); }
 .board li.you + li { border-top-color: transparent; }
-.board .board-gap { display: block; min-height: 0; padding: 12px 14px; }
+.board li.apart { margin-bottom: 14px; }
 .board b { font: 400 21px/1 var(--display); }
 .board-place { text-align: right; color: var(--soft); }
-.board li:nth-child(-n + 3) .board-place, .board .you .board-place { color: var(--lamp); }
+.board :is(.ahead, .you) .board-place { color: var(--lamp); }
 .board-who { display: flex; align-items: center; gap: 12px; font-weight: 600; white-space: nowrap; color: var(--ink); text-decoration: none; }
 .board-who:hover { color: var(--lamp); }
 .board-who img { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--raised); }
@@ -60,7 +59,6 @@
 @media (max-width: 800px) {
   #board { --row: 2.2ch minmax(0, 1fr) auto; }
   .board-head { display: none; }
-  #board .picks button { padding: 0 15px; }
   .board li { gap: 10px 12px; padding: 11px 10px 12px; }
   .board-count:not(:last-child) small, .board-count small + small { position: static; clip-path: none; }
   .board .ladder { grid-area: 2 / 1 / 3 / -1; margin: 0 6px; }

@@ -2276,10 +2276,6 @@ body:has(dialog[open]) {
 .levels .there .level-far {
   color: var(--lamp);
 }
-#board .picks {
-  width: max-content;
-  margin-bottom: 14px;
-}
 .board-head,
 .board li {
   display: grid;
@@ -2327,10 +2323,8 @@ body:has(dialog[open]) {
 .board li.you + li {
   border-top-color: transparent;
 }
-.board .board-gap {
-  display: block;
-  min-height: 0;
-  padding: 12px 14px;
+.board li.apart {
+  margin-bottom: 14px;
 }
 .board b {
   font: 400 21px/1 var(--display);
@@ -2339,8 +2333,7 @@ body:has(dialog[open]) {
   text-align: right;
   color: var(--soft);
 }
-.board li:nth-child(-n+3) .board-place,
-.board .you .board-place {
+.board :is(.ahead, .you) .board-place {
   color: var(--lamp);
 }
 .board-who {
@@ -2431,9 +2424,6 @@ body:has(dialog[open]) {
   }
   .board-head {
     display: none;
-  }
-  #board .picks button {
-    padding: 0 15px;
   }
   .board li {
     gap: 10px 12px;
