@@ -3,6 +3,9 @@ import { el } from '../lib/dom.js';
 
 const away = href => /^https?:/.test(href) && { target: '_blank', rel: 'noopener' };
 
+/** A label of which a narrow window only shows the first part, see css/base.css. */
+export const longer = (first, rest) => el('span', {}, first, el('span', { class: 'longer' }, rest));
+
 /** { label, does } or { label, href }. main: what most people want. twice: the same stands somewhere else on the screen, so
     this one goes first where it gets tight. off: not right now. title: more about it. */
 export function act({ label, does, href, main, twice, off, title }) {

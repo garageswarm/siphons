@@ -3,6 +3,7 @@
 import { $, num } from '../lib/dom.js';
 import { createDeeds } from '../deeds.js';
 import { coinUrl } from '../ink/network.js';
+import { longer } from '../ui/act.js';
 import { createBoard } from '../views/board.js';
 import { createFacts } from '../views/facts.js';
 import { createLatest } from '../views/latest.js';
@@ -35,14 +36,14 @@ export async function openLive({ ink, coin, siphons, table, sea, show, toast, co
   }
   return {
     world, deeds, share,
-    start: () => [{ label: 'Convert coins to creatures', href: '#convert' }, hookit('Buy on Hookit')],
+    start: () => [{ label: longer('Convert coins', ' to creatures'), href: '#convert' }, hookit('Buy on Hookit')],
     ways: state => ways(state, { deeds, connect, hookit }),
     collect: state => collecting(state, deeds),
     yours: state => yours(state, { deeds, connect }),
     none,
     more: {
       missing(kind) { const href = world.marketUrl(kind); return [{ label: 'Look for one on OpenSea', href, off: !href }]; },
-      own: number => [{ label: 'Convert back to a coin', does: () => deeds.takeOut([number]) }, onOpenSea(number, 'Sell on OpenSea')],
+      own: number => [{ label: longer('Convert back', ' to a coin'), does: () => deeds.takeOut([number]) }, onOpenSea(number, 'Sell on OpenSea')],
       any: number => world.look().water.held[number] ? [onOpenSea(number)] : [],
     },
     underPots: () => 'Half of what is in the first pot comes out within a day, and half of a deep one within ten days.',

@@ -1,9 +1,10 @@
 // A question in a dialog. Resolves to the answer that was pressed, or '' when it was closed.
 import { el, fill } from '../lib/dom.js';
+import { closesBeside } from './dialogs.js';
 
 /** answers: [[key, label]], the last one is the main one. body: texts or nodes. */
 export function createAsk(dialog) {
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  closesBeside(dialog);
   return (title, body, answers) => new Promise(done => {
     const finish = key => { dialog.removeEventListener('close', onClose); dialog.close(); done(key); };
     // Escape, or a press next to it. The event comes late, when the next question can be open already.

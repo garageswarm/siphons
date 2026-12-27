@@ -8,12 +8,13 @@ import { income } from '../model/pots.js';
 import { KINDS, SPECIES, a, speciesOf } from '../model/species.js';
 import { MOST_BACK, othersFor } from '../model/world.js';
 import { linkTo, walletIn } from '../route.js';
-import { act } from '../ui/act.js';
+import { act, longer } from '../ui/act.js';
 import { keepFit } from '../ui/fit.js';
 import { createBlank, createDealt } from './dealt.js';
 import { sayYours } from './yours.js';
 
-const SIZES = { gap: 14, least: 148, most: 300 }, MANY = 240; // pixels, see js/ui/fit.js, and how many hang there until somebody asks for more
+const PHONE = 500, SIZES = width => ({ gap: 14, least: width < PHONE ? 104 : 148, most: 300 }); // pixels, see js/ui/fit.js: on a phone three of them hang next to each other
+const MANY = 240; // how many hang there until somebody asks for more
 const BLANK = ['Hammerhead', 'Octo', 'Nautilus', 'Angler', 'Seahorse', 'Kraken', 'Moon Jelly', 'Leviathan']; // who stands for those that are not there yet
 const AGAIN = 30000; // ms between two looks into somebody else's wallet
 
@@ -29,7 +30,7 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
   let many = MANY, cards = new Map(), blanks = null, picked = null, want = ''; // cards: who hangs there, by number. picked: the numbers of those that are to go, while the visitor picks some, and want: what for, 'coins' or 'others'
   const isOwn = () => !whose || whose === state.account || !world.of;
   const dealt = createDealt({ table, onPick: number => picked ? pick(number) : isOwn() ? onOwn(speciesOf(number), number) : onPick(number) });
-  const measure = keepFit(hand, { count: () => cards.size, ...SIZES }), room = hand.firstChild;
+  const measure = keepFit(hand, { count: () => cards.size, sizes: SIZES }), room = hand.firstChild;
 
   // ---- whose
 
@@ -71,18 +72,19 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
   /** They go, and the visitor sees what is left. move(numbers): resolves to nothing if they have not. */
   const sends = move => async () => { if (await move([...picked])) stop(); };
 
-  /** What the visitor picks them for: the words, and what happens to those that go. */
+  /** What the visitor picks them for: the words, and what happens to those that go. says(): what comes of it, and what a phone has
+      no room for. */
   const WANTS = {
     coins: {
       title: 'Convert back to coins', ask: 'Press everybody you want to convert back. Nothing happens to the others.', hint: 'A rare one may bring more on OpenSea.',
-      says: (many, { toll, change }) => 'back into the water, which burns ' + Math.round(toll * 100) + '% of ' + (many === 1 ? 'its coin. ' : 'their coins. ') + part(many * (1 - toll) + change) + ' coins come into your wallet, and you can sell them on Hookit.',
+      says: (many, { toll, change }) => ['back into the water, which burns ' + Math.round(toll * 100) + '% of ' + (many === 1 ? 'its coin. ' : 'their coins. ') + part(many * (1 - toll) + change) + ' coins come into your wallet.', ' You can sell them on Hookit.'],
       label: many => 'Convert ' + num(many) + ' back', does: numbers => deeds.takeOut(numbers),
     },
     others: {
       title: 'Reroll', ask: 'Press everybody you want to throw back. Others come up for them, any of the 151.', hint: 'Your doubles are on top, the rarest first.',
       says(many, { toll, change }) {
         const others = Math.max(othersFor(many, { toll, change }), 1), over = many * (1 - toll) + change - others;
-        return 'back, which burns ' + Math.round(toll * 100) + '% of ' + (many === 1 ? 'its coin, and another one comes' : 'their coins, and ' + num(others) + (others === 1 ? ' other comes' : ' others come')) + ' up, any of the 151. ' + (over >= LEAST ? part(over) + ' SIPHON stays here for the next one. ' : '') + (many === 1 ? 'Press it again to keep it.' : 'Press the ones you want to keep.');
+        return ['back, which burns ' + Math.round(toll * 100) + '% of ' + (many === 1 ? 'its coin, and another one comes' : 'their coins, and ' + num(others) + (others === 1 ? ' other comes' : ' others come')) + ' up, any of the 151.', ' ' + (over >= LEAST ? part(over) + ' SIPHON stays here for the next one. ' : '') + (many === 1 ? 'Press it again to keep it.' : 'Press the ones you want to keep.')];
       },
       label: many => 'Reroll ' + num(many), does: numbers => deeds.reroll(numbers),
     },
@@ -91,7 +93,7 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
     const { title: heading, ask, hint, says, label, does } = WANTS[want], chosen = picked.size;
     title.textContent = heading;
     refresh(about,
-      chosen ? el('p', {}, el('b', {}, num(chosen) + ' picked. '), (chosen === 1 ? 'It goes ' : 'They go ') + says(chosen, state)) : el('p', { class: 'soft' }, ask),
+      chosen ? el('p', {}, el('b', {}, num(chosen) + ' picked. '), chosen === 1 ? 'It goes ' : 'They go ', longer(...says(chosen, state))) : el('p', { class: 'soft' }, ask),
       el('div', { class: 'acts' }, doubles.length > 0 && act({ label: 'My doubles', does: () => pickThese(doubles) }), want === 'coins' && act({ label: 'All', does: () => pickThese([...numbers].sort(table.rarer).reverse()) }), chosen > 0 && act({ label: 'Nobody', does: () => pickThese([]) })),
       chosen > 0 && (want === 'coins' || doubles.length > 0) && el('p', { class: 'soft small' }, hint),
       el('div', { class: 'acts' }, chosen > 0 && act({ label: label(chosen), main: true, off: busy, does: sends(does) }), act({ label: 'Keep them all', does: stop })));

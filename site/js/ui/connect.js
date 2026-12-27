@@ -34,7 +34,7 @@ async function noWallet(ask, toast) {
   const answer = await ask('No wallet here', phone.matches ? [
     'On a phone this page has to be open inside your wallet. Pick yours:',
     el('p', { class: 'acts' }, BROWSERS.map(([name, open]) => el('a', { class: 'btn', href: open(here), target: '_blank', rel: 'noopener' }, name))),
-    'In Kraken Wallet go to Explore and paste the link. Any other wallet with a browser works the same way.',
+    'In Kraken Wallet go to Explore and paste the link. Rabby and any other wallet with a browser work the same way.',
   ] : ['This browser has no wallet in it. Install one such as MetaMask or Rabby, then reload the page. On a phone, open this page inside your wallet.'], [['copy', 'Copy the link to this page']]);
   if (answer !== 'copy') return;
   try { await navigator.clipboard.writeText(here); toast('Copied. Paste it into your wallet’s browser.'); } catch { toast('This browser would not copy it.'); }

@@ -18,7 +18,7 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 .brand small { display: block; font-size: 14px; line-height: 1.2; color: var(--soft); margin-top: -1px; white-space: nowrap; }
 .ways { display: flex; gap: 2px; }
 .ways a { display: grid; grid-auto-flow: column; place-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; font-weight: 600; color: var(--soft); text-decoration: none; white-space: pre; }
-.ways a:hover { color: var(--ink); }
+@media (hover: hover) { .ways a:hover { color: var(--ink); } }
 .ways a[aria-current] { color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
 .door { justify-self: end; display: flex; gap: 8px; }
 .tag { display: inline-block; padding: 7px 15px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); color: var(--soft); font-weight: 600; font-size: 14px; line-height: 1.2; }
@@ -70,14 +70,14 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 /* ---- a portrait with its name */
 .dealt { display: grid; text-align: left; line-height: 1.25; border-radius: 22px; align-content: start; }
 .dealt img { width: 100%; aspect-ratio: 1; border-radius: 22px; margin-bottom: 7px; background: var(--raised); transition: box-shadow .2s; }
-button.dealt:hover img { box-shadow: 0 0 0 3px var(--lamp); }
+@media (hover: hover) { button.dealt:hover img { box-shadow: 0 0 0 3px var(--lamp); } }
 .dealt b { font-size: 14px; }
 .dealt small { font-size: 14px; color: var(--soft); }
 /* Whoever nobody may see yet, and places that wait for somebody. The shape is cut out of the light, the ground stays. */
 .dealt.unseen { position: relative; }
 .dealt.unseen::before { content: ''; position: absolute; inset: 0 0 auto; aspect-ratio: 1; border-radius: 22px; background: var(--raised); }
 .dealt.unseen img { position: relative; background: none; padding: 11%; filter: brightness(0) invert(1); opacity: .13; transition: opacity .2s; }
-button.dealt.unseen:hover img { box-shadow: none; opacity: .26; }
+@media (hover: hover) { button.dealt.unseen:hover img { box-shadow: none; opacity: .26; } }
 
 /* ---- words on the left, and portraits on the right: the gallery, and what somebody has caught */
 #collection, #portraits { --room: calc(var(--tall) - var(--bar) - var(--foot) - 28px); display: grid; grid-template-columns: 312px minmax(0, 1fr); gap: 24px clamp(28px, 4vw, 72px); position: relative; }
@@ -233,22 +233,53 @@ body:has(dialog[open]) #toast { top: max(16px, env(safe-area-inset-top)); bottom
   .ways a { flex: none; padding: 0 clamp(5px, 1.5vw, 13px); font-size: clamp(14px, 3.7vw, 15.5px); min-height: 40px; }
   .door .btn { min-height: 40px; padding: 0 15px; }
 }
+/* It steps aside while somebody reads. js/ui/shy.js says when. */
+@media (max-width: 860px), (max-height: 500px) {
+  .top { transition: translate .3s cubic-bezier(.3, .7, .2, 1); }
+  .reading .top:not(:has(:focus-visible)) { translate: 0 -100%; }
+}
+@media (max-width: 1120px) and (max-height: 500px) {
+  html { --bar: 54px; }
+  .top { grid-template: 54px / auto minmax(0, 1fr) auto; gap: 0 14px; }
+  .brand-name { display: none; }
+  .ways { grid-area: 1 / 2; width: 100%; margin: 0; }
+  .ways a { padding: 0 9px; }
+}
 @media (max-width: 860px) {
   .page { padding-top: 10px; }
   #collection, #portraits { grid-template-columns: minmax(0, 1fr); --room: auto; }
-  /* The portraits come before the way into another wallet. */
-  #collection { row-gap: 14px; }
-  #collection .aside { display: contents; }
-  #collection .aside .finder { order: 1; margin-top: 18px; }
+  .aside h2 + p { margin-top: 0; }
+  /* The bar at the foot has the same button. */
+  html:not(.known) .yours .btn { display: none; }
+  /* The portraits come before the way into another wallet, unless there are none. */
+  #collection, #portraits { row-gap: 14px; }
+  :is(#collection, #portraits) .aside { display: contents; }
+  #collection:not(.vacant) .aside .finder { order: 1; margin-top: 18px; }
+  .vacant .dealt:nth-of-type(n + 7) { display: none; }
+  .hand.fits .dealt small { display: block; }
+  /* In the gallery the pictures come first, and the words after them. */
+  #portraits .frame { order: 1; }
+  #portraits .aside > .btn { order: 2; justify-self: center; }
+  #portraits .aside > p:not(#found) { order: 3; }
   /* Whoever picks some goes down the whole collection, so what can be done with them stays in sight. */
-  .picking { padding-bottom: 260px; }
-  .picking .aside-say { position: fixed; z-index: 25; left: 14px; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); width: auto; gap: 10px; padding: 14px 16px; border-radius: 26px; background: var(--raised); box-shadow: 0 0 0 1px var(--line), 0 18px 60px #0008; font-size: 14px; }
+  .picking { padding-bottom: 210px; }
+  .picking .aside-say { position: fixed; z-index: 25; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; gap: 10px; padding: 14px 14px 12px; border-radius: 28px; background: var(--raised); box-shadow: 0 0 0 1px var(--line), 0 18px 60px #0008; font-size: 15px; line-height: 1.4; }
   .picking .aside-say .small { display: none; }
-  .picking .aside-say .btn { min-height: 40px; padding: 0 13px; font-size: 14px; }
+  .picking .aside-say .btn { flex: 1 1 calc(50% - 4px); min-height: 42px; padding: 0 8px; font-size: 15px; }
   .finder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .finder label:last-child { grid-column: 1 / -1; }
   .halves, .both, .pots-top { grid-template-columns: minmax(0, 1fr); }
   .way .btn { flex: 1 1 auto; padding: 0 18px; font-size: 16px; }
+  :is(#origin-note, .facts-ways) .plain { padding: 0; }
+  /* What one came for stands before why and how. */
+  .way > .acts { order: 1; }
+  .way > p:not([class]) { order: 2; }
+  .way > .way-gain { order: 3; }
+  .way > .small { order: 4; }
+}
+@media (max-width: 700px) and (min-height: 501px) {
+  html { --bar: 96px; }
+  .top { grid-template-rows: 54px 42px; }
 }
 @media (max-width: 700px) {
   .steps { grid-template-columns: minmax(0, 1fr); }
@@ -258,14 +289,22 @@ body:has(dialog[open]) #toast { top: max(16px, env(safe-area-inset-top)); bottom
   .pot-need, .pot-glass { grid-row: 1 / 4; }
   .pot-glass { width: 28px; height: 72px; }
   .pot > p { grid-column: 3; margin: 0; }
+  /* How deep it is stands on the left already. */
+  .pot:not(.mine, :first-child) .pot-when { display: none; }
   .pot-need b { font-size: 32px; }
-  .pot-need small { font-size: 14px; }
+  .pot-need small { display: block; font-size: 14px; line-height: 1.2; }
   .pot-inside small { display: inline; margin-left: 8px; }
   .facts { gap: 16px 14px; padding: 18px 18px 14px; }
   .facts dd { font-size: 21px; }
   .facts dt, .facts-ways { font-size: 14px; }
   .facts dd small { font-size: 14px; }
   .facts-ways { gap: 0 20px; }
-  .dealt, .dealt img { border-radius: 16px; }
+  .dealt, .dealt img, .dealt.unseen::before { border-radius: 16px; }
   .dealt b { font-size: 14px; }
+  .dealt[aria-pressed=true]::after { right: 6px; top: 6px; width: 26px; height: 26px; font-size: 15px; line-height: 26px; }
+  /* What somebody has, two and two. */
+  .tally { grid-template: repeat(4, auto) / repeat(2, minmax(0, 1fr)); grid-auto-flow: column; gap: 0 20px; width: 100%; }
+  .tally dt { font-size: 15px; }
+  .tally dd { margin-bottom: 8px; }
+  #collection:not(.picking) .aside-say .acts .btn { flex: 1 1 calc(50% - 4px); min-width: max-content; padding: 0 8px; font-size: 15px; }
 }

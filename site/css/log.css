@@ -1,13 +1,13 @@
-/* The bar at the foot of the window, and one species up close. */
+/* The bar at the foot of the window. */
 
 .log { position: fixed; z-index: 25; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); translate: -50% 0; width: min(1180px, 100vw - 28px); padding: 12px 14px 12px 24px; border-radius: 30px; background: color-mix(in oklab, var(--raised) 94%, transparent); box-shadow: 0 0 0 1px var(--line), 0 18px 60px #0008; backdrop-filter: blur(14px);
   display: grid; grid-template-columns: minmax(230px, auto) minmax(0, 1fr) auto; gap: 8px 30px; align-items: center; transition: translate .35s, opacity .25s; }
-.log:empty { display: none; }
+.log:empty, .log-turn { display: none; }
 /* While the first page offers the same, the bar waits. */
 .log.waits { translate: -50% 130%; opacity: 0; visibility: hidden; transition: translate .35s, opacity .25s, visibility 0s .35s; }
 .log-count { font: 400 24px/1.1 var(--display); }
 /* On the wall, with the collection and on the leaderboard the same stands on the page. */
-:is([data-page=species], [data-page=collection], [data-page=board]) .log.counts .log-count { display: none; }
+@media (min-width: 1001px) and (min-height: 501px) { :is([data-page=species], [data-page=collection], [data-page=board]) .log.counts .log-count { display: none; } }
 /* An empty collection says itself how it fills, and whoever picks some has other things to press. */
 body:has(#collection:is(.vacant, .picking):not([hidden])) .log { display: none; }
 .log-say .small { max-width: 44ch; }
@@ -23,58 +23,52 @@ body:has(#collection:is(.vacant, .picking):not([hidden])) .log { display: none; 
 .log.empty .ladder { display: none; }
 .log.empty .small { max-width: none; }
 
-#card { width: min(94vw, 1060px); max-height: calc(var(--full) * .92); padding: 0; border: 0; border-radius: 32px; color: var(--ink); background: var(--ground); box-shadow: 0 0 0 1px var(--line), 0 40px 120px #000a; overflow: auto; }
-#card h2:focus { outline: none; }
-#card::backdrop { background: #000a; }
-body:has(dialog[open]) { overflow: hidden; }
-#card[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.card-art { background: var(--cell); }
-.card-art img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; }
-.card-art.hidden img { filter: brightness(0) invert(1); opacity: .14; object-fit: contain; }
-.card-say { padding: 24px 28px; display: grid; gap: 11px; align-content: center; justify-items: start; min-height: 480px; }
-.card-say h2 { font-size: clamp(34px, 4.4vw, 54px); }
-.card-turn { margin-top: 6px; }
-.card-news { font-weight: 600; }
-.card-keep .plain { min-height: 32px; font-size: 14px; margin-left: 8px; }
-.traits { display: grid; grid-template-columns: repeat(auto-fit, minmax(142px, 1fr)); gap: 6px; width: 100%; }
-.traits li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 6px; padding: 6px 11px 7px; border-radius: 14px; background: var(--raised); line-height: 1.25; }
-.traits small, .traits span { font-size: 12px; color: var(--soft); }
-.traits span { color: var(--lamp); }
-.traits b { grid-column: 1 / -1; font-size: 14px; font-weight: 650; letter-spacing: -.01em; }
-.dot { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, var(--line) 0 6px, transparent 7px); }
-.dot[aria-current] { background: radial-gradient(circle, var(--lamp) 0 8px, transparent 9px); }
-
 /* Where it gets tight, the way goes first. */
 @media (min-width: 1001px) and (max-width: 1200px) {
   .log:not(.empty) { grid-template-columns: minmax(0, 1fr) auto; }
   .log .ladder { display: none; }
 }
-@media (max-width: 1000px) {
-  .log:not(.empty) { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 16px; }
-  .log .ladder { margin: 2px 14px 18px 4px; }
-  [data-page=board] .log .ladder { display: none; }
-  .log:not(.empty) .acts .btn { flex: 1 1 auto; padding: 0 12px; }
-  .log .acts .twice { display: none; }
-  .log-say .small { max-width: none; }
+/* What one holds in the hand: one line, with how far one is and what comes next. A press on it shows the rest, see
+   js/views/log.js. What waits for one is offered at the top already. */
+@media (max-width: 1000px), (max-height: 500px) {
+  .log, .log.empty, .log:not(.empty) { width: min(520px, 100vw - 20px); bottom: max(10px, env(safe-area-inset-bottom)); grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 11px; padding: 8px 8px 8px 16px; border-radius: 30px; }
+  .log-say, .log-say .small { display: contents; }
+  .log .log-count { display: block; grid-area: 1 / 2; font-size: 17px; text-wrap: balance; }
+  .log:not(.counts) .log-count { grid-row: 1 / 3; }
+  .log:not(.open) .small > span, .log:not(.open, .guest) .acts .btn:not(.main), .log .acts .twice, .log:not(.counts) .ladder { display: none; }
+  .log .acts { grid-area: 1 / 3 / 3 / 4; }
+  .log .acts .btn { padding: 0 16px; font-size: 15px; }
+  .log.counts .ladder { display: block; grid-area: 2 / 2; margin: 0 6px 5px 0; }
+  .log:not(.open) .ladder { height: 7px; }
+  .log:not(.open) .ladder span { width: 11px; height: 11px; }
+  .log:not(.open) .ladder span.there { box-shadow: 0 0 0 2px var(--raised); }
+  .log:not(.open) .ladder b { display: none; }
+  /* All of it answers to the press, apart from what has something to do of its own. */
+  .log-turn { display: grid; place-items: center; grid-area: 1 / 1 / 3 / 2; width: 14px; }
+  .log-turn::before { content: ''; width: 10px; height: 10px; border: solid var(--soft); border-width: 2.4px 0 0 2.4px; border-radius: 2px 0 0; rotate: 45deg; translate: 0 3px; transition: rotate .2s, translate .2s; }
+  .log-turn::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .log :is(.log-count, .small, .ladder) { pointer-events: none; }
+  .log :is(.acts, .plain) { position: relative; z-index: 1; pointer-events: auto; }
+
+  .log.open { grid-template-columns: auto minmax(0, 1fr); gap: 11px; padding: 15px 16px 9px; }
+  .log.open .log-turn { grid-row: 1; }
+  .log.open .log-turn::before { rotate: 225deg; translate: 0 -2px; }
+  .log.open .log-count { grid-row: 1; font-size: 20px; }
+  .log.open .small > span { grid-column: 1 / -1; font-size: 15px; line-height: 1.4; color: var(--soft); }
+  .log.open.counts .ladder { grid-area: auto / 1 / auto / -1; margin: 4px 14px 24px 6px; }
+  .log.open .acts { grid-area: auto / 1 / auto / -1; }
+  .log.open .acts .btn { flex: 1 1 0; }
+  .log.open .small > .log-more { order: 1; display: flex; justify-content: center; gap: 22px; }
+  .log.open .log-more .plain { min-height: 38px; margin: 0; }
+
+  /* Whoever has no wallet here yet gets the two ways in. */
+  .log.guest { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+  .log.guest .log-count { display: none; }
+  .log.guest .acts { grid-area: 1 / 1; }
+  .log.guest .acts .btn { flex: 1 1 0; }
 }
-@media (max-width: 720px) {
-  .log { padding: 11px 13px 12px 15px; gap: 7px 12px; }
-  .log-say { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 1px 10px; }
-  /* What else one can do stands next to the title where there is room for it. */
-  .log-say .small { display: contents; }
-  .log-say .small > span { order: 1; flex: 1 0 100%; font-size: 14px; line-height: 1.35; color: var(--soft); }
-  .log-say .small > .log-more { order: 0; flex: none; }
-  .log.empty .small > span:first-child { display: none; }
-  /* Several things to press get a line of their own. */
-  .log.empty:has(.acts > :nth-child(2)) { grid-template-columns: minmax(0, 1fr); }
-  .log.empty .acts .btn { flex: 1 1 auto; padding: 0 12px; }
-  #card[open] { grid-template-columns: minmax(0, 1fr); }
-  .card-say { padding: 18px 20px 22px; min-height: 0; }
-  .card-art { height: min(41dvh, 94vw); overflow: hidden; }
-  .traits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* What one can do comes before the long list. */
-  .card-say > :is(.traits, .card-turn) { order: 1; }
-  .log-count { font-size: 18px; }
-  .log .acts { flex-wrap: wrap; }
-  .log .acts .btn { font-size: 14px; }
+/* Here the steps would lie on each other. */
+@media (max-width: 350px) {
+  .log:not(.open) .ladder { display: none; }
+  .log.counts:not(.open) .log-count { grid-row: 1 / 3; }
 }

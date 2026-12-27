@@ -8,7 +8,8 @@
 .faq details { border-top: 1px solid color-mix(in oklab, var(--line) 60%, transparent); }
 .faq summary { display: grid; grid-template-columns: minmax(0, 1fr) 13px; gap: 18px; align-items: center; padding: 9px 0 10px; font-size: 17px; font-weight: 600; line-height: 1.35; cursor: pointer; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary:hover, .faq [open] summary { color: var(--lamp); }
+.faq [open] summary { color: var(--lamp); }
+@media (hover: hover) { .faq summary:hover { color: var(--lamp); } }
 /* A plus that turns into a cross. */
 .faq summary::after { content: ''; height: 13px; color: var(--soft); background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat, linear-gradient(currentColor 0 0) center / 2px 100% no-repeat; transition: rotate .2s; }
 .faq [open] summary::after { rotate: 45deg; color: inherit; }
@@ -20,6 +21,7 @@
 @media (max-width: 860px) {
   .faq { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 16px; }
   .faq section { padding: 14px 18px 8px; border-radius: 26px; }
+  .faq summary { text-wrap: balance; }
   .faq h3 img { width: 46px; height: 46px; }
   .faq details > div { padding-right: 0; }
 }

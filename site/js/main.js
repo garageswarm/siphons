@@ -16,6 +16,7 @@ import { createGiants } from './ui/giants.js';
 import { createLamp } from './ui/lamp.js';
 import { createPages } from './ui/pages.js';
 import { createShow } from './ui/show.js';
+import { createShy } from './ui/shy.js';
 import { createTall } from './ui/tall.js';
 import { toast } from './ui/toast.js';
 import { createWater } from './ui/water.js';
@@ -45,6 +46,8 @@ const addresses = found => showAddresses({ first: $('#ca'), both: $('#ca-both') 
 if (COIN) { document.documentElement.classList.add('live'); addresses({ coin: COIN.token, creatures: COIN.creatures }); }
 
 createTall();
+createShy();
+addEventListener('touchstart', () => {}, { passive: true }); // or an iPhone does not show what is being pressed
 const water = createWater($('#water')), lamp = createLamp();
 let table = null, card = null;
 const home = createHome($('#deep'), $('#tide'), { lamp, onPick: kind => card?.openKind(kind) });

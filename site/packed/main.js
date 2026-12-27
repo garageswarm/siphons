@@ -1231,6 +1231,14 @@ function createDeeds({ world: world2, sea: sea2, toast: toast2, reveal, letGo: l
   };
 }
 
+// js/ui/act.js
+var away = (href) => /^https?:/.test(href) && { target: "_blank", rel: "noopener" };
+var longer = (first, rest) => el("span", {}, first, el("span", { class: "longer" }, rest));
+function act({ label, does, href, main, twice, off, title }) {
+  const looks = ["btn", main && "main", twice && "twice"].filter(Boolean).join(" ");
+  return href ? el("a", { class: looks, title, href, ...away(href) }, label) : el("button", { class: looks, title, disabled: off, onclick: does }, label);
+}
+
 // art/species/parts.js
 var parts = (kit) => {
   const { p, l, e, c, g, tr, bi, flip, skin, field, glimmer, fin, tail, body, I, F, D, K, N, A, M, C, B, a: a2, V, moving, sway, swim, limb, trim, ribbon, eye, pair, lip, mark, detail, sigil, spark, light, star, id, round, rep, mood, row, swing, through: through2, whole: whole2, taper: taper2, membrane: membrane2, arc: arc2, box: box2 } = kit;
@@ -3856,13 +3864,6 @@ function board(owners, { count, me, needs = [] }) {
   return { top: ranked.slice(0, count), mine: ranked.find(({ you }) => you) || null, many: ranked.length, there: needs.map((need) => ranked.filter(({ species }) => species >= need).length) };
 }
 
-// js/ui/act.js
-var away = (href) => /^https?:/.test(href) && { target: "_blank", rel: "noopener" };
-function act({ label, does, href, main, twice, off, title }) {
-  const looks = ["btn", main && "main", twice && "twice"].filter(Boolean).join(" ");
-  return href ? el("a", { class: looks, title, href, ...away(href) }, label) : el("button", { class: looks, title, disabled: off, onclick: does }, label);
-}
-
 // js/ui/ladder.js
 var along = (species) => 100 * Math.sqrt(species / KINDS);
 var ladder = (species) => el(
@@ -4028,32 +4029,41 @@ function createLatest(section, list, { table: table3, onPick }) {
 // js/views/log.js
 var BELOW = 14;
 function createLog(bar, { top }) {
-  let atTop = true, same2 = true;
+  let atTop = true, same2 = true, open = false, last = null;
   function settle() {
     const waits = same2 && atTop;
     bar.classList.toggle("waits", waits);
-    document.documentElement.style.setProperty("--foot", (waits || !bar.offsetHeight ? 0 : bar.offsetHeight + BELOW) + "px");
+    document.documentElement.style.setProperty("--foot", (waits || !bar.offsetHeight ? 0 : bar.offsetHeight + (parseFloat(getComputedStyle(bar).bottom) || BELOW)) + "px");
   }
   new IntersectionObserver(([{ isIntersecting }]) => {
     atTop = isIntersecting;
     settle();
   }).observe(top);
   new ResizeObserver(settle).observe(bar);
-  return {
-    draw({ log, logged, account, busy }, { title, text: text2, aside, acts, echoes = false, counts = false }) {
-      same2 = echoes;
-      settle();
-      bar.classList.toggle("empty", !logged);
-      bar.classList.toggle("counts", counts);
-      document.documentElement.classList.toggle("known", !!account);
-      refresh(
-        bar,
-        el("div", { class: "log-say" }, el("p", { class: "log-count" }, title), el("div", { class: "soft small" }, el("span", {}, text2), aside && [" ", el("span", { class: "log-more" }, aside.map(({ label, does }) => el("button", { class: "plain", onclick: does }, label)))])),
-        ladder(log.size),
-        el("div", { class: "acts" }, acts.filter(Boolean).map((one) => act({ ...one, off: busy || one.off })))
-      );
-    }
-  };
+  function unfold(next) {
+    if (next === open || !last) return;
+    open = next;
+    draw2(...last);
+  }
+  addEventListener("click", ({ target }) => {
+    if (!target.closest?.(".log-turn")) unfold(false);
+  });
+  function draw2(state, said) {
+    const { log, logged, account, busy } = state, { title, text: text2, aside, acts, echoes = false, counts = false } = said;
+    last = [state, said];
+    same2 = echoes;
+    settle();
+    for (const [name, on] of Object.entries({ empty: !logged, counts, guest: !account, open })) bar.classList.toggle(name, on);
+    document.documentElement.classList.toggle("known", !!account);
+    refresh(
+      bar,
+      account && el("button", { class: "log-turn", "aria-expanded": String(open), "aria-label": open ? "Show less" : "Show more", onclick: () => unfold(!open) }),
+      el("div", { class: "log-say" }, el("p", { class: "log-count" }, title), el("div", { class: "soft small" }, el("span", {}, text2), aside && [" ", el("span", { class: "log-more" }, aside.map(({ label, does }) => el("button", { class: "plain", onclick: does }, label)))])),
+      ladder(log.size),
+      el("div", { class: "acts" }, acts.filter(Boolean).map((one) => act({ ...one, off: busy || one.off })))
+    );
+  }
+  return { draw: draw2 };
 }
 
 // js/model/depth.js
@@ -4623,15 +4633,22 @@ async function posterOf({ looks, lines, site }) {
   return blobOf(canvas);
 }
 
+// js/ui/dialogs.js
+var closesBeside = (dialog) => dialog.addEventListener("click", ({ target, clientX: x, clientY: y }) => {
+  const { left, right, top, bottom } = dialog.getBoundingClientRect();
+  if (target === dialog && (x < left || x > right || y < top || y > bottom)) dialog.close();
+});
+var closeAll = () => {
+  for (const dialog of $$("dialog[open]")) dialog.close();
+};
+
 // js/ui/show.js
 var HERE2 = location.origin + location.pathname;
 var SITE = FRAMED ? "" : location.host + location.pathname.replace(/\/(index\.html)?$/, "");
 function createShow(dialog, { toast: toast2 }) {
   const title = el("h2", { id: "share-title" }), picture = el("img"), acts = el("div", { class: "acts" }), close = () => dialog.close(), closes = () => el("button", { class: "btn", onclick: close }, "Close");
   fill(dialog, title, picture, acts);
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) close();
-  });
+  closesBeside(dialog);
   let shown = "", turn2 = 0;
   return async function show2({ heading, name, alt, words: words2, part: part2 = "", size, make }) {
     const mine = ++turn2;
@@ -5120,7 +5137,7 @@ function guide(state, { deeds: deeds3, hookit, connect: connect2, leave, share: 
   };
   const next = NEEDS.find((need) => log.size < need), again = next && rerolling(state, deeds3);
   return {
-    title: log.size === KINDS ? "All " + KINDS + " species" : log.size + " of " + KINDS + " species",
+    title: longer(log.size === KINDS ? "All " + KINDS : log.size + " of " + KINDS, " species"),
     counts: true,
     text: [
       whole2 ? asleep : fromPots ? "The pots pay you about " + coins(fromPots) + " HKT a day, " + dollars(fromPots * price) + "." : "",
@@ -5150,7 +5167,7 @@ async function openLive({ ink: ink2, coin, siphons, table: table3, sea: sea2, sh
     world: world2,
     deeds: deeds3,
     share: share3,
-    start: () => [{ label: "Convert coins to creatures", href: "#convert" }, hookit("Buy on Hookit")],
+    start: () => [{ label: longer("Convert coins", " to creatures"), href: "#convert" }, hookit("Buy on Hookit")],
     ways: (state) => ways(state, { deeds: deeds3, connect: connect2, hookit }),
     collect: (state) => collecting(state, deeds3),
     yours: (state) => yours(state, { deeds: deeds3, connect: connect2 }),
@@ -5160,7 +5177,7 @@ async function openLive({ ink: ink2, coin, siphons, table: table3, sea: sea2, sh
         const href = world2.marketUrl(kind);
         return [{ label: "Look for one on OpenSea", href, off: !href }];
       },
-      own: (number) => [{ label: "Convert back to a coin", does: () => deeds3.takeOut([number]) }, onOpenSea(number, "Sell on OpenSea")],
+      own: (number) => [{ label: longer("Convert back", " to a coin"), does: () => deeds3.takeOut([number]) }, onOpenSea(number, "Sell on OpenSea")],
       any: (number) => world2.look().water.held[number] ? [onOpenSea(number)] : []
     },
     underPots: () => "Half of what is in the first pot comes out within a day, and half of a deep one within ten days.",
@@ -5382,9 +5399,7 @@ var showAnswers = (box2) => box2.addEventListener("toggle", ({ target }) => {
 
 // js/ui/ask.js
 function createAsk(dialog) {
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
+  closesBeside(dialog);
   return (title, body, answers) => new Promise((done) => {
     const finish = (key) => {
       dialog.removeEventListener("close", onClose);
@@ -5437,7 +5452,7 @@ async function noWallet(ask2, toast2) {
   const answer = await ask2("No wallet here", phone.matches ? [
     "On a phone this page has to be open inside your wallet. Pick yours:",
     el("p", { class: "acts" }, BROWSERS.map(([name, open]) => el("a", { class: "btn", href: open(here), target: "_blank", rel: "noopener" }, name))),
-    "In Kraken Wallet go to Explore and paste the link. Any other wallet with a browser works the same way."
+    "In Kraken Wallet go to Explore and paste the link. Rabby and any other wallet with a browser work the same way."
   ] : ["This browser has no wallet in it. Install one such as MetaMask or Rabby, then reload the page. On a phone, open this page inside your wallet."], [["copy", "Copy the link to this page"]]);
   if (answer !== "copy") return;
   try {
@@ -5668,8 +5683,24 @@ function createPages(pages2, links, { at }) {
     go,
     now: () => now,
     /** Opens what the address says, now and whenever it changes. */
-    start: () => followPages(show2)
+    start: () => followPages((name) => {
+      closeAll();
+      show2(name);
+    })
   };
+}
+
+// js/ui/shy.js
+var SURE = 8;
+var FROM = 60;
+function createShy(root = document.documentElement) {
+  let last = scrollY;
+  addEventListener("scroll", () => {
+    const at = Math.max(Math.min(scrollY, root.scrollHeight - innerHeight), 0);
+    if (at && Math.abs(at - last) < SURE) return;
+    root.classList.toggle("reading", at > last && at > FROM);
+    last = at;
+  }, { passive: true });
 }
 
 // js/ui/tall.js
@@ -5802,6 +5833,25 @@ function save(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 6e4);
 }
 
+// js/ui/swipe.js
+var FAR = 46;
+var STRAIGHT = 1.5;
+function onSwipe(node, { left, right }) {
+  let from = null;
+  node.addEventListener("pointerdown", ({ pointerType, isPrimary, clientX, clientY }) => {
+    from = pointerType === "touch" && isPrimary ? [clientX, clientY] : null;
+  });
+  node.addEventListener("pointercancel", () => {
+    from = null;
+  });
+  node.addEventListener("pointerup", ({ clientX, clientY }) => {
+    if (!from) return;
+    const across2 = clientX - from[0], along2 = clientY - from[1];
+    from = null;
+    if (Math.abs(across2) >= FAR && Math.abs(across2) >= STRAIGHT * Math.abs(along2)) (across2 < 0 ? left : right)();
+  });
+}
+
 // js/views/card.js
 var TITLE = { id: "card-name", tabindex: -1, autofocus: true };
 var BIBOS = 1111;
@@ -5817,9 +5867,21 @@ function createCard(dialog, { table: table3, world: world2, deeds: deeds3, more,
   const image = el("img", { alt: "" }), art = el("div", { class: "card-art" }, image), say = el("div", { class: "card-say" });
   fill(dialog, art, say);
   let kind = null, number = 0, which = 0, news = "", turning = false, state = null;
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
+  function turn2(by) {
+    kind = (kind + by + SPECIES.length) % SPECIES.length;
+    number = which = 0;
+    news = "";
+    turning = false;
+    pointAway();
+    draw2();
+    dialog.scrollTop = 0;
+  }
+  const swipe = (by) => () => {
+    turn2(by);
+    if (!calm.matches) image.animate([{ translate: 22 * by + "% 0", opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2, .8, .3, 1)" });
+  };
+  onSwipe(dialog, { left: swipe(1), right: swipe(-1) });
+  closesBeside(dialog);
   dialog.addEventListener("close", () => {
     if (!dialog.open) {
       kind = null;
@@ -5879,8 +5941,7 @@ function createCard(dialog, { table: table3, world: world2, deeds: deeds3, more,
   const plate = (one) => state.early ? el("p", { class: "soft small" }, "An example. The real ones show up as people bring them up.") : el(
     "p",
     { class: "card-keep soft small" },
-    "Number " + num(one) + (state.water.held[one] ? state.numbers.includes(one) ? ", yours." : ", held by somebody." : ", in the water."),
-    one === BIBOS && " It glows for the " + num(BIBOS) + " Bibos.",
+    el("span", {}, "Number " + num(one) + (state.water.held[one] ? state.numbers.includes(one) ? ", yours." : ", held by somebody." : ", in the water."), one === BIBOS && " It glows for the " + num(BIBOS) + " Bibos."),
     !FRAMED && [" ", el("button", { class: "plain", onclick: async () => save(await pngOf(table3.row(one)), "siphon-" + one + ".png") }, "Save the picture"), " ", el("button", { class: "plain", onclick: () => copy(one) }, "Copy a link to it")]
   );
   async function copy(one) {
@@ -5953,21 +6014,12 @@ function createCard(dialog, { table: table3, world: world2, deeds: deeds3, more,
     state = next;
     if (kind === null) return;
     const species = SPECIES[kind], numbers = mine(), missing = state.logged && !number && !numbers.length && !turning, unseen = number > 0 && !turning && !state.shown(number);
-    const turn2 = (by) => () => {
-      kind = (kind + by + SPECIES.length) % SPECIES.length;
-      number = which = 0;
-      news = "";
-      turning = false;
-      pointAway();
-      draw2();
-      dialog.scrollTop = 0;
-    };
     art.classList.toggle("hidden", missing || unseen);
     refresh(
       say,
       el("p", { class: "kicker" }, species.number + ", " + WATERS[species.zone].name),
       missing ? drawMissing(species) : unseen ? drawUnseen(species) : turning && !number && state.logged ? drawTurning(species) : numbers.length && !number ? drawOwn(species, numbers) : drawAny(species),
-      el("div", { class: "acts card-turn" }, [["Higher", turn2(-1)], ["Deeper", turn2(1)], ["Close", () => dialog.close()]].map(([label, does]) => el("button", { class: "btn", onclick: does }, label)))
+      el("div", { class: "acts card-turn" }, [["Higher", () => turn2(-1)], ["Deeper", () => turn2(1)], ["Close", () => dialog.close()]].map(([label, does]) => el("button", { class: "btn", onclick: does }, label)))
     );
   }
   const open = () => {
@@ -6013,14 +6065,14 @@ function fit({ count, width, height, under: under2, gap, least, most }) {
 }
 var ROOMY = { from: 132, under: 64 };
 var TIGHT = { under: 36 };
-function keepFit(box2, { count, changed, ...sizes }) {
+function keepFit(box2, { count, sizes, changed }) {
   const room2 = document.createElement("i");
   room2.className = "room";
   box2.prepend(room2);
   function measure() {
     const { offsetWidth: width, offsetHeight: height } = room2, many = count();
     if (!width || !many) return;
-    const large = fit({ count: many, width, height, under: ROOMY.under, ...sizes }), roomy = large.art >= ROOMY.from, { art, columns } = roomy ? large : fit({ count: many, width, height, under: TIGHT.under, ...sizes });
+    const all = { count: many, width, height, ...sizes(width) }, large = fit({ ...all, under: ROOMY.under }), roomy = large.art >= ROOMY.from, { art, columns } = roomy ? large : fit({ ...all, under: TIGHT.under });
     box2.classList.toggle("roomy", roomy);
     box2.style.setProperty("--art", art + "px");
     box2.style.setProperty("--columns", columns);
@@ -6042,7 +6094,8 @@ var createDealt = ({ table: table3, onPick }) => (number, { shown = true, words:
 var createBlank = (kind) => el("div", { class: "dealt unseen", "aria-hidden": "true" }, lazy(() => cutout(faceOf(kind))).image);
 
 // js/views/collection.js
-var SIZES = { gap: 14, least: 148, most: 300 };
+var PHONE = 500;
+var SIZES = (width) => ({ gap: 14, least: width < PHONE ? 104 : 148, most: 300 });
 var MANY2 = 240;
 var BLANK = ["Hammerhead", "Octo", "Nautilus", "Angler", "Seahorse", "Kraken", "Moon Jelly", "Leviathan"];
 var AGAIN4 = 3e4;
@@ -6057,7 +6110,7 @@ function createCollection(page, { pages: pages2, world: world2, table: table3, o
   let many = MANY2, cards = /* @__PURE__ */ new Map(), blanks = null, picked = null, want = "";
   const isOwn = () => !whose || whose === state.account || !world2.of;
   const dealt = createDealt({ table: table3, onPick: (number) => picked ? pick(number) : isOwn() ? onOwn(speciesOf(number), number) : onPick(number) });
-  const measure = keepFit(hand, { count: () => cards.size, ...SIZES }), room2 = hand.firstChild;
+  const measure = keepFit(hand, { count: () => cards.size, sizes: SIZES }), room2 = hand.firstChild;
   function turn2({ page: open, name }) {
     const next = open === page.id ? walletIn(name) : null;
     if (next !== whose) {
@@ -6125,7 +6178,7 @@ function createCollection(page, { pages: pages2, world: world2, table: table3, o
       title: "Convert back to coins",
       ask: "Press everybody you want to convert back. Nothing happens to the others.",
       hint: "A rare one may bring more on OpenSea.",
-      says: (many2, { toll, change }) => "back into the water, which burns " + Math.round(toll * 100) + "% of " + (many2 === 1 ? "its coin. " : "their coins. ") + part(many2 * (1 - toll) + change) + " coins come into your wallet, and you can sell them on Hookit.",
+      says: (many2, { toll, change }) => ["back into the water, which burns " + Math.round(toll * 100) + "% of " + (many2 === 1 ? "its coin. " : "their coins. ") + part(many2 * (1 - toll) + change) + " coins come into your wallet.", " You can sell them on Hookit."],
       label: (many2) => "Convert " + num(many2) + " back",
       does: (numbers) => deeds3.takeOut(numbers)
     },
@@ -6135,7 +6188,7 @@ function createCollection(page, { pages: pages2, world: world2, table: table3, o
       hint: "Your doubles are on top, the rarest first.",
       says(many2, { toll, change }) {
         const others = Math.max(othersFor(many2, { toll, change }), 1), over = many2 * (1 - toll) + change - others;
-        return "back, which burns " + Math.round(toll * 100) + "% of " + (many2 === 1 ? "its coin, and another one comes" : "their coins, and " + num(others) + (others === 1 ? " other comes" : " others come")) + " up, any of the 151. " + (over >= LEAST ? part(over) + " SIPHON stays here for the next one. " : "") + (many2 === 1 ? "Press it again to keep it." : "Press the ones you want to keep.");
+        return ["back, which burns " + Math.round(toll * 100) + "% of " + (many2 === 1 ? "its coin, and another one comes" : "their coins, and " + num(others) + (others === 1 ? " other comes" : " others come")) + " up, any of the 151.", " " + (over >= LEAST ? part(over) + " SIPHON stays here for the next one. " : "") + (many2 === 1 ? "Press it again to keep it." : "Press the ones you want to keep.")];
       },
       label: (many2) => "Reroll " + num(many2),
       does: (numbers) => deeds3.reroll(numbers)
@@ -6146,7 +6199,7 @@ function createCollection(page, { pages: pages2, world: world2, table: table3, o
     title.textContent = heading;
     refresh(
       about,
-      chosen ? el("p", {}, el("b", {}, num(chosen) + " picked. "), (chosen === 1 ? "It goes " : "They go ") + says(chosen, state2)) : el("p", { class: "soft" }, ask2),
+      chosen ? el("p", {}, el("b", {}, num(chosen) + " picked. "), chosen === 1 ? "It goes " : "They go ", longer(...says(chosen, state2))) : el("p", { class: "soft" }, ask2),
       el("div", { class: "acts" }, doubles.length > 0 && act({ label: "My doubles", does: () => pickThese(doubles) }), want === "coins" && act({ label: "All", does: () => pickThese([...numbers].sort(table3.rarer).reverse()) }), chosen > 0 && act({ label: "Nobody", does: () => pickThese([]) })),
       chosen > 0 && (want === "coins" || doubles.length > 0) && el("p", { class: "soft small" }, hint),
       el("div", { class: "acts" }, chosen > 0 && act({ label: label(chosen), main: true, off: busy, does: sends(does) }), act({ label: "Keep them all", does: stop }))
@@ -6248,7 +6301,7 @@ var SIZES2 = { gap: 14, least: 104, most: 300 };
 var range = (from, to) => Array.from({ length: to + 1 - from }, (_, i) => from + i);
 var EVERYBODY = range(1, SIZE);
 function createExplorer({ species, trait, number, deal: deal3, found: found2, hand }, { table: table3, onPick }) {
-  keepFit(hand, { count: () => HAND, ...SIZES2 });
+  keepFit(hand, { count: () => HAND, sizes: () => SIZES2 });
   const dealt = createDealt({ table: table3, onPick });
   let state = null, cards = [];
   let fitting = null;
@@ -6595,9 +6648,9 @@ var spell = (field) => field.classList.toggle("spelled");
 function broken(pen, text2, size) {
   pen.font = size + "px " + FACE;
   return hold(text2).split("\n").flatMap((part2) => part2.split(" ").reduce((lines, word2) => {
-    const longer = lines.at(-1) ? lines.at(-1) + " " + word2 : word2;
-    if (lines.at(-1) && pen.measureText(longer).width > ROOM2.width) lines.push(word2);
-    else lines[lines.length - 1] = longer;
+    const longer2 = lines.at(-1) ? lines.at(-1) + " " + word2 : word2;
+    if (lines.at(-1) && pen.measureText(longer2).width > ROOM2.width) lines.push(word2);
+    else lines[lines.length - 1] = longer2;
     return lines;
   }, [""]));
 }
@@ -6917,6 +6970,9 @@ if (COIN) {
   addresses({ coin: COIN.token, creatures: COIN.creatures });
 }
 createTall();
+createShy();
+addEventListener("touchstart", () => {
+}, { passive: true });
 var water = createWater($("#water"));
 var lamp = createLamp();
 var table2 = null;

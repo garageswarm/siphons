@@ -1,6 +1,7 @@
 // A picture that was made in this browser, to save, to share and to post.
 import { el, fill } from '../lib/dom.js';
 import { FRAMED } from '../lib/frame.js';
+import { closesBeside } from './dialogs.js';
 
 // Inside somebody else's page the address leads nowhere.
 const HERE = location.origin + location.pathname;
@@ -9,7 +10,7 @@ export const SITE = FRAMED ? '' : location.host + location.pathname.replace(/\/(
 export function createShow(dialog, { toast }) {
   const title = el('h2', { id: 'share-title' }), picture = el('img'), acts = el('div', { class: 'acts' }), close = () => dialog.close(), closes = () => el('button', { class: 'btn', onclick: close }, 'Close');
   fill(dialog, title, picture, acts);
-  dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
+  closesBeside(dialog);
   let shown = '', turn = 0;
 
   /** name: what the file is called. alt: what is on the picture. words: the post that goes with it. part: where on the site its

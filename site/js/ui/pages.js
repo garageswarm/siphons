@@ -2,6 +2,7 @@
 // something inside of a page opens that page and shows it.
 import { signal } from '../lib/signal.js';
 import { followPages, goTo } from '../route.js';
+import { closeAll } from './dialogs.js';
 
 /** pages: the first one is where everybody starts. links: the ways in the header. at(name): the id of what a name in the
     address stands for. */
@@ -38,5 +39,5 @@ export function createPages(pages, links, { at }) {
     const { left, top, width, height } = link.getBoundingClientRect();
     go(link.hash.slice(1), [left + width / 2, top + height / 2]);
   });
-  return { turned, go, now: () => now, /** Opens what the address says, now and whenever it changes. */ start: () => followPages(show) };
+  return { turned, go, now: () => now, /** Opens what the address says, now and whenever it changes. */ start: () => followPages(name => { closeAll(); show(name); }) };
 }

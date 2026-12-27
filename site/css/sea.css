@@ -16,7 +16,7 @@
 .seek::-webkit-search-cancel-button { appearance: none; width: 26px; height: 26px; margin-left: 6px; cursor: pointer; background: center / 14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2 2 12' fill='none' stroke='%23b5bdd3' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .picks { display: flex; padding: 3px; border-radius: 999px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
 .picks button { min-height: 38px; padding: 0 15px; border-radius: 999px; font-weight: 600; font-size: 16px; white-space: nowrap; color: var(--soft); }
-.picks button:hover { color: var(--ink); }
+@media (hover: hover) { .picks button:hover { color: var(--ink); } }
 .picks button[aria-pressed=true] { background: var(--lamp); color: var(--lamp-ink); }
 
 /* ---- who hangs there */
@@ -27,6 +27,7 @@
 .wall.named { --closer: 1.06; }
 .one-art { position: relative; display: block; width: calc(100% * var(--closer)); margin: calc(50% - 50% * var(--closer)); aspect-ratio: 1; scale: calc(1 / var(--closer)); transition: scale .16s ease-out; will-change: scale; }
 @media (hover: hover) { .one:hover { z-index: 3; } .one:hover .one-art { scale: 1; } }
+@media (pointer: coarse) { .one:active .one-art { scale: .74; } }
 .one:focus-visible { z-index: 3; }
 .one-art img { width: 100%; height: 100%; transition: filter .2s, opacity .2s; }
 /* Your own ones are alive. */
@@ -42,14 +43,16 @@
 .one[data-side=left] > .one-say { left: 0; translate: 0 0; text-align: left; }
 .one[data-side=right] > .one-say { left: auto; right: 0; translate: 0 0; text-align: right; }
 .wall:not(.named) > .one[data-words=above] > .one-say { top: auto; bottom: calc(50% + 50% * var(--closer)); }
-.one:is(:focus-visible, :hover) > .one-say { opacity: 1; }
+.one:focus-visible > .one-say { opacity: 1; }
+@media (hover: hover) { .one:hover > .one-say { opacity: 1; } }
 .named .one > .one-say { left: 0; right: 0; width: auto; padding: 0; background: none; translate: 0 0; opacity: 1; text-align: center; }
 .named .one-say :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .named .one-say b { font-size: clamp(15px, calc(var(--size) * .115), 24px); }
 
 /* With a log, whoever you have not caught is only a shape, until somebody points at it. */
 .shapes .one:not(.caught) .one-art img { filter: brightness(0) invert(1); opacity: .15; }
-.shapes .one:not(.caught):is(:hover, :focus-visible) .one-art img { filter: none; opacity: 1; }
+.shapes .one:not(.caught):focus-visible .one-art img { filter: none; opacity: 1; }
+@media (hover: hover) { .shapes .one:not(.caught):hover .one-art img { filter: none; opacity: 1; } }
 .one.new .one-art { animation: found 1.8s ease-out; border-radius: 50%; }
 @keyframes found { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--lamp) 70%, transparent), 0 0 90px 30px color-mix(in oklab, var(--lamp) 55%, transparent); background: color-mix(in oklab, var(--lamp) 40%, transparent); } 100% { box-shadow: 0 0 0 60px transparent, 0 0 90px 30px transparent; background: transparent; } }
 
@@ -57,11 +60,14 @@
   #species { --room: calc(var(--tall) - var(--bar) - var(--foot) - 168px); grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .wall-acts { justify-content: flex-start; }
 }
+/* A phone: the search stands next to the title, and the collection is in the menu already. */
 @media (max-width: 700px) {
-  .wall-say p { font-size: 16px; line-height: 1.35; }
-  .wall-acts { gap: 8px; }
-  .picks { order: -1; flex: 1 0 100%; }
-  .picks button { flex: 1; padding: 0 6px; font-size: 14px; }
-  .seek { flex: 1; width: auto; min-width: 0; }
-  .seek:is(:focus, :not(:placeholder-shown)) { width: auto; }
+  #species { --room: calc(var(--tall) - var(--bar) - var(--foot) - 150px); grid-template-columns: minmax(0, 1fr) 168px; gap: 8px 12px; }
+  .wall-say, .wall-acts { display: contents; }
+  .wall-say h2 { font-size: 32px; }
+  .wall-say h2 + p { grid-area: 2 / 1 / auto / -1; margin: 0; font-size: 15px; line-height: 1.35; }
+  .wall-acts .picks { grid-column: 1 / -1; }
+  .wall-acts .btn { display: none; }
+  .picks button { flex: 1; min-height: 40px; }
+  .seek:is(*, :focus, :not(:placeholder-shown)) { width: 100%; }
 }

@@ -10,6 +10,8 @@ import { save } from '../lib/keep.js';
 import { SPECIES, WATERS, a, speciesOf } from '../model/species.js';
 import { linkTo, pointAt, pointAway } from '../route.js';
 import { act } from '../ui/act.js';
+import { closesBeside } from '../ui/dialogs.js';
+import { onSwipe } from '../ui/swipe.js';
 
 const TITLE = { id: 'card-name', tabindex: -1, autofocus: true }; // whoever opens it starts there
 const BIBOS = 1111; // that many of them glowed onchain long before us, so this number bows to them
@@ -26,7 +28,12 @@ export function createCard(dialog, { table, world, deeds, more, toast }) {
   fill(dialog, art, say);
   let kind = null, number = 0, which = 0, news = '', turning = false, state = null; // number: one certain portrait, or 0
 
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  /** To the next species, up or down. */
+  function turn(by) { kind = (kind + by + SPECIES.length) % SPECIES.length; number = which = 0; news = ''; turning = false; pointAway(); draw(); dialog.scrollTop = 0; }
+  /** The same with a finger. The next one comes from the side it is drawn from. */
+  const swipe = by => () => { turn(by); if (!calm.matches) image.animate([{ translate: 22 * by + '% 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2, .8, .3, 1)' }); };
+  onSwipe(dialog, { left: swipe(1), right: swipe(-1) });
+  closesBeside(dialog);
   dialog.addEventListener('close', () => { if (!dialog.open) { kind = null; pointAway(); } }); // it comes late, when the next one can be open already
   /** An example has no address of its own. */
   const point = one => { if (!state.early) pointAt(one); };
@@ -71,7 +78,7 @@ export function createCard(dialog, { table, world, deeds, more, toast }) {
     el('ul', { class: 'traits' }, about.traits.map(({ label, value, share }) => el('li', {}, el('small', {}, label), el('span', {}, (share * 100).toFixed(share < .1 ? 1 : 0) + '%'), el('b', {}, value)))),
   ];
   /** Which one it is, and what one can take along of it. */
-  const plate = one => state.early ? el('p', { class: 'soft small' }, 'An example. The real ones show up as people bring them up.') : el('p', { class: 'card-keep soft small' }, 'Number ' + num(one) + (state.water.held[one] ? (state.numbers.includes(one) ? ', yours.' : ', held by somebody.') : ', in the water.'), one === BIBOS && ' It glows for the ' + num(BIBOS) + ' Bibos.',
+  const plate = one => state.early ? el('p', { class: 'soft small' }, 'An example. The real ones show up as people bring them up.') : el('p', { class: 'card-keep soft small' }, el('span', {}, 'Number ' + num(one) + (state.water.held[one] ? (state.numbers.includes(one) ? ', yours.' : ', held by somebody.') : ', in the water.'), one === BIBOS && ' It glows for the ' + num(BIBOS) + ' Bibos.'),
     !FRAMED && [' ', el('button', { class: 'plain', onclick: async () => save(await pngOf(table.row(one)), 'siphon-' + one + '.png') }, 'Save the picture'), ' ', el('button', { class: 'plain', onclick: () => copy(one) }, 'Copy a link to it')]);
   async function copy(one) { try { await navigator.clipboard.writeText(linkTo(one)); toast('Copied. Whoever opens it sees this one.'); } catch { toast('Copying is blocked here. The address is ' + linkTo(one)); } }
   /** What it costs to throw one back. */
@@ -125,11 +132,10 @@ export function createCard(dialog, { table, world, deeds, more, toast }) {
     state = next;
     if (kind === null) return;
     const species = SPECIES[kind], numbers = mine(), missing = state.logged && !number && !numbers.length && !turning, unseen = number > 0 && !turning && !state.shown(number); // turning: somebody else is on the way
-    const turn = by => () => { kind = (kind + by + SPECIES.length) % SPECIES.length; number = which = 0; news = ''; turning = false; pointAway(); draw(); dialog.scrollTop = 0; };
     art.classList.toggle('hidden', missing || unseen);
     refresh(say, el('p', { class: 'kicker' }, species.number + ', ' + WATERS[species.zone].name),
       missing ? drawMissing(species) : unseen ? drawUnseen(species) : turning && !number && state.logged ? drawTurning(species) : numbers.length && !number ? drawOwn(species, numbers) : drawAny(species),
-      el('div', { class: 'acts card-turn' }, [['Higher', turn(-1)], ['Deeper', turn(1)], ['Close', () => dialog.close()]].map(([label, does]) => el('button', { class: 'btn', onclick: does }, label))));
+      el('div', { class: 'acts card-turn' }, [['Higher', () => turn(-1)], ['Deeper', () => turn(1)], ['Close', () => dialog.close()]].map(([label, does]) => el('button', { class: 'btn', onclick: does }, label))));
   }
 
   const open = () => { which = 0; news = ''; turning = false; draw(world.look()); if (!dialog.open) dialog.showModal(); dialog.scrollTop = 0; };

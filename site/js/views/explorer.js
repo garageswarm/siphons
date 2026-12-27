@@ -13,7 +13,7 @@ const range = (from, to) => Array.from({ length: to + 1 - from }, (_, i) => from
 /** parts: { species, trait, number, deal, found, hand }, the fields and what they fill. onPick(number): somebody wants to see
     one up close. */
 export function createExplorer({ species, trait, number, deal, found, hand }, { table, onPick }) {
-  keepFit(hand, { count: () => HAND, ...SIZES });
+  keepFit(hand, { count: () => HAND, sizes: () => SIZES });
   const dealt = createDealt({ table, onPick });
   let state = null, cards = []; // cards: who lies there, [{ one, shown, node }]
   let fitting = null; // whoever fits what was asked for, { up, all }, or null when nothing was. up: those one can see, the rarest first. all: how many there are

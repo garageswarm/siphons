@@ -25,6 +25,7 @@ The site opens in the trench: one screen, dark, and a lamp for whoever moves it.
 - `js/ui/fit.js` finds out how large pictures can be so that all of them are on the screen at once.
 - `js/ui/tall.js` measures how much of the window one really sees. The browser inside of X hides the rest behind its bar.
 - `js/views/board.js` is the leaderboard: who owns the most (`js/model/board.js`), and for a visitor how far it is to every level and what it would pay (`levels` in `js/model/pots.js`). `js/ui/ladder.js` draws the way to all 151, there and in the bar at the foot.
+- In the hand there is less room than one would think, because the browser's own bars take a good part of it. So the header steps aside while one scrolls down (`js/ui/shy.js`), the bar at the foot is one line that unfolds when it is pressed (`js/views/log.js`), dialogs come from below (`css/sheet.css`), and a finger that is drawn sideways turns the cards (`js/ui/swipe.js`). Each sheet in `css` has what a small window changes at its end.
 - `js/model/names.js` knows what people call the 151. The search and the font both use it.
 - `js/art/letters.js` writes with Siphons Deep, the font in which a name is its creature. `../type` makes it. It weighs more than all the rest, so only those who search or write load it.
 

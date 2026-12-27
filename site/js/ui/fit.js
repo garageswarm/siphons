@@ -20,15 +20,16 @@ const ROOMY = { from: 132, under: 64 }, TIGHT = { under: 36 }; // pixels: from w
 
 /** Keeps the pictures in a box as large as the window lets them be. The css of the box says how high the room is, with --room,
     and gets back --art and --columns. It has the class roomy where the pictures are large. count(): how many there are.
-    changed(): they have another size. Returns a function for when there are more or fewer of them. */
-export function keepFit(box, { count, changed, ...sizes }) {
+    sizes(width): { gap, least, most } where the room is that wide, see fit(). changed(): they have another size. Returns a
+    function for when there are more or fewer of them. */
+export function keepFit(box, { count, sizes, changed }) {
   const room = document.createElement('i');
   room.className = 'room';
   box.prepend(room);
   function measure() {
     const { offsetWidth: width, offsetHeight: height } = room, many = count();
     if (!width || !many) return; // nobody sees it
-    const large = fit({ count: many, width, height, under: ROOMY.under, ...sizes }), roomy = large.art >= ROOMY.from, { art, columns } = roomy ? large : fit({ count: many, width, height, under: TIGHT.under, ...sizes });
+    const all = { count: many, width, height, ...sizes(width) }, large = fit({ ...all, under: ROOMY.under }), roomy = large.art >= ROOMY.from, { art, columns } = roomy ? large : fit({ ...all, under: TIGHT.under });
     box.classList.toggle('roomy', roomy);
     box.style.setProperty('--art', art + 'px'); box.style.setProperty('--columns', columns);
     changed?.();

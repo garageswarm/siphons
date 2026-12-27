@@ -3,6 +3,7 @@ import { LEAST, coins, dollars, part, short } from '../lib/amounts.js';
 import { num, plural } from '../lib/dom.js';
 import { NEEDS } from '../model/pots.js';
 import { KINDS } from '../model/species.js';
+import { longer } from '../ui/act.js';
 import { collecting } from './collect.js';
 import { converting } from './convert.js';
 import { rerolling } from './reroll.js';
@@ -34,7 +35,7 @@ export function guide(state, { deeds, hookit, connect, leave, share }) {
 
   const next = NEEDS.find(need => log.size < need), again = next && rerolling(state, deeds);
   return {
-    title: log.size === KINDS ? 'All ' + KINDS + ' species' : log.size + ' of ' + KINDS + ' species', counts: true,
+    title: longer(log.size === KINDS ? 'All ' + KINDS : log.size + ' of ' + KINDS, ' species'), counts: true,
     text: [
       whole ? asleep : fromPots ? 'The pots pay you about ' + coins(fromPots) + ' HKT a day, ' + dollars(fromPots * price) + '.' : '',
       next && (next - log.size) + ' more for the ' + (next === NEEDS[0] ? 'first deep' : 'next') + ' pot.',
