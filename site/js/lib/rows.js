@@ -24,10 +24,15 @@ export function inRows({ count, width, height, gap, least, most, under = 0, grow
     const wide = Math.min(width, (high - rest) / slope, ...dealt.map(many => most * many + gap * (many - 1)));
     return { dealt, wide, sizes: dealt.map(many => (wide - gap * (many - 1)) / many), high: wide * slope + rest };
   }
+  /** As few rows as it takes, however high that gets. */
+  function below() {
+    let last = null;
+    for (let rows = 1; rows <= count && !(last?.sizes[0] >= least); rows++) last = hang(rows, Infinity) || last;
+    return last;
+  }
   const ways = Array.from({ length: count }, (_, i) => hang(i + 1, height)).filter(Boolean), largest = Math.max(...ways.map(({ sizes }) => sizes[0]));
   // Of those that are equally large the widest, because windows are wider than high.
-  let best = ways.filter(({ sizes }) => sizes[0] >= largest * NEARLY).reduce((one, two) => two.wide > one.wide ? two : one);
-  if (largest < least) for (let rows = 1; rows <= count; rows++) { const way = hang(rows, Infinity); if (way && (way.sizes[0] >= least || rows === count)) { best = way; break; } }
+  const best = largest < least ? below() : ways.filter(({ sizes }) => sizes[0] >= largest * NEARLY).reduce((one, two) => two.wide > one.wide ? two : one);
 
   const places = [], left = (width - best.wide) / 2;
   let y = Math.max((height - best.high) / 2, 0);

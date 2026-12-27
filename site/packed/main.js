@@ -4553,15 +4553,13 @@ function inRows({ count, width, height, gap, least, most, under: under2 = 0, gro
     const wide = Math.min(width, (high - rest) / slope, ...dealt.map((many) => most * many + gap * (many - 1)));
     return { dealt, wide, sizes: dealt.map((many) => (wide - gap * (many - 1)) / many), high: wide * slope + rest };
   }
-  const ways2 = Array.from({ length: count }, (_, i) => hang(i + 1, height)).filter(Boolean), largest = Math.max(...ways2.map(({ sizes }) => sizes[0]));
-  let best = ways2.filter(({ sizes }) => sizes[0] >= largest * NEARLY).reduce((one, two) => two.wide > one.wide ? two : one);
-  if (largest < least) for (let rows = 1; rows <= count; rows++) {
-    const way = hang(rows, Infinity);
-    if (way && (way.sizes[0] >= least || rows === count)) {
-      best = way;
-      break;
-    }
+  function below() {
+    let last = null;
+    for (let rows = 1; rows <= count && !(last?.sizes[0] >= least); rows++) last = hang(rows, Infinity) || last;
+    return last;
   }
+  const ways2 = Array.from({ length: count }, (_, i) => hang(i + 1, height)).filter(Boolean), largest = Math.max(...ways2.map(({ sizes }) => sizes[0]));
+  const best = largest < least ? below() : ways2.filter(({ sizes }) => sizes[0] >= largest * NEARLY).reduce((one, two) => two.wide > one.wide ? two : one);
   const places = [], left = (width - best.wide) / 2;
   let y = Math.max((height - best.high) / 2, 0);
   best.dealt.forEach((many, row) => {
