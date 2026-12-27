@@ -1,5 +1,5 @@
 // What the page for converting says and offers on Ink, both ways.
-import { part } from '../lib/amounts.js';
+import { coins, dollars, part } from '../lib/amounts.js';
 import { num, plural } from '../lib/dom.js';
 import { AT_ONCE } from './index.js';
 
@@ -11,13 +11,21 @@ export const wholeCoins = ({ wallet, change }) => wallet ? Math.floor(change + w
 /** Turns them into creatures. */
 export const converting = (whole, deeds) => ({ label: 'Convert ' + (whole > AT_ONCE ? AT_ONCE + ' of ' + num(whole) + ' coins' : plural(whole, 'coin')), does: deeds.bringUp, main: true });
 
+const FULL = 1000; // HKT in the pots that are worth a word
+
+/** What only creatures get a share of. */
+function onlyCreatures({ pots, dollars: price }) {
+  const all = pots.reduce((sum, { inside }) => sum + inside, 0);
+  return all >= FULL && coins(all) + ' HKT are in the pots right now, ' + dollars(all * price) + '. Only creatures get a share.';
+}
+
 /** hookit(label): the way to the coin on Hookit. pick: opens the collection, where one picks who goes back. */
 export function ways(state, { deeds, connect, hookit, pick }) {
   const { account, wallet, change, numbers, rising, toll } = state, whole = wholeCoins(state), burned = Math.round(toll * 100) + '%';
   return [{
     title: 'Coins into creatures', fee: '0% fee', cost: 'Only gas and the draw, together a few cents.',
     has: account && (!wallet ? 'Looking into your wallet' : rising ? plural(rising, 'creature') + ' on the way up' : 'You have ' + part(change + wallet.loose) + ' SIPHON'),
-    text: 'Every whole coin becomes a creature, drawn at random from all 151 species. It earns what a coin earns, and a share of the pots on top.',
+    text: 'Every whole coin becomes a creature, drawn at random from all 151 species. It earns what a coin earns, and a share of the pots on top. HKT that your coins have earned already stays yours.', gain: onlyCreatures(state),
     acts: !account ? [{ label: 'Connect the wallet you bought with', does: connect, main: true }, hookit('Buy on Hookit')] : whole ? [converting(whole, deeds)] : [{ ...hookit('Buy on Hookit'), main: true }],
     note: account && wallet && !whole && !numbers.length ? ELSEWHERE : (whole > AT_ONCE ? 'At most ' + AT_ONCE + ' go at a time, and after the first time your wallet only asks once. ' : '') + 'Your wallet asks twice: first it lets your coins in, then it converts them. It shows coins going out and nothing coming in. That is not a sale, because the creatures arrive about three seconds later.',
   }, {

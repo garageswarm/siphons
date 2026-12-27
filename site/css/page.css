@@ -152,7 +152,7 @@ button.dealt.unseen:hover img { box-shadow: none; opacity: .26; }
 .way h3 { font-size: clamp(26px, 2.8vw, 42px); }
 .way-fee { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
 .way-fee b { font: 400 clamp(38px, 4.4vw, 62px)/1 var(--display); letter-spacing: -.012em; color: var(--lamp); }
-.way-fee span { font-weight: 600; }
+.way-fee span, .way-gain { font-weight: 600; }
 .way-has { font-weight: 650; font-size: 20px; color: var(--lamp); }
 .way p:not(.small) { max-width: 46ch; }
 .way .btn { min-height: 54px; padding: 0 28px; font-size: 18px; }
