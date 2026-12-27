@@ -66,14 +66,14 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
 
   function sayPicking({ numbers, log, toll, change, busy }) {
     const chosen = picked.size, doubles = log.doubles.map(({ number }) => number), others = Math.max(othersFor(chosen, state), 1);
-    title.textContent = 'Let some go';
+    title.textContent = 'Convert back to coins';
     refresh(about,
       chosen ? el('p', {}, el('b', {}, num(chosen) + ' picked. '), (chosen === 1 ? 'It goes' : 'They go') + ' back into the water, which burns ' + Math.round(toll * 100) + '% of ' + (chosen === 1 ? 'its coin. ' : 'their coins. ') + part(chosen * (1 - toll) + change) + ' coins come into your wallet, and you can sell them on Hookit.')
-        : el('p', { class: 'soft' }, 'Press everybody you want to let go. Nothing happens to the others.'),
+        : el('p', { class: 'soft' }, 'Press everybody you want to convert back. Nothing happens to the others.'),
       el('div', { class: 'acts' }, doubles.length > 0 && act({ label: 'My doubles', does: () => pickThese(doubles) }), act({ label: 'All', does: () => pickThese([...numbers].sort(table.rarer).reverse()) }), chosen > 0 && act({ label: 'Nobody', does: () => pickThese([]) })),
       chosen > 0 && el('p', { class: 'soft small' }, 'A rare one may bring more on OpenSea.'),
       el('div', { class: 'acts' }, chosen > 0 && [
-        act({ label: chosen === 1 ? 'Take its coin out' : 'Take ' + num(chosen) + ' coins out', main: true, off: busy, does: letGo(deeds.takeOut) }),
+        act({ label: 'Convert ' + num(chosen) + ' back', main: true, off: busy, does: letGo(deeds.takeOut) }),
         act({ label: 'Swap for ' + (others === 1 ? 'another' : others + ' others'), off: busy, does: letGo(chosen => deeds.reroll(chosen)) }),
       ], act({ label: 'Keep them all', does: stop })));
   }
@@ -94,7 +94,7 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
     refresh(about,
       el('p', { class: 'soft' }, (own ? 'Your rarest is ' : 'Somebody else’s collection. The rarest in it is ') + a(best.name) + ', one of ' + num(best.count) + '.'),
       el('dl', { class: 'tally' }, typeof hkt === 'number' && money('HKT earned', hkt), money('HKT a day', day), fact('Species', num(log.size), ' of ' + KINDS), fact('Creatures', num(numbers.length))),
-      el('div', { class: 'acts' }, own && [act({ label: 'Make my poster', does: share, main: true }), act({ label: 'Let some go', does: () => pickThese([]) })], link && act({ label: 'Copy the link', does: () => copy(link) }), back));
+      el('div', { class: 'acts' }, own && [act({ label: 'Make my poster', does: share, main: true }), act({ label: 'Convert back to coins', does: () => pickThese([]) })], link && act({ label: 'Copy the link', does: () => copy(link) }), back));
   }
 
   // ---- the pictures
@@ -123,5 +123,5 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
   }
 
   pages.turned.on(turn); turn(pages.now());
-  return { draw };
+  return { draw, /** Lets the visitor pick who goes back. */ pick() { if (state.numbers.length) pickThese([]); } };
 }

@@ -9,6 +9,7 @@ import { createLatest } from '../views/latest.js';
 import { createLog } from '../views/log.js';
 import { createReveal } from '../views/reveal.js';
 import { createShare } from '../views/share.js';
+import { converting, ways, wholeCoins } from './convert.js';
 import { liveDeeds } from './deeds.js';
 import { guide } from './guide.js';
 import { createLive } from './index.js';
@@ -23,17 +24,19 @@ export async function openLive({ ink, coin, siphons, table, sea, show, toast, co
   const onOpenSea = (number, label = 'On OpenSea') => ({ label, href: world.itemUrl(number) }), log = createLog($('#log'), { top: $('#try') });
   return {
     world, deeds, share,
-    start: () => [hookit('Buy on Hookit'), { label: 'Meet all 151', href: '#species' }],
-    none({ account, wallet, rising, change }) {
+    start: () => [{ label: 'Convert coins to creatures', href: '#convert' }, hookit('Buy on Hookit')],
+    ways: (state, pick) => ways(state, { deeds, connect, hookit, pick }),
+    none(state) {
+      const { account, wallet, rising } = state;
       if (!account) return { text: 'Connect your wallet to see everybody you hold, how rare they are, and how much HKT they have earned you. The page only reads its address, so there is nothing to sign. Or paste any address below, without a wallet.', act: { label: 'Connect a wallet', does: connect } };
       if (!wallet || rising) return { text: rising ? 'They are on the way up.' : 'Looking into your wallet.' };
-      const whole = Math.floor(change + wallet.loose);
-      return whole ? { text: (whole === 1 ? 'One of your coins is' : whole + ' of your coins are') + (whole === 1 ? ' not a creature yet.' : ' not creatures yet.') + ' Every whole one brings one up, any of the 151.', act: { label: 'Bring up ' + whole, does: deeds.bringUp } }
-        : { text: 'Nobody is here yet. Buy any amount on Hookit with this same wallet, and every whole coin brings up a creature.', act: hookit('Buy on Hookit') };
+      const whole = wholeCoins(state);
+      return whole ? { text: (whole === 1 ? 'One of your coins is' : whole + ' of your coins are') + (whole === 1 ? ' not a creature yet.' : ' not creatures yet.') + ' Each of them becomes one, any of the 151.', act: converting(whole, deeds) }
+        : { text: 'Nobody is here yet. Buy any amount on Hookit with this same wallet, and convert every whole coin into a creature.', act: hookit('Buy on Hookit') };
     },
     more: {
       missing(kind) { const href = world.marketUrl(kind); return [{ label: 'Look for one on OpenSea', href, off: !href }]; },
-      own: number => [{ label: 'Take its coin out', does: () => deeds.takeOut([number]) }, onOpenSea(number, 'Sell on OpenSea')],
+      own: number => [{ label: 'Convert back to a coin', does: () => deeds.takeOut([number]) }, onOpenSea(number, 'Sell on OpenSea')],
       any: number => world.look().water.held[number] ? [onOpenSea(number)] : [],
     },
     underPots: () => 'Half of what is in the first pot comes out within a day, and half of a deep one within ten days.',

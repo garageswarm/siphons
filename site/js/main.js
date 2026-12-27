@@ -21,6 +21,7 @@ import { createWater } from './ui/water.js';
 import { showAddresses } from './views/address.js';
 import { createCard } from './views/card.js';
 import { createCollection } from './views/collection.js';
+import { createConvert } from './views/convert.js';
 import { createDoor } from './views/door.js';
 import { createExplorer } from './views/explorer.js';
 import { createFront } from './views/front.js';
@@ -76,8 +77,9 @@ showAddresses({ first: $('#ca'), both: $('#ca-both') }, found && { coin: found.c
 createOrigin($('#origin-list'), $('#origin-note'), { siphons: found?.siphons, world, table, toast });
 const explorer = createExplorer({ species: $('#find-species'), trait: $('#find-trait'), number: $('#find-number'), deal: $('#deal'), found: $('#found'), hand: $('#hand') }, { table, onPick: card.openNumber });
 const collection = createCollection($('#collection'), { pages, world, table, onOwn: card.openKind, onPick: card.openNumber, share, none: room.none, deeds, toast });
+const goBack = () => { pages.go('collection'); collection.pick(); }, convert = createConvert($('#convert-ways'), { ways: state => room.ways(state, goBack) });
 const views = [
-  sea, card, explorer, collection, createFront($('#when'), $('#try'), { live, start: room.start }), createDoor($('#door'), { connect, go: pages.go }), createPots($('#pot-list'), $('#pot-note'), room.underPots), ...room.views,
+  sea, card, explorer, collection, convert, createFront($('#when'), $('#try'), { live, start: room.start }), createDoor($('#door'), { connect, go: pages.go }), createPots($('#pot-list'), $('#pot-note'), room.underPots), ...room.views,
 ];
 
 function draw(state) { for (const view of views) view.draw(state); }

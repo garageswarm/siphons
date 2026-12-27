@@ -146,6 +146,18 @@ button.dealt.unseen:hover img { box-shadow: none; opacity: .26; }
 .facts dd { font: 400 24px/1.15 var(--display); }
 .facts small { display: block; margin-top: 5px; font: 400 14px/1.4 var(--text); }
 
+/* ---- converting, both ways next to each other */
+.both { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 28px); margin-top: clamp(20px, 2.4vw, 34px); }
+.way { display: grid; gap: 14px; align-content: start; padding: clamp(20px, 2.6vw, 40px); border-radius: 32px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
+.way h3 { font-size: clamp(26px, 2.8vw, 42px); }
+.way-has { font-weight: 650; font-size: 20px; color: var(--lamp); }
+.way p:not(.small) { max-width: 46ch; }
+.way .btn { min-height: 54px; padding: 0 28px; font-size: 18px; }
+/* The bar at the foot would only offer the same. */
+[data-page=convert] #log { display: none; }
+/* Before there is a coin, some ways lead nowhere. */
+html:not(.live) .if-live { display: none; }
+
 .halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px clamp(36px, 6vw, 110px); margin-top: clamp(34px, 4vw, 56px); }
 .halves h2 { font-size: clamp(28px, 2.9vw, 40px); }
 
@@ -231,7 +243,8 @@ body:has(dialog[open]) #toast { top: max(16px, env(safe-area-inset-top)); bottom
   .picking .aside-say .btn { min-height: 40px; padding: 0 13px; font-size: 14px; }
   .finder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .finder label:last-child { grid-column: 1 / -1; }
-  .halves { grid-template-columns: minmax(0, 1fr); }
+  .halves, .both { grid-template-columns: minmax(0, 1fr); }
+  .way .btn { flex: 1 1 auto; padding: 0 18px; font-size: 16px; }
   .faq { min-height: 0; }
   .faq details { width: auto; border-top: 1px solid color-mix(in oklab, var(--line) 55%, transparent); }
   .faq summary { padding: 13px 4px; }

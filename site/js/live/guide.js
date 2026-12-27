@@ -3,13 +3,14 @@ import { coins, dollars, part, short } from '../lib/amounts.js';
 import { plural } from '../lib/dom.js';
 import { NEEDS } from '../model/pots.js';
 import { KINDS } from '../model/species.js';
+import { converting } from './convert.js';
 
 const LEAST = .005; // of a coin that is worth a word
 
 /** Resolves to { title, text, acts, aside, echoes, counts }. acts: see js/ui/act.js. echoes: the first page offers the same right
     now. hookit(label): the way to the coin on Hookit. */
 export function guide({ numbers, log, account, wallet, change, rising, late, overdue, toll, back, others, fromPots, dollars: price }, { deeds, hookit, connect, leave, share }) {
-  if (!account) return { title: 'How deep are you?', text: 'Buy coins on Hookit with the wallet that you connect here. Every whole one brings up a creature.', echoes: true, acts: [{ label: 'Connect a wallet', does: connect }, { ...hookit('Buy on Hookit'), main: true }] };
+  if (!account) return { title: 'Got SIPHON?', text: 'Connect the wallet you bought with, and convert your coins into creatures. One coin, one creature, and back whenever you like.', echoes: true, acts: [hookit('Buy on Hookit'), { label: 'Connect a wallet', does: connect, main: true }] };
 
   const get = main => ({ ...hookit(numbers.length ? 'Trade on Hookit' : 'Buy on Hookit'), main });
   const aside = [numbers.length > 0 && { label: 'Share', does: share }, { label: 'Disconnect ' + short(account), does: leave }].filter(Boolean);
@@ -23,10 +24,10 @@ export function guide({ numbers, log, account, wallet, change, rising, late, ove
 
   // Coins that are no creature yet: from Hookit, or left over here.
   const over = change + wallet.loose, whole = Math.floor(over);
-  const up = whole > 0 && { label: 'Bring up ' + whole, does: deeds.bringUp, main: true }, asleep = whole === 1 ? 'One of your coins is not a creature yet.' : whole + ' of your coins are not creatures yet.';
+  const up = whole > 0 && converting(whole, deeds), asleep = whole === 1 ? 'One of your coins is not a creature yet.' : whole + ' of your coins are not creatures yet.';
   if (!numbers.length) return {
-    title: whole ? plural(whole, 'coin') + ' without a creature' : over >= LEAST ? part(over) + ' of a coin' : 'Your collection is empty',
-    text: whole ? 'Each of them can bring one up, any of the 151.' : over >= LEAST ? 'Another ' + part(1 - over) + ' bring a creature up.' : 'Buy any amount on Hookit with this same wallet. Every whole coin brings up a creature.',
+    title: whole ? plural(whole, 'coin') + ' to convert' : over >= LEAST ? part(over) + ' of a coin' : 'Your collection is empty',
+    text: whole ? 'Each of them becomes a creature, any of the 151.' : over >= LEAST ? 'Another ' + part(1 - over) + ' make a creature.' : 'Buy any amount on Hookit with this same wallet. Every whole coin becomes a creature.',
     aside, acts: [waits, change >= LEAST && { label: 'Take it out', does: () => deeds.takeOut([]) }, get(!whole), up],
   };
 

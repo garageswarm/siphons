@@ -15,7 +15,7 @@ const FAST = 3000, STEADY = 7000, SLOWEST = 45000; // ms between two looks: whil
 const LEAST = 1; // HKT that is worth a signature
 const SPARE = .25; // of a coin that comes over from the wallet for rerolls at least, if there is that much, which is enough for five of them
 export const DUST = 2e-9; // of a coin, so that rounding never leaves one short
-const AT_ONCE = 100; // creatures that come up or go back with one signature at most
+export const AT_ONCE = 100; // creatures that come up or go back with one signature at most
 
 /** say: tells the visitor how a move is going, see js/ink/sign.js. extra(inside): more moves for somebody who needs them, see
     trades.js. */
