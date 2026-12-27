@@ -2,6 +2,7 @@
 import { SIZE } from '../model/species.js';
 import { EVENTS, addressAt, amountAt, bytes, call, numberAt, numbersAt, table, textAt, wordAt } from './abi.js';
 import { ask, wei } from './coin.js';
+import { eventsOf } from './history.js';
 import { HKT, HOOKIT, MULTICALL, NOBODY } from './network.js';
 import { answerFor, askedIn } from './pyth.js';
 
@@ -80,6 +81,16 @@ export async function createSiphons({ rpc, address, coin }) {
     async whoIsUp(who) {
       const [numbers, rising] = await rpc.read([ask(address, 'creaturesOf(address)', who), ask(address, 'risingOf(address)', who)]);
       return { numbers: numbersIn(numbers), rising: Number(numberAt(rising)) };
+    },
+    /** HKT that a wallet has been sent so far: by the pots for its creatures, and by Hookit for coins that were loose in it. */
+    async paid(who) {
+      const events = await Promise.all([eventsOf(address, 'Paid(address,uint256)', [who]), eventsOf(HOOKIT.vault, 'Paid(address,address,address,uint256)', [coin.token, HKT, who])]);
+      return events.flat().reduce((sum, { data }) => sum + amountAt(data), 0);
+    },
+    /** What waits for a wallet right now, from both. */
+    async waits(who) {
+      const [owed, waiting] = await rpc.read([ask(HOOKIT.vault, 'withdrawableOf(address,address,address)', coin.token, HKT, who), ask(address, 'claim(address)', who)]); // played through without happening
+      return (owed ? amountAt(owed) : 0) + (waiting ? amountAt(waiting) : 0);
     },
     /** Whose each creature is, '' for those in the water: holders[number] */
     async holders() {

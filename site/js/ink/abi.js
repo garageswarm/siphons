@@ -35,7 +35,9 @@ export const REFUSALS = {
 /** What a transaction can tell of itself. */
 export const EVENTS = {
   // our own
-  'Dived(address,uint64,uint256)': '0x29c86e3d21994ca20a0afd07042947b5878f7741724c3f0c5828939d3186efc8', 'Restyled(address,uint64,uint256)': '0xfb26efde1158f88ebe2badfa64451f1f3db211a4acfbeafb42653f62b50c8719',
+  'Dived(address,uint64,uint256)': '0x29c86e3d21994ca20a0afd07042947b5878f7741724c3f0c5828939d3186efc8', 'Restyled(address,uint64,uint256)': '0xfb26efde1158f88ebe2badfa64451f1f3db211a4acfbeafb42653f62b50c8719', 'Paid(address,uint256)': '0x737c69225d647e5994eab1a6c301bf6d9232beb2759ae1e27a8966b4732bc489',
+  // Hookit’s payouts
+  'Paid(address,address,address,uint256)': '0xc88f1e4cad1514f16b46aeaa6ef6fa1a891a616cc15abcf169d384ee028f19ff',
 };
 
 const word = value => BigInt(value).toString(16).padStart(64, '0');

@@ -56,7 +56,7 @@ createGiants();
 
 // ---- which world
 
-const ink = createInk({ maker: MAKER, symbol: SYMBOL });
+const ink = createInk({ maker: MAKER, symbol: SYMBOL }), connect = createConnect({ ...ink, ask: createAsk($('#ask')), toast });
 /** While Ink does not answer nobody can know whether there is a coin, so it keeps asking. */
 async function find() {
   for (;;) {
@@ -66,7 +66,7 @@ async function find() {
 }
 const found = await find(), live = !!found;
 table = createTable(live ? found.siphons.looks.seed : EXAMPLES);
-const room = live ? await openLive({ ink, ...found, table, sea, show, toast, go: pages.go, pick: number => card.openNumber(number) }) : openBefore({ table }), { world, deeds, share } = room;
+const room = live ? await openLive({ ink, ...found, table, sea, show, toast, connect, pick: number => card.openNumber(number) }) : openBefore({ ink, table, connect }), { world, deeds, share } = room;
 document.documentElement.classList.toggle('live', live);
 
 // ---- its views
@@ -77,7 +77,7 @@ createOrigin($('#origin-list'), $('#origin-note'), { siphons: found?.siphons, wo
 const explorer = createExplorer({ species: $('#find-species'), trait: $('#find-trait'), number: $('#find-number'), deal: $('#deal'), found: $('#found'), hand: $('#hand') }, { table, onPick: card.openNumber });
 const collection = createCollection($('#collection'), { pages, world, table, onOwn: card.openKind, onPick: card.openNumber, share, none: room.none, deeds, toast });
 const views = [
-  sea, card, explorer, collection, createFront($('#when'), $('#try'), { live, start: room.start }), createDoor($('#door'), room.door), createPots($('#pot-list'), $('#pot-note'), room.underPots), ...room.views,
+  sea, card, explorer, collection, createFront($('#when'), $('#try'), { live, start: room.start }), createDoor($('#door'), { connect, go: pages.go }), createPots($('#pot-list'), $('#pot-note'), room.underPots), ...room.views,
 ];
 
 function draw(state) { for (const view of views) view.draw(state); }
@@ -89,6 +89,6 @@ if (live) follow(card.openNumber); // before that nobody knows who is who
 if (MAKER && !live) {
   const near = () => !OPENS || new Date(OPENS) - Date.now() < NEAR;
   createBeat(async () => { if (await ink.find().catch(() => null)) location.reload(); }, () => near() ? LOOK_FOR_COIN : LONG_BEFORE).now();
-  if (OPENS) ink.wallet.resume().then(() => createReady($('#ready'), { ...ink, connect: createConnect({ ...ink, ask: createAsk($('#ask')), toast }) }));
+  if (OPENS) createReady($('#ready'), { ...ink, connect });
 }
 document.documentElement.classList.add('ready');

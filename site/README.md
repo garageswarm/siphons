@@ -41,6 +41,7 @@ The site opens in the trench: one screen, dark, and a lamp for whoever moves it.
 - `js/model` knows the rules: species, depth, the table, the water, what somebody has caught, the pots, the ranking of divers. `water.js` and `pots.js` follow `contracts/src/parts` to the letter.
 - `js/ink` talks to Ink: calls, nodes, the coin, the creatures, the visitor's wallet, signing. It never touches the page. Everything that is asked in the same breath travels in one question, every visitor starts with another one of the public nodes, and whoever is slow, down or behind is passed over (`rpc.js`). `abi.js` carries the function names, written by `tools/selectors.mjs`.
 - `js/live/dives.js` waits for what is on its way up, and helps if Pyth's machine is late.
+- `js/ink/history.js` asks Ink's explorer what a wallet has been paid so far, because nodes only look back a few hours. `js/live/earned.js` adds what still waits.
 - `js/ink/till.js` and `js/live/trades.js` buy and sell in one signature through our own till. Only the desk loads them, to try everything out.
 - `js/views/collection.js` shows what a wallet has caught, and lets its owner pick who goes. `#0x…` is the address of anybody's.
 - `js/art` paints what is not a creature: the cells in the water, the way down (`deep.js` how the water looks, `descent.js` how one moves through it), the logo, the pictures to share.

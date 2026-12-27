@@ -2,7 +2,7 @@
 <html lang="en" data-page="home">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://rpc-gel.inkonchain.com https://rpc-qnd.inkonchain.com https://ink-rpc.publicnode.com https://ink.drpc.org https://57073.rpc.thirdweb.com https://rpc-ten.inkonchain.com https://ink.gateway.tenderly.co https://fortuna.dourolabs.app; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://rpc-gel.inkonchain.com https://rpc-qnd.inkonchain.com https://ink-rpc.publicnode.com https://ink.drpc.org https://57073.rpc.thirdweb.com https://rpc-ten.inkonchain.com https://ink.gateway.tenderly.co https://explorer.inkonchain.com https://fortuna.dourolabs.app; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Siphons, 151 from the deep</title>
@@ -41,22 +41,21 @@
 <link rel="modulepreload" href="js/ink/network.js">
 <link rel="modulepreload" href="js/ink/rpc.js">
 <link rel="modulepreload" href="js/ink/siphons.js">
+<link rel="modulepreload" href="js/ink/history.js">
 <link rel="modulepreload" href="js/ink/pyth.js">
 <link rel="modulepreload" href="js/ink/wallet.js">
 <link rel="modulepreload" href="js/lib/frame.js">
 <link rel="modulepreload" href="js/lib/signal.js">
 <link rel="modulepreload" href="js/lib/memory.js">
 <link rel="modulepreload" href="js/before/open.js">
+<link rel="modulepreload" href="js/lib/amounts.js">
 <link rel="modulepreload" href="js/model/pots.js">
 <link rel="modulepreload" href="js/model/water.js">
 <link rel="modulepreload" href="js/model/world.js">
 <link rel="modulepreload" href="js/model/log.js">
 <link rel="modulepreload" href="js/live/beat.js">
 <link rel="modulepreload" href="js/live/open.js">
-<link rel="modulepreload" href="js/lib/amounts.js">
 <link rel="modulepreload" href="js/deeds.js">
-<link rel="modulepreload" href="js/ui/ask.js">
-<link rel="modulepreload" href="js/ui/connect.js">
 <link rel="modulepreload" href="js/views/board.js">
 <link rel="modulepreload" href="js/views/facts.js">
 <link rel="modulepreload" href="js/views/latest.js">
@@ -101,9 +100,12 @@
 <link rel="modulepreload" href="js/ink/sign.js">
 <link rel="modulepreload" href="js/model/board.js">
 <link rel="modulepreload" href="js/live/dives.js">
+<link rel="modulepreload" href="js/live/earned.js">
 <link rel="modulepreload" href="js/model/table.js">
 <link rel="modulepreload" href="art/deal.js">
 <link rel="modulepreload" href="js/route.js">
+<link rel="modulepreload" href="js/ui/ask.js">
+<link rel="modulepreload" href="js/ui/connect.js">
 <link rel="modulepreload" href="js/ui/giants.js">
 <link rel="modulepreload" href="js/ui/lamp.js">
 <link rel="modulepreload" href="js/ui/pages.js">
@@ -235,11 +237,12 @@
     <details name="faq"><summary>What does a reroll cost?</summary><div><h3 aria-hidden="true">What does a reroll cost?</h3><p>Every creature that goes back burns a twentieth of a coin, plus a few cents for the draw. It comes out of what you have left over here, or out of the coins in your wallet. That is what keeps scripts from sifting through the water for free. In the first ten minutes it costs more: it starts at 95% of a coin and sinks to 5%.</p></div></details>
     <details name="faq"><summary>How do I get ETH onto Ink?</summary><div><h3 aria-hidden="true">How do I get ETH onto Ink?</h3><p>Ink is Kraken’s own network. When you withdraw ETH from Kraken, pick the network called ETH, Ink. The other one, kETH, is a different token that pays for nothing here. From any other network <a href="https://support.kraken.com/articles/bridge-coins-on-ink" target="_blank" rel="noopener">a bridge</a> brings ETH over within minutes. Hookit’s buy box offers coins from other networks, too, but bringing creatures up still takes a little ETH on Ink.</p></div></details>
     <details name="faq"><summary>What if everybody comes at once?</summary><div><h3 aria-hidden="true">What if everybody comes at once?</h3><p>Then nobody has to hurry. A buy in the first second pays a fee of 93%, and that sinks to the normal 3% within ten minutes. More than half of what this brings in goes to holders, the pots and the pool. One trade can never take more than 1% of all coins.</p></div></details>
-    <details name="faq"><summary>How do I see what I have?</summary><div><h3 aria-hidden="true">How do I see what I have?</h3><p>Open <a href="#collection">Collection</a> and connect your wallet. The page only reads its address, so there is nothing to sign. You can also type in anybody else’s address, without any wallet, or send around the link to your own.</p></div></details>
+    <details name="faq"><summary>How do I see what I have?</summary><div><h3 aria-hidden="true">How do I see what I have?</h3><p>Press Connect a wallet at the top. The page only reads its address, so there is nothing to sign. Then Collection shows everybody you hold, how rare they are, and how much HKT they have earned you so far. You can also type in anybody else’s address, without any wallet, or send around the link to your own.</p></div></details>
     <details name="faq"><summary>Can I see one before somebody has it?</summary><div><h3 aria-hidden="true">Can I see one before somebody has it?</h3><p>Not here. Whoever is in the water is only a shape, and shows its looks when somebody brings it up. All 10,000 were settled before the launch and the list lies on Ink, so whoever reads code can look ahead. It helps nobody, because who comes up is drawn after you have paid.</p></div></details>
     <details name="faq"><summary>Can somebody cheat the pots?</summary><div><h3 aria-hidden="true">Can somebody cheat the pots?</h3><p>A creature counts in one wallet at a time, and only for as long as it is there. Moving creatures around earns nothing extra, and neither does turning up for a moment. A second wallet is a second collection that starts at zero, so spreading creatures over several can only cost you.</p></div></details>
     <details name="faq"><summary>Can everybody catch all 151?</summary><div><h3 aria-hidden="true">Can everybody catch all 151?</h3><p>No. The rarest species has 16 creatures. When all of a kind are held, somebody has to sell you theirs, or throw one back.</p></div></details>
-    <details name="faq"><summary>How do I sell one and keep the others?</summary><div><h3 aria-hidden="true">How do I sell one and keep the others?</h3><p>Coins and creatures are two things. Selling coins on Hookit never touches a creature, so nobody can lose one they like that way. To sell a certain one, list it on OpenSea, where 5% go to the holders. Or open <a href="#collection">your collection</a>, press Let some go, and pick it. It goes back into the water, which burns a twentieth of its coin, and the rest comes into your wallet, to sell on Hookit. What you have earned stays yours.</p></div></details>
+    <details name="faq"><summary>How do I sell one and keep the others?</summary><div><h3 aria-hidden="true">How do I sell one and keep the others?</h3><p>List that one on OpenSea. You name the price, nothing happens to the others, and 5% of the sale go to the holders. Don’t worry about Hookit: selling coins there never touches a creature, so nobody can lose one they like that way. If you would rather have the coin back, open your collection here, press Let some go, and pick it. It goes back into the water, which burns a twentieth of its coin, and the rest comes into your wallet, to sell on Hookit. What you have earned stays yours.</p></div></details>
+    <details name="faq"><summary>Do I need this page?</summary><div><h3 aria-hidden="true">Do I need this page?</h3><p>Only to bring creatures up and to collect their HKT. Coins trade on Hookit, creatures sit in your own wallet and trade on OpenSea, and they go on earning whether you come back here or not. Should this page ever be gone, nothing is lost. The contracts are public, and Ink’s explorer lets anybody do both by hand.</p></div></details>
     <details name="faq"><summary>What may I do with mine?</summary><div><h3 aria-hidden="true">What may I do with mine?</h3><p>Whatever you like. The art is CC0, so nobody has to ask, not even for a shirt or a shop. Every creature has a card with its portrait to save. And there is a font in which you <a href="#write">write with all 151 of them</a>.</p></div></details>
     <details name="faq"><summary>Who runs this?</summary><div><h3 aria-hidden="true">Who runs this?</h3><p>Nobody. Nobody can change the contract with the creatures, stop it, or take out what is not theirs. <span id="proof"></span></p></div></details>
     <details name="faq"><summary>What can go wrong?</summary><div><h3 aria-hidden="true">What can go wrong?</h3><p>The price can fall to almost nothing, and HKT moves too. The contract that holds the creatures and their coins is new. AI agents have attacked and <a href="https://github.com/garageswarm/siphons/tree/main/audits" target="_blank" rel="noopener">audited it</a>, and what they found is fixed, but no firm of auditors has looked at it. Trades run through Hookit’s contracts, so Hookit could stop or redirect what trading pays, and the draws run through Pyth. Only use what you can afford to lose.</p></div></details>

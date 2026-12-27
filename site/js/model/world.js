@@ -10,6 +10,7 @@
 //
 //   board(count)      who is deepest: { top: [{ name, species, creatures, you }], divers, place, species }, see board.js
 //   of(name)          the numbers of everybody that somebody has, name being an address
+//   earnedBy(name)    HKT that they have earned so far, sent or waiting
 import { readLog } from './log.js';
 import { income } from './pots.js';
 

@@ -18,13 +18,14 @@ const AGAIN = 30000; // ms between two looks into somebody else's wallet
 const MOST = 100; // that many can go with one signature
 
 /** pages: see js/ui/pages.js. onOwn(kind, number): somebody wants to see one of their own up close, and onPick(number) one of
-    somebody else. none(state): what to say and offer to a visitor without any, { text, act }. deeds: see js/deeds.js. */
+    somebody else. none(state): what to say and offer to a visitor without any, { text, act }, see js/ui/act.js. deeds: see
+    js/deeds.js. */
 export function createCollection(page, { pages, world, table, onOwn, onPick, share, none, deeds, toast }) {
   const title = el('h2', { tabindex: -1 }), about = el('div', { class: 'aside-say' }), hand = el('div', { class: 'hand fits', id: 'hand-of' }), more = el('button', { class: 'btn', hidden: true, onclick: () => { many += MANY; draw(); } }, 'Show more');
-  const address = el('input', { placeholder: '0x…', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', maxlength: 60 }), finder = el('form', { class: 'finder', onsubmit: lookUp }, el('label', {}, 'Any other wallet', el('span', {}, address, el('button', { class: 'btn' }, 'Look'))));
+  const address = el('input', { placeholder: '0x…', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', maxlength: 60 }), finder = el('form', { class: 'finder', onsubmit: lookUp }, el('label', {}, 'Look into any wallet', el('span', {}, address, el('button', { class: 'btn' }, 'Look'))));
   page.append(el('div', { class: 'aside' }, title, about, finder), el('div', { class: 'frame' }, hand, more));
 
-  let state = null, whose = null, theirs = null, asked = 0; // whose: '' for the visitor's own, a wallet, or null while the page is closed. theirs: the numbers in that wallet, once they are known
+  let state = null, whose = null, theirs = null, gave = null, asked = 0; // whose: '' for the visitor's own, a wallet, or null while the page is closed. theirs: the numbers in that wallet, and gave: HKT that they have earned, once that is known
   let many = MANY, cards = new Map(), blanks = null, picked = null; // cards: who hangs there, by number. picked: the numbers of those that are to go, while the visitor picks some
   const isOwn = () => !whose || whose === state.account || !world.of;
   const dealt = createDealt({ table, onPick: number => picked ? pick(number) : isOwn() ? onOwn(speciesOf(number), number) : onPick(number) });
@@ -34,7 +35,7 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
 
   function turn({ page: open, name }) {
     const next = open === page.id ? walletIn(name) : null;
-    if (next !== whose) { whose = next; theirs = picked = null; asked = 0; many = MANY; }
+    if (next !== whose) { whose = next; theirs = gave = picked = null; asked = 0; many = MANY; }
     draw();
   }
   function lookUp(event) {
@@ -45,7 +46,9 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
   async function look() {
     if (asked && performance.now() - asked < AGAIN) return;
     asked = performance.now();
-    const who = whose, found = await world.of(who).catch(() => null);
+    const who = whose;
+    world.earnedBy(who).then(hkt => { if (who === whose) { gave = hkt; draw(); } }, () => {}); // takes longer, and is not worth waiting for
+    const found = await world.of(who).catch(() => null);
     if (who !== whose) return;
     if (found) { theirs = found; draw(); } else asked = 0; // the next draw tries again
   }
@@ -79,18 +82,18 @@ export function createCollection(page, { pages, world, table, onOwn, onPick, sha
 
   async function copy(who) { try { await navigator.clipboard.writeText(linkTo(who)); toast('Copied. Whoever opens it sees this collection.'); } catch { toast('Copying is blocked here. The address is ' + linkTo(who)); } }
   function say(own, numbers, log) {
-    const link = own ? state.account : whose, back = !own && act({ label: 'Your own', href: '#' + page.id });
+    const link = own ? state.account : whose, back = !own && act({ label: 'Your own', href: '#' + page.id }), hkt = own ? state.earned : gave;
+    const fact = (name, value, small) => [el('dt', {}, name), el('dd', {}, value, small && el('small', {}, small))], money = (name, hkt) => fact(name, coins(hkt), ' about ' + dollars(hkt * state.dollars));
     title.textContent = own ? 'Your collection' : short(whose);
     if (!numbers.length) {
       const { text, act: first } = own ? none(state) : { text: theirs ? 'This wallet holds nobody right now.' : 'Looking into this wallet.' };
-      refresh(about, el('p', { class: 'soft' }, text), el('div', { class: 'acts' }, first && act({ ...first, main: true }), back));
+      refresh(about, el('p', { class: 'soft' }, text), hkt >= 1 && el('dl', { class: 'tally' }, money('HKT earned', hkt)), el('div', { class: 'acts' }, first && act({ main: true, ...first }), back));
       return;
     }
     const best = SPECIES[Math.max(...log.standIn.keys())], day = income(state.pots, { creatures: numbers.length, species: log.size });
-    const fact = (name, value, small) => [el('dt', {}, name), el('dd', {}, value, small && el('small', {}, small))];
     refresh(about,
       el('p', { class: 'soft' }, (own ? 'Your rarest is ' : 'Somebody else’s collection. The rarest in it is ') + a(best.name) + ', one of ' + num(best.count) + '.'),
-      el('dl', { class: 'tally' }, fact('Species', num(log.size), ' of ' + KINDS), fact('Creatures', num(numbers.length)), fact('HKT a day', coins(day), ' about ' + dollars(day * state.dollars))),
+      el('dl', { class: 'tally' }, typeof hkt === 'number' && money('HKT earned', hkt), money('HKT a day', day), fact('Species', num(log.size), ' of ' + KINDS), fact('Creatures', num(numbers.length))),
       el('div', { class: 'acts' }, own && [act({ label: 'Make my poster', does: share, main: true }), act({ label: 'Let some go', does: () => pickThese([]) })], link && act({ label: 'Copy the link', does: () => copy(link) }), back));
   }
 

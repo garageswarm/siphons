@@ -9,6 +9,7 @@ import { readWater } from '../model/water.js';
 import { describe, othersFor } from '../model/world.js';
 import { createBeat } from './beat.js';
 import { createDives } from './dives.js';
+import { createEarned } from './earned.js';
 
 const FAST = 3000, STEADY = 7000, SLOWEST = 45000; // ms between two looks: while things move quickly, otherwise, and when Ink is overrun
 const LEAST = 1; // HKT that is worth a signature
@@ -19,7 +20,7 @@ const AT_ONCE = 100; // creatures that come up or go back with one signature at 
 /** say: tells the visitor how a move is going, see js/ink/sign.js. extra(inside): more moves for somebody who needs them, see
     trades.js. */
 export async function createLive({ ink, coin, siphons, table, say, extra = () => ({}) }) {
-  const { wallet } = ink, dives = createDives({ siphons }), changed = signal();
+  const { wallet } = ink, dives = createDives({ siphons }), changed = signal(), earned = createEarned({ siphons, told: () => changed.emit(look()) });
   let missed = 0, busy = false, ticket = 0; // missed: looks in a row that Ink did not answer
   let now = null, sea = null, purse = null; // at the last look: the coin, the creatures of everybody, and what the visitor has
 
@@ -33,6 +34,7 @@ export async function createLive({ ink, coin, siphons, table, say, extra = () =>
       if (mine !== ticket) return; // somebody has looked again since
       [now, sea, purse] = [coinNow, { ...seaNow, water: readWater(held) }, purseNow || null];
       missed = 0;
+      earned.follow(who);
     } catch (error) { if (!now) throw error; if (mine !== ticket) return; missed++; }
     changed.emit(look());
   }
@@ -44,7 +46,7 @@ export async function createLive({ ink, coin, siphons, table, say, extra = () =>
     return describe({
       ...sea, numbers, rankOf: table.rankOf, change: purse?.change || 0, logged: numbers.length > 0,
       busy, rising, ...dives.waiting(account, rising), answers: !missed, account, coin: now, fee: coin.fee, opening: coin.opening(), dollars: now.dollars,
-      wallet: purse && { ...purse, waiting: fromPots() + fromHookit() },
+      wallet: purse && { ...purse, waiting: fromPots() + fromHookit() }, earned: purse && earned.total(purse.waiting + purse.owed),
     });
   }
   const beat = createBeat(see, () => missed ? Math.min(STEADY * 2 ** (missed - 1), SLOWEST) : coin.opening().left > 0 ? FAST : STEADY);
@@ -97,6 +99,7 @@ export async function createLive({ ink, coin, siphons, table, say, extra = () =>
     marketUrl(kind) { const number = sea.water.heldOf(kind); return number ? itemUrl(siphons.address, number) : ''; },
     itemUrl: number => itemUrl(siphons.address, number),
     of: async who => (await siphons.whoIsUp(who)).numbers,
+    earnedBy: async who => { const [sent, waiting] = await Promise.all([siphons.paid(who), siphons.waits(who)]); return sent + waiting; },
     async board(many) {
       const { top, ...more } = board(ranking(await siphons.holders()), many, wallet.account);
       return { ...more, top: top.map(one => ({ ...one, name: one.who })) };
@@ -130,6 +133,7 @@ export async function createLive({ ink, coin, siphons, table, say, extra = () =>
       for (const [amount, transaction] of [[fromPots(), siphons.claim(who)], [fromHookit(), coin.collect(who)]]) {
         if (!amount) continue;
         if (!await sign(transaction)) break; // what has come so far stays
+        earned.add(amount);
         got += amount;
       }
       return got;

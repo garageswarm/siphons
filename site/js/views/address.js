@@ -10,7 +10,7 @@ export function showAddresses({ first, both }, found, { toast }) {
   const one = address => [el('span', { class: 'ca-long' }, address), el('span', { class: 'ca-short' }, short(address)), ' ', el('button', { class: 'plain', onclick: () => copy(address) }, 'Copy')];
   const name = el('abbr', { title: 'Contract address' }, 'CA');
   if (!found) {
-    fill(first, name, ' ', el('span', { class: 'soft' }, 'It shows up right here the second the coin is live.'));
+    fill(first, name, ' ', el('span', { class: 'soft' }, 'Not live yet. It shows up right here the second it is.'));
     fill(both, 'There is none yet. It shows up here and on the first page by itself, seconds after the launch. Until then, any address that goes around is a fake.');
     return;
   }
