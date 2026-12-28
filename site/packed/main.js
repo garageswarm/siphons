@@ -6089,7 +6089,7 @@ function keepFit(box2, { count, sizes, changed }) {
   room2.className = "room";
   box2.prepend(room2);
   function measure() {
-    const { offsetWidth: width, offsetHeight: height } = room2, many = count(), gap = parseFloat(getComputedStyle(box2).getPropertyValue("--gap"));
+    const { width: exact, height } = room2.getBoundingClientRect(), width = Math.floor(exact), many = count(), gap = parseFloat(getComputedStyle(box2).getPropertyValue("--gap"));
     if (!width || !many) return;
     const all = { count: many, width, height, gap, ...sizes(width) }, large = fit({ ...all, under: ROOMY.under }), roomy = large.art >= ROOMY.from, { art, columns } = roomy ? large : fit({ ...all, under: TIGHT.under });
     box2.classList.toggle("roomy", roomy);

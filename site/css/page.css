@@ -44,7 +44,7 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 #species, #collection, #portraits { padding-bottom: calc(var(--foot) + var(--s4)); }
 
 /* Pictures that are as large as the window lets them be. js/ui/fit.js says how large that is. */
-.fits { --gap: 16px; display: flex; flex-wrap: wrap; align-content: start; gap: var(--gap) var(--across, var(--gap)); min-height: var(--room); max-width: calc(var(--columns, 6) * (var(--art, 120px) + var(--across, var(--gap))) - var(--across, var(--gap)) + 1px); }
+.fits { --gap: 16px; display: grid; grid-template-columns: repeat(var(--columns, 6), var(--art, 120px)); align-content: start; gap: var(--gap) var(--across, var(--gap)); min-height: var(--room); }
 .fits > * { width: var(--art, 120px); }
 .fits > .room { position: absolute; inset: 0 0 auto; width: auto; height: var(--room); visibility: hidden; pointer-events: none; }
 

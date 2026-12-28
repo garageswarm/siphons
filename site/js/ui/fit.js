@@ -27,7 +27,7 @@ export function keepFit(box, { count, sizes, changed }) {
   room.className = 'room';
   box.prepend(room);
   function measure() {
-    const { offsetWidth: width, offsetHeight: height } = room, many = count(), gap = parseFloat(getComputedStyle(box).getPropertyValue('--gap'));
+    const { width: exact, height } = room.getBoundingClientRect(), width = Math.floor(exact), many = count(), gap = parseFloat(getComputedStyle(box).getPropertyValue('--gap'));
     if (!width || !many) return; // nobody sees it
     const all = { count: many, width, height, gap, ...sizes(width) }, large = fit({ ...all, under: ROOMY.under }), roomy = large.art >= ROOMY.from, { art, columns } = roomy ? large : fit({ ...all, under: TIGHT.under });
     box.classList.toggle('roomy', roomy);
