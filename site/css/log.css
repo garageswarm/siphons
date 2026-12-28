@@ -1,14 +1,14 @@
 /* The bar at the foot of the window. */
 
-.log { position: fixed; z-index: 25; left: 50%; bottom: max(var(--off), env(safe-area-inset-bottom)); translate: -50% 0; width: min(1180px, 100vw - 2 * var(--off)); padding: var(--s3) var(--s4) var(--s3) var(--s6); border-radius: var(--r3); background: color-mix(in oklab, var(--raised) 94%, transparent); box-shadow: var(--lift); backdrop-filter: blur(14px);
+.log { position: fixed; z-index: 25; left: calc(50% - var(--strip) / 2); bottom: max(var(--off), env(safe-area-inset-bottom)); translate: -50% 0; width: min(1180px, 100vw - var(--strip) - 2 * var(--off)); padding: var(--s3) var(--s4) var(--s3) var(--s6); border-radius: var(--r3); background: color-mix(in oklab, var(--raised) 94%, transparent); box-shadow: var(--lift); backdrop-filter: blur(14px);
   display: grid; grid-template-columns: minmax(230px, auto) minmax(0, 1fr) auto; gap: var(--s2) var(--s8); align-items: center; transition: translate .35s, opacity .25s; }
 .log:empty, .log-turn { display: none; }
 /* Its room, on the pages where it will stand, as long as Ink has not answered. Then js/views/log.js says how much it takes. */
-html.live { --log: calc(91px + var(--off)); }
+html.live { --log: calc(90px + var(--off)); }
 html.live:is(:not([data-page=home], [data-page=convert], [data-page=collection]), .known:not([data-page=convert])) { --foot: var(--log); }
 /* While the first page offers the same, the bar waits. */
 .log.waits { translate: -50% 130%; opacity: 0; visibility: hidden; transition: translate .35s, opacity .25s, visibility 0s .35s; }
-.log-count { font: 400 24px/1.1 var(--display); }
+.log-count { margin-bottom: var(--s2); font: 400 24px/1.1 var(--display); text-box: var(--cut); }
 /* On the wall, with the collection and on the leaderboard the same stands on the page. */
 @media (min-width: 1001px) and (min-height: 501px) { :is([data-page=species], [data-page=collection], [data-page=board]) .log.counts .log-count { display: none; } }
 /* An empty collection says itself how it fills, and whoever picks some has other things to press. */

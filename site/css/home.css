@@ -1,17 +1,19 @@
 /* The first page: one window, the words in the middle and somebody all around them. */
 
-#home { position: relative; padding: 0; height: calc(var(--tall) - var(--bar) - var(--foot)); display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+[data-page=home] { --strip: var(--scrollbar, 0px); }
+#home { position: relative; padding: 0 var(--strip) 0 0; height: calc(var(--tall) - var(--bar) - var(--foot)); display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 [data-page=home], [data-page=home] body { overflow: hidden; }
 
 /* The words lie on the dark, the creatures behind it. */
 .home-say, .home-foot { position: relative; z-index: 2; pointer-events: none; }
 :is(.home-say, .home-foot) :is(a, button) { pointer-events: auto; }
 .home-say { align-self: center; justify-self: center; display: grid; justify-items: center; gap: clamp(var(--s2), calc(var(--tall) * .019), var(--s5)); padding: 0 var(--gutter) calc(var(--tall) * .02); text-align: center; }
-.home-say h1 { font-size: min(9.6vw, calc(var(--tall) * .18), 164px); line-height: .88; max-width: 6.2em; padding-bottom: .13em; }
+.home-say h1 { font-size: min(9.6vw, calc(var(--tall) * .18), 164px); line-height: .88; max-width: 6.2em; padding-bottom: .2em; }
 .home-say .lede { max-width: 54ch; }
 /* Whoever has connected a wallet knows all that. */
 .known .home-say .lede { display: none; }
 .home-say .acts { justify-content: center; margin-top: var(--s2); }
+.known .home-say .acts { margin-top: var(--s3); }
 .home-say .btn { min-height: var(--tap-l); padding: 0 var(--s6); font-size: 18px; }
 .home-say .ca { color: var(--ink); }
 .when { font-weight: 650; color: var(--lamp); max-width: 52ch; }
@@ -30,7 +32,7 @@
 .drifts { animation: drift 8s ease-in-out var(--late, 0s) infinite alternate; }
 @keyframes drift { from { transform: translateY(-1.6%) rotate(-1.2deg); } to { transform: translateY(1.6%) rotate(1.2deg); } }
 .who { position: absolute; z-index: 2; left: 50%; top: 97%; translate: -50% 0; width: max-content; text-align: center; line-height: 1.15; white-space: nowrap; opacity: 0; transition: opacity .35s; pointer-events: none; text-shadow: 0 0 14px var(--ground), 0 0 4px var(--ground); }
-.who b { display: block; font: 400 20px/1.1 var(--display); }
+.who b { display: block; margin-bottom: 2px; font: 400 20px/1.1 var(--display); }
 .who small { display: block; font-size: 14px; font-weight: 600; color: var(--lamp); }
 .low > .who { top: auto; bottom: 97%; }
 :is(.closest, .swimmer:focus-visible) > .who { opacity: 1; }

@@ -3918,7 +3918,7 @@ function createBoard(page, { world: world2, table: table3, none, connect: connec
     return el(
       "li",
       { class: [you && "you", apart2 && "apart", place2 <= 3 && "ahead"].filter(Boolean).join(" ") },
-      el("b", { class: "board-place" }, num(place2)),
+      el("span", { class: "board-place" }, el("b", {}, num(place2))),
       el("a", { class: "board-who", href: "#" + (you ? "collection" : who), title: "Their rarest is " + a(kind.name) + ", one of " + num(kind.count) }, el("img", { src: portrait(table3.row(rarest2)), alt: "" }), you ? "You" : short(who)),
       number(num(species), "species"),
       ladder(species),
@@ -5714,6 +5714,14 @@ function createShy(root = document.documentElement) {
   }, { passive: true });
 }
 
+// js/ui/strip.js
+function createStrip() {
+  const probe = el("i", { class: "scrolls", "aria-hidden": "true" });
+  document.body.append(probe);
+  document.documentElement.style.setProperty("--scrollbar", probe.offsetWidth - probe.clientWidth + "px");
+  probe.remove();
+}
+
 // js/ui/tall.js
 var AGAIN3 = 250;
 var TOUCH = matchMedia("(pointer: coarse)");
@@ -6081,12 +6089,14 @@ function keepFit(box2, { count, sizes, changed }) {
   room2.className = "room";
   box2.prepend(room2);
   function measure() {
-    const { offsetWidth: width, offsetHeight: height } = room2, many = count();
+    const { offsetWidth: width, offsetHeight: height } = room2, many = count(), gap = parseFloat(getComputedStyle(box2).getPropertyValue("--gap"));
     if (!width || !many) return;
-    const all = { count: many, width, height, ...sizes(width) }, large = fit({ ...all, under: ROOMY.under }), roomy = large.art >= ROOMY.from, { art, columns } = roomy ? large : fit({ ...all, under: TIGHT.under });
+    const all = { count: many, width, height, gap, ...sizes(width) }, large = fit({ ...all, under: ROOMY.under }), roomy = large.art >= ROOMY.from, { art, columns } = roomy ? large : fit({ ...all, under: TIGHT.under });
     box2.classList.toggle("roomy", roomy);
+    const across2 = columns > 1 ? (width - columns * art) / (columns - 1) : gap;
     box2.style.setProperty("--art", art + "px");
     box2.style.setProperty("--columns", columns);
+    box2.style.setProperty("--across", (across2 < gap + 2 ? across2 : gap).toFixed(3) + "px");
     changed?.();
   }
   new ResizeObserver(measure).observe(room2);
@@ -6106,7 +6116,7 @@ var createBlank = (kind) => el("div", { class: "dealt unseen", "aria-hidden": "t
 
 // js/views/collection.js
 var PHONE = 500;
-var SIZES = (width) => ({ gap: 14, least: width < PHONE ? 104 : 148, most: 300 });
+var SIZES = (width) => ({ least: width < PHONE ? 104 : 148, most: 300 });
 var MANY2 = 240;
 var BLANK = ["Hammerhead", "Octo", "Nautilus", "Angler", "Seahorse", "Kraken", "Moon Jelly", "Leviathan"];
 var AGAIN4 = 3e4;
@@ -6309,7 +6319,7 @@ function createDoor(box2, { connect: connect2, go, collect }) {
 
 // js/views/explorer.js
 var HAND = 12;
-var SIZES2 = { gap: 14, least: 104, most: 300 };
+var SIZES2 = { least: 104, most: 300 };
 var range = (from, to) => Array.from({ length: to + 1 - from }, (_, i) => from + i);
 var EVERYBODY = range(1, SIZE);
 function createExplorer({ species, trait, number, deal: deal3, found: found2, hand }, { table: table3, onPick }) {
@@ -6518,7 +6528,7 @@ function createOrigin(list, note, { siphons, world: world2, table: table3, toast
     step("Then one number", "Pyth drew it, once. Nobody could know it before or choose it, and whoever had asked again would have ended up at another address.", el("p", { class: "origin-print", title: seed }, short(seed), el("small", {}, "Draw " + num(draw2)))),
     step("And so everybody", "All 10,000 looks follow from the two. The contract keeps the fingerprint of the list, SHA-256.", result)
   );
-  fill(note, "The contract can also draw them itself, from nothing but what lies on Ink. ", !FRAMED && [get, " "], link(CODE, "The code, and a tool that checks all of this"));
+  fill(note, "The contract can also draw them itself, from nothing but what lies on Ink.", el("span", { class: "acts" }, !FRAMED && get, el("a", { href: CODE, target: "_blank", rel: "noopener", class: "plain" }, "The code, and a tool that checks all of this")));
   table3.print().then((mine) => {
     const same2 = mine === print;
     result.classList.toggle("same", same2);
@@ -6993,6 +7003,7 @@ if (COIN) {
   addresses({ coin: COIN.token, creatures: COIN.creatures });
   sayFirst($("#when"), $("#try"), firstSteps(COIN.token));
 }
+createStrip();
 createTall();
 createShy();
 addEventListener("touchstart", () => {

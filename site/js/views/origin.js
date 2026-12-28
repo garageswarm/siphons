@@ -26,7 +26,7 @@ export function createOrigin(list, note, { siphons, world, table, toast }) {
     step('First the code', 'What deals the traits and draws every creature lay on Ink before anybody knew the number. Its address follows from the code and was public before.', el('p', { class: 'origin-print' + (there ? ' same' : '') }, link(addressUrl(address), short(address)), el('small', {}, there ? 'Exactly where it had to be' : 'Not where it had to be, so do not trust it'))),
     step('Then one number', 'Pyth drew it, once. Nobody could know it before or choose it, and whoever had asked again would have ended up at another address.', el('p', { class: 'origin-print', title: seed }, short(seed), el('small', {}, 'Draw ' + num(draw)))),
     step('And so everybody', 'All 10,000 looks follow from the two. The contract keeps the fingerprint of the list, SHA-256.', result));
-  fill(note, 'The contract can also draw them itself, from nothing but what lies on Ink. ', !FRAMED && [get, ' '], link(CODE, 'The code, and a tool that checks all of this'));
+  fill(note, 'The contract can also draw them itself, from nothing but what lies on Ink.', el('span', { class: 'acts' }, !FRAMED && get, el('a', { href: CODE, target: '_blank', rel: 'noopener', class: 'plain' }, 'The code, and a tool that checks all of this')));
 
   table.print().then(mine => {
     const same = mine === print;

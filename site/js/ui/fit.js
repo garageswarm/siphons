@@ -19,19 +19,21 @@ export function fit({ count, width, height, under, gap, least, most }) {
 const ROOMY = { from: 132, under: 64 }, TIGHT = { under: 36 }; // pixels: from which size on there is room for more words below, and what these need
 
 /** Keeps the pictures in a box as large as the window lets them be. The css of the box says how high the room is, with --room,
-    and gets back --art and --columns. It has the class roomy where the pictures are large. count(): how many there are.
-    sizes(width): { gap, least, most } where the room is that wide, see fit(). changed(): they have another size. Returns a
-    function for when there are more or fewer of them. */
+    and how far apart they are, with --gap. It gets back --art, --columns, and --across, the distance to the next one in a row. It
+    has the class roomy where the pictures are large. count(): how many there are. sizes(width): { least, most } where the room is
+    that wide, see fit(). changed(): they have another size. Returns a function for when there are more or fewer of them. */
 export function keepFit(box, { count, sizes, changed }) {
   const room = document.createElement('i');
   room.className = 'room';
   box.prepend(room);
   function measure() {
-    const { offsetWidth: width, offsetHeight: height } = room, many = count();
+    const { offsetWidth: width, offsetHeight: height } = room, many = count(), gap = parseFloat(getComputedStyle(box).getPropertyValue('--gap'));
     if (!width || !many) return; // nobody sees it
-    const all = { count: many, width, height, ...sizes(width) }, large = fit({ ...all, under: ROOMY.under }), roomy = large.art >= ROOMY.from, { art, columns } = roomy ? large : fit({ ...all, under: TIGHT.under });
+    const all = { count: many, width, height, gap, ...sizes(width) }, large = fit({ ...all, under: ROOMY.under }), roomy = large.art >= ROOMY.from, { art, columns } = roomy ? large : fit({ ...all, under: TIGHT.under });
     box.classList.toggle('roomy', roomy);
-    box.style.setProperty('--art', art + 'px'); box.style.setProperty('--columns', columns);
+    // Whole pixels leave a few over. Where the pictures fill the width, these go in between, so that the last one ends where the room does.
+    const across = columns > 1 ? (width - columns * art) / (columns - 1) : gap;
+    box.style.setProperty('--art', art + 'px'); box.style.setProperty('--columns', columns); box.style.setProperty('--across', (across < gap + 2 ? across : gap).toFixed(3) + 'px');
     changed?.();
   }
   new ResizeObserver(measure).observe(room);

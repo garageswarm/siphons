@@ -6,10 +6,11 @@ html { --bar: 76px; --foot: 0px; --tall: min(100svh, var(--seen, 100svh)); --ful
 html:not([data-page=home]) { scrollbar-gutter: stable; }
 html.live [data-when=early], html:not(.live) [data-when=live] { display: none; }
 .end-of-window { position: fixed; z-index: 99; inset: auto 0 0; height: 1px; background: #ffffff05; pointer-events: none; }
+.scrolls { position: absolute; visibility: hidden; width: 99px; height: 99px; overflow: scroll; }
 body { min-height: var(--tall); display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
 
 /* ---- the header */
-.top { position: sticky; top: 0; z-index: 20; height: var(--bar); padding: 0 var(--gutter); display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 0 var(--s5); }
+.top { position: sticky; top: 0; z-index: 20; height: var(--bar); padding: 0 calc(var(--gutter) + var(--strip)) 0 var(--gutter); display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 0 var(--s5); }
 html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%, transparent); }
 .brand { display: flex; align-items: center; justify-self: start; gap: var(--s3); color: var(--ink); text-decoration: none; }
 .brand-mark { width: 38px; height: 43px; color: var(--lamp); }
@@ -34,7 +35,7 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 /* ---- what the pages have in common */
 .page { padding: var(--s4) var(--gutter) 0; }
 .page h2 { font-size: clamp(32px, 3.9vw, 54px); }
-.page h2 + p { margin-top: var(--s3); }
+.page h2 + p { margin-top: var(--s4); }
 .lede { font-size: 18px; line-height: 1.45; }
 .kicker { color: var(--lamp); font-weight: 700; font-size: 18px; }
 .lamp { color: var(--lamp); font-weight: 650; }
@@ -43,22 +44,23 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 #species, #collection, #portraits { padding-bottom: calc(var(--foot) + var(--s4)); }
 
 /* Pictures that are as large as the window lets them be. js/ui/fit.js says how large that is. */
-.fits { --gap: 8px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: var(--gap); min-height: var(--room); width: calc(var(--columns, 6) * (var(--art, 120px) + var(--gap)) - var(--gap)); margin-inline: auto; }
+.fits { --gap: 16px; display: flex; flex-wrap: wrap; align-content: start; gap: var(--gap) var(--across, var(--gap)); min-height: var(--room); max-width: calc(var(--columns, 6) * (var(--art, 120px) + var(--across, var(--gap))) - var(--across, var(--gap)) + 1px); }
 .fits > * { width: var(--art, 120px); }
 .fits > .room { position: absolute; inset: 0 0 auto; width: auto; height: var(--room); visibility: hidden; pointer-events: none; }
 
 /* ---- the addresses of the contracts */
 .ca { font-weight: 600; font-size: 16px; }
 .ca abbr { margin-right: var(--s2); font: 400 18px/1 var(--display); color: var(--lamp); text-decoration: none; }
+.ca .plain { margin-left: var(--s1); }
 .ca .plain { min-height: var(--tap-s); }
 .ca-long { overflow-wrap: anywhere; user-select: all; }
 .ca-short { display: none; }
 #ca-both .ca { display: block; margin-bottom: var(--s2); color: var(--ink); }
 
 /* ---- three steps */
-.steps { margin: var(--s6) 0 var(--s6); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s6) var(--apart); }
-.steps h3 { font-size: 24px; margin: var(--s4) 0 var(--s2); }
-.steps p { color: var(--soft); max-width: 44ch; }
+.steps { margin: var(--s8) 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s8) var(--between); }
+.steps h3 { font-size: 24px; margin: var(--s6) 0 var(--s3); }
+.steps p { color: var(--soft); max-width: 46ch; padding-right: var(--s4); }
 .step-art { height: clamp(140px, calc(var(--tall) * .21), 190px); display: flex; align-items: center; justify-content: center; border-radius: var(--r3); background: var(--raised); box-shadow: var(--edge); overflow: hidden; }
 .step-art img { height: 78%; max-width: 32%; object-fit: contain; }
 .swap img:nth-child(2) { opacity: .3; transform: translateY(26%) rotate(16deg) scale(.86); }
@@ -80,13 +82,22 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 @media (hover: hover) { button.dealt.unseen:hover img { box-shadow: none; opacity: .26; } }
 
 /* ---- words on the left, and portraits on the right: the gallery, and what somebody has caught */
-#collection, #portraits { --room: calc(var(--tall) - var(--bar) - var(--foot) - 28px); display: grid; grid-template-columns: 312px minmax(0, 1fr); gap: var(--s6) var(--wide); position: relative; }
+#collection, #portraits { --room: calc(var(--tall) - var(--bar) - var(--foot) - 2 * var(--s4)); display: grid; grid-template-columns: 312px minmax(0, 1fr); gap: var(--s6) var(--wide); position: relative; }
 .aside { display: grid; gap: var(--s4); align-content: start; justify-items: start; }
 .aside > * { max-width: 100%; }
 .aside h2 { font-size: clamp(30px, 2.7vw, 42px); }
+.aside h2 + p { margin-top: 0; }
 @media (min-width: 861px) and (max-height: 780px) { .aside h2 + p { display: none; } }
-@media (min-width: 861px) { #collection .aside { position: sticky; top: calc(var(--bar) + 14px); } }
+/* All of this column stands above the bar at the foot, on a small laptop as well. */
+@media (min-width: 861px) and (max-height: 880px) {
+  #collection:not(.vacant, .picking) .aside h2 + p { display: none; }
+  #collection .aside, #collection .aside-say { gap: var(--s3); }
+  .tally { row-gap: var(--s1); }
+}
+@media (min-width: 861px) { #collection .aside { position: sticky; top: calc(var(--bar) + var(--s4)); } }
 .aside-say { display: grid; gap: var(--s4); width: 100%; }
+/* What stands in the column at the side ends where the column does. */
+.aside-say > .acts > .btn:not(:only-child) { flex: 1 1 auto; }
 .tally { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s2) var(--s5); align-items: baseline; }
 .tally dt { color: var(--soft); font-weight: 600; }
 .tally dd { font: 400 24px/1.15 var(--display); }
@@ -94,10 +105,10 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 /* What waits for the visitor. */
 .yours { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s6); padding: var(--pad); border-radius: var(--r3); background: var(--raised); box-shadow: var(--edge); }
 .yours:has(b) { box-shadow: var(--mine); }
-.yours b { display: block; font: 400 clamp(30px, 3vw, 44px)/1.05 var(--display); color: var(--lamp); }
+.yours b { display: block; margin-bottom: var(--s2); font: 400 clamp(30px, 3vw, 44px)/1.04 var(--display); color: var(--lamp); text-box: var(--cut); }
 .yours span { font-weight: 600; }
 .yours .btn { min-height: var(--tap-l); padding: 0 var(--s6); font-size: 18px; }
-.pots-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: var(--s5) var(--s12); align-items: center; }
+.pots-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: var(--s5) var(--s12); align-items: start; }
 .frame { position: relative; }
 .finder { display: grid; gap: var(--s3); width: 100%; margin: var(--s2) 0 2px; }
 .finder label { display: grid; gap: var(--s2); font-weight: 650; font-size: 16px; color: var(--soft); }
@@ -108,7 +119,6 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 .finder input::placeholder { color: var(--soft); opacity: .8; }
 .finder .btn { min-height: var(--tap); }
 #found:not(:empty) { font-weight: 600; }
-.hand.fits { --gap: 16px; }
 .frame > .btn { display: flex; margin: var(--s6) auto 0; }
 /* Whoever is to go stands out, and the others step back. */
 .picking .dealt img { opacity: .5; transition: opacity .2s, box-shadow .2s; }
@@ -119,9 +129,9 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 
 /* ---- where the looks come from */
 #origin { margin-top: var(--s12); }
-#origin-list { counter-reset: step; margin-bottom: var(--s5); gap: var(--s4); }
-#origin-list li { display: grid; gap: var(--s2); align-content: start; padding: var(--pad); border-radius: var(--r3); background: var(--raised); box-shadow: var(--edge); counter-increment: step; }
-#origin-list li::before { content: counter(step); font: 400 32px/1 var(--display); color: var(--lamp); }
+#origin-list { counter-reset: step; margin-bottom: var(--s5); }
+#origin-list li { display: grid; gap: var(--s3); align-content: start; padding: var(--pad); border-radius: var(--r3); background: var(--raised); box-shadow: var(--edge); counter-increment: step; }
+#origin-list li::before { content: counter(step); margin-bottom: var(--s1); font: 400 32px/1 var(--display); color: var(--lamp); text-box: var(--cut); }
 #origin-list h3 { margin: 0; font-size: 24px; }
 .origin-print { font: 400 20px/1.2 var(--display); color: var(--ink); }
 .origin-print small { display: block; margin-top: var(--s1); font: 600 14px/1.4 var(--text); color: var(--soft); }
@@ -130,22 +140,22 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 #origin-list .origin-print { color: var(--ink); }
 
 /* ---- the pots */
-.pots { margin: var(--s6) 0 var(--s3); display: grid; grid-template-columns: 1.35fr repeat(5, minmax(0, 1fr)); gap: var(--s3); }
+.pots { margin: var(--s6) 0 var(--s3); display: grid; grid-template-columns: 1.35fr repeat(5, minmax(0, 1fr)); gap: var(--between); }
 .pot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s1) var(--s3); align-content: start; padding: var(--pad); border-radius: var(--r3); background: var(--raised); box-shadow: var(--edge); }
 .pot.mine { box-shadow: var(--mine); }
 .pot > p { grid-column: 1 / -1; }
-.pot-need b { display: block; font: 400 clamp(34px, 3.6vw, 50px)/1 var(--display); }
+.pot-need b { display: block; margin-bottom: var(--s1); font: 400 clamp(34px, 3.6vw, 50px)/1 var(--display); text-box: var(--cut); }
 .pot-need small { color: var(--soft); font-size: 16px; }
 .pot-glass { width: 34px; height: 80px; border-radius: var(--r1); box-shadow: var(--edge); position: relative; overflow: hidden; }
 .pot-glass i { position: absolute; inset: auto 4px 4px; border-radius: 8px; background: color-mix(in oklab, var(--lamp) 45%, var(--raised)); transition: height .8s; }
 .pot.open .pot-glass i { background: var(--lamp); }
-.pot-inside { margin-top: var(--s2); line-height: 1.25; }
+.pot-inside { margin: var(--s2) 0; line-height: 1.25; }
 .pot-inside b { font: 400 24px/1.1 var(--display); }
 .pot-inside small { display: block; font-size: 14px; }
 .pot-when { font-weight: 650; }
 .pot.open .pot-when { color: var(--lamp); }
 
-.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4) var(--apart); margin-top: var(--s6); padding: var(--pad); border-radius: var(--r3); background: var(--raised); box-shadow: var(--edge); }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5) var(--apart); margin-top: var(--s6); padding: var(--pad); border-radius: var(--r3); background: var(--raised); box-shadow: var(--edge); }
 .facts:empty { display: none; }
 .facts-ways { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s6); font-weight: 600; font-size: 16px; }
 .facts-ways span { color: var(--soft); }
@@ -154,22 +164,24 @@ html:not([data-page=home]) .top { background: linear-gradient(var(--ground) 82%,
 .facts small { display: block; margin-top: var(--s1); font: 400 14px/1.4 var(--text); }
 
 /* ---- converting, both ways next to each other */
-.both { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); margin-top: var(--s6); }
+.both { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--between); margin-top: var(--s6); }
 .way { display: grid; gap: var(--s4); align-content: start; padding: var(--pad); border-radius: var(--r3); background: var(--raised); box-shadow: var(--edge); }
 .way h3 { font-size: clamp(26px, 2.8vw, 42px); }
-.way-fee { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s4); }
-.way-fee b { font: 400 clamp(38px, 4.4vw, 62px)/1 var(--display); letter-spacing: -.012em; color: var(--lamp); }
+.way-fee { display: grid; gap: var(--s2); margin-top: var(--s2); }
+.way-fee b { font: 400 clamp(38px, 4.4vw, 62px)/1 var(--display); letter-spacing: -.012em; color: var(--lamp); text-box: var(--cut); }
 .way-fee span, .way-gain { font-weight: 600; }
 .way-has { font-weight: 650; font-size: 20px; color: var(--lamp); }
-.way-where { margin-top: calc(-1 * var(--s2)); color: var(--soft); }
-.way p:not(.small) { max-width: 46ch; }
+.way-has + p { margin-top: calc(-1 * var(--s2)); }
+.way-where { color: var(--soft); }
+/* All of it ends at the same line, however large it is written. */
+.way p { max-width: 520px; }
 .way .btn { min-height: var(--tap-l); padding: 0 var(--s6); font-size: 18px; }
 /* The bar at the foot would only offer the same. */
 [data-page=convert] #log { display: none; }
 /* Before there is a coin, some ways lead nowhere. */
 html:not(.live) .if-live { display: none; }
 
-.halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s12) var(--wide); margin-top: var(--s12); }
+.halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s12) var(--wide); margin-top: var(--s16); }
 .halves h2 { font-size: clamp(28px, 2.9vw, 40px); }
 .halves .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--s5); }
 
@@ -247,7 +259,6 @@ body:has(dialog[open]) #toast { top: max(var(--off), env(safe-area-inset-top)); 
 @media (max-width: 860px) {
   .page { padding-top: var(--s2); }
   #collection, #portraits { grid-template-columns: minmax(0, 1fr); --room: auto; }
-  .aside h2 + p { margin-top: 0; }
   /* The bar at the foot has the same button. */
   html:not(.known) .yours .btn { display: none; }
   /* The portraits come before the way into another wallet, unless there are none. */
@@ -269,7 +280,6 @@ body:has(dialog[open]) #toast { top: max(var(--off), env(safe-area-inset-top)); 
   .finder label:last-child { grid-column: 1 / -1; }
   .halves, .both, .pots-top { grid-template-columns: minmax(0, 1fr); }
   .way .btn { flex: 1 1 auto; padding: 0 var(--s4); font-size: 16px; }
-  :is(#origin-note, .facts-ways) .plain { padding: 0; }
   /* What one came for stands before why and how. */
   .way > .acts { order: 1; }
   .way > p:not([class]) { order: 2; }
@@ -282,7 +292,8 @@ body:has(dialog[open]) #toast { top: max(var(--off), env(safe-area-inset-top)); 
 }
 @media (max-width: 700px) {
   :root { --pad: var(--s4); --off: var(--s2); --r3: 24px; }
-  .steps { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-template-columns: minmax(0, 1fr); margin: var(--s6) 0; gap: var(--s6); }
+  .steps h3 { margin-top: var(--s5); }
   .needs { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
   .pots { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
   .pot { grid-template-columns: 74px 28px minmax(0, 1fr); gap: 0 var(--s3); align-items: center; padding: var(--s3) var(--pad); }

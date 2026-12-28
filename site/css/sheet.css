@@ -5,7 +5,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .sheet { width: min(94vw, 720px); max-height: calc(var(--full) * .92); padding: var(--pad); border: 0; border-radius: var(--r3); color: var(--ink); background: var(--ground); box-shadow: var(--lift); overflow: auto; }
 .sheet::backdrop { background: #000a; }
 .sheet[open] { display: grid; gap: var(--s4); }
-.sheet h2 { font-size: clamp(32px, 4vw, 46px); }
+.sheet h2 { font-size: clamp(32px, 4vw, 46px); margin-bottom: var(--s1); }
 #ask { width: min(94vw, 520px); }
 
 /* ---- the picture to show around */

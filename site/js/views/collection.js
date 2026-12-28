@@ -13,7 +13,7 @@ import { keepFit } from '../ui/fit.js';
 import { createBlank, createDealt } from './dealt.js';
 import { sayYours } from './yours.js';
 
-const PHONE = 500, SIZES = width => ({ gap: 14, least: width < PHONE ? 104 : 148, most: 300 }); // pixels, see js/ui/fit.js: on a phone three of them hang next to each other
+const PHONE = 500, SIZES = width => ({ least: width < PHONE ? 104 : 148, most: 300 }); // pixels, see js/ui/fit.js: on a phone three of them hang next to each other
 const MANY = 240; // how many hang there until somebody asks for more
 const BLANK = ['Hammerhead', 'Octo', 'Nautilus', 'Angler', 'Seahorse', 'Kraken', 'Moon Jelly', 'Leviathan']; // who stands for those that are not there yet
 const AGAIN = 30000; // ms between two looks into somebody else's wallet

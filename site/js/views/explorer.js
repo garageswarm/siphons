@@ -7,7 +7,7 @@ import { LABELS } from '../model/table.js';
 import { keepFit } from '../ui/fit.js';
 import { createDealt } from './dealt.js';
 
-const HAND = 12, SIZES = { gap: 14, least: 104, most: 300 }; // how many at a time, and how small and large, in pixels
+const HAND = 12, SIZES = { least: 104, most: 300 }; // how many at a time, and how small and large, in pixels
 const range = (from, to) => Array.from({ length: to + 1 - from }, (_, i) => from + i), EVERYBODY = range(1, SIZE);
 
 /** parts: { species, trait, number, deal, found, hand }, the fields and what they fill. onPick(number): somebody wants to see

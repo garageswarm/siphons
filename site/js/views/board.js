@@ -37,7 +37,7 @@ export function createBoard(page, { world, table, none, connect }) {
   /** apart: it does not stand in its order. */
   function row({ who, place, you, species, creatures, rarest }, apart) {
     const kind = SPECIES[speciesOf(rarest)], number = (n, ...words) => el('span', { class: 'board-count' }, el('b', {}, n), ' ', words.map(word => el('small', {}, word)));
-    return el('li', { class: [you && 'you', apart && 'apart', place <= 3 && 'ahead'].filter(Boolean).join(' ') }, el('b', { class: 'board-place' }, num(place)),
+    return el('li', { class: [you && 'you', apart && 'apart', place <= 3 && 'ahead'].filter(Boolean).join(' ') }, el('span', { class: 'board-place' }, el('b', {}, num(place))),
       el('a', { class: 'board-who', href: '#' + (you ? 'collection' : who), title: 'Their rarest is ' + a(kind.name) + ', one of ' + num(kind.count) }, el('img', { src: portrait(table.row(rarest)), alt: '' }), you ? 'You' : short(who)),
       number(num(species), 'species'), ladder(species), number(num(creatures), creatures === 1 ? 'creature' : 'creatures'), number(coins(income(state.pots, { creatures, species })), 'HKT', ' a day'));
   }
