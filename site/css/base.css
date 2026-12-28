@@ -18,7 +18,19 @@
   --text: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* Content never runs wider than 1560 pixels. */
   --gutter: max(clamp(16px, 4vw, 64px), (100vw - 1560px) / 2, env(safe-area-inset-left, 0px));
-  --round: 22px;
+  /* Space. Everything stands one of these steps away from what is next to it, and what belongs together stands closer than what
+     does not. --pad is the room inside of every panel, --apart between blocks, --wide between columns, and --off between the
+     edge of the window and what floats over the page. */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s12: 48px; --s16: 64px;
+  --pad: var(--s6); --apart: clamp(24px, 3vw, 48px); --wide: clamp(32px, 4vw, 64px); --off: var(--s4);
+  /* Corners: small things, pictures, panels, and whatever one can press. */
+  --r1: 12px; --r2: 20px; --r3: 28px; --r: 999px;
+  /* Edges. One line around a thing, a green one around what is yours, a ring around a picture that is pointed at or chosen, a
+     rule between rows, and what lies over the page. */
+  --edge: inset 0 0 0 1px var(--line); --mine: inset 0 0 0 2px var(--lamp); --ring: 0 0 0 3px var(--lamp);
+  --rule: 1px solid color-mix(in oklab, var(--line) 60%, transparent); --lift: 0 0 0 1px var(--line), 0 24px 96px #000a;
+  /* Whatever one can press is one of these high: beside words, everywhere, and the one thing to do here. */
+  --tap-s: 36px; --tap: 44px; --tap-l: 52px;
 }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
@@ -50,31 +62,31 @@ button:disabled { cursor: default; opacity: .42; }
 
 /* ---- buttons */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 44px; padding: 0 18px; border-radius: 999px;
-  background: var(--raised); box-shadow: inset 0 0 0 1px var(--line);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: var(--tap); padding: 0 var(--s5); border-radius: var(--r);
+  background: var(--raised); box-shadow: var(--edge);
   font-weight: 600; font-size: 16px; white-space: nowrap; text-decoration: none; color: var(--ink);
   transition: transform .16s, box-shadow .16s;
 }
 .btn:active:enabled { transform: scale(.96); }
 .btn.main { background: var(--lamp); color: var(--lamp-ink); box-shadow: none; font-weight: 750; }
-.plain { font-weight: 600; font-size: 16px; color: var(--lamp); min-height: 44px; padding: 0 4px; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--lamp) 45%, transparent); text-underline-offset: 4px; }
+.plain { font-weight: 600; font-size: 16px; color: var(--lamp); min-height: var(--tap); padding: 0 var(--s1); text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--lamp) 45%, transparent); text-underline-offset: 4px; }
 /* A finger does not hover, and what it has touched last would stay lit. */
 @media (hover: hover) {
-  .btn:hover:enabled, a.btn:hover { box-shadow: inset 0 0 0 2px var(--lamp); }
+  .btn:hover:enabled, a.btn:hover { box-shadow: var(--mine); }
   .btn.main:hover:enabled { box-shadow: 0 0 0 4px color-mix(in oklab, var(--lamp) 32%, transparent); }
   .plain:hover:enabled { text-decoration-color: currentColor; }
 }
 
 /* ---- the way to all 151, see js/ui/ladder.js */
-.ladder { position: relative; height: 10px; border-radius: 10px; background: var(--ground); }
+.ladder { position: relative; height: 8px; border-radius: var(--r); background: var(--ground); }
 .ladder > i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--lamp); transition: width .9s cubic-bezier(.2, .8, .3, 1); }
-.ladder span { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; translate: -50% -50%; background: var(--ground); box-shadow: 0 0 0 2px var(--line); transition: background .4s .5s, box-shadow .4s .5s; }
-.ladder span.there { background: var(--lamp); box-shadow: 0 0 0 3px var(--raised), 0 0 0 5px var(--lamp); }
-.ladder b { position: absolute; top: 24px; left: 50%; translate: -50% 0; font-size: 14px; font-weight: 650; line-height: 1; color: var(--soft); }
+.ladder span { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; translate: -50% -50%; background: var(--ground); box-shadow: 0 0 0 2px var(--line); transition: background .4s .5s, box-shadow .4s .5s; }
+.ladder span.there { background: var(--lamp); box-shadow: 0 0 0 2px var(--raised), 0 0 0 4px var(--lamp); }
+.ladder b { position: absolute; top: 20px; left: 50%; translate: -50% 0; font-size: 14px; font-weight: 650; line-height: 1; color: var(--soft); }
 
 /* ---- small things */
-.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--s2); }
 /* What a finger presses gives way itself, so the browser does not have to lay its grey box over it. */
 html { -webkit-tap-highlight-color: transparent; }
 @media (pointer: coarse) { a.btn:active { transform: scale(.96); } }

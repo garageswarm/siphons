@@ -1,12 +1,12 @@
 /* The leaderboard: the visitor's place and how far it is to every level on the left, and everybody on the right. */
 
-#board { --row: 3ch minmax(0, 178px) 7ch minmax(60px, 1fr) 8.5ch 12.5ch; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px clamp(28px, 4vw, 72px); align-items: start; }
+#board { --row: 3ch minmax(0, 178px) 7ch minmax(60px, 1fr) 8.5ch 12.5ch; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: var(--s6) var(--wide); align-items: start; }
 #board .aside > * { width: 100%; }
 #board .yours b { font-size: clamp(30px, 2.7vw, 40px); }
 
 /* ---- how far it is to every level */
-.levels { display: grid; gap: 15px; margin-top: 6px; }
-.levels li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 14px; align-items: baseline; font-weight: 600; }
+.levels { display: grid; gap: var(--s4); margin-top: var(--s2); }
+.levels li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s1) var(--s4); align-items: baseline; font-weight: 600; }
 .levels b { font: 400 24px/1 var(--display); }
 .levels .track { grid-column: 1 / -1; }
 .levels small { font-size: 14px; line-height: 1.3; font-weight: 400; }
@@ -15,22 +15,22 @@
 .levels .there .level-far { color: var(--lamp); }
 
 /* ---- everybody */
-.board-head, .board li { display: grid; grid-template-columns: var(--row); gap: 0 20px; align-items: center; padding: 0 14px; }
-.board-head { font-weight: 600; color: var(--soft); padding-bottom: 6px; }
+.board-head, .board li { display: grid; grid-template-columns: var(--row); gap: 0 var(--s5); align-items: center; padding: 0 var(--s4); }
+.board-head { font-weight: 600; color: var(--soft); padding-bottom: var(--s2); }
 .board-head > * { font-size: 14px; }
 .board-head > span:nth-child(n + 3) { text-align: right; }
 /* Above the ladders stands what their steps are. */
 .board-head .ladder { align-self: stretch; height: auto; background: none; }
 .board-head .ladder span { width: 0; height: 0; box-shadow: none; }
 .board-head .ladder b { top: 50%; translate: -50% -50%; font-weight: 600; }
-.board li { min-height: 60px; border-top: 1px solid color-mix(in oklab, var(--line) 55%, transparent); }
-.board li.you { border-top-color: transparent; border-radius: 20px; background: var(--raised); box-shadow: inset 0 0 0 2px var(--lamp); }
+.board li { min-height: 60px; border-top: var(--rule); }
+.board li.you { border-top-color: transparent; border-radius: var(--r2); background: var(--raised); box-shadow: var(--mine); }
 .board li.you + li { border-top-color: transparent; }
-.board li.apart { margin-bottom: 14px; }
-.board b { font: 400 21px/1 var(--display); }
+.board li.apart { margin-bottom: var(--s4); }
+.board b { font: 400 20px/1 var(--display); }
 .board-place { text-align: right; color: var(--soft); }
 .board :is(.ahead, .you) .board-place { color: var(--lamp); }
-.board-who { display: flex; align-items: center; gap: 12px; font-weight: 600; white-space: nowrap; color: var(--ink); text-decoration: none; }
+.board-who { display: flex; align-items: center; gap: var(--s3); font-weight: 600; white-space: nowrap; color: var(--ink); text-decoration: none; }
 @media (hover: hover) { .board-who:hover { color: var(--lamp); } }
 .board-who img { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--raised); }
 .board .you .board-who { color: var(--lamp); font-weight: 700; }
@@ -38,46 +38,46 @@
 .board-count small { font-size: 14px; color: var(--soft); }
 /* The words at the top say what these are. */
 .board-count:not(:last-child) small, .board-count small + small { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-.board .ladder { height: 7px; background: var(--raised); }
-.board .ladder span { width: 11px; height: 11px; box-shadow: 0 0 0 2px var(--line); }
+.board .ladder { height: 8px; background: var(--raised); }
+.board .ladder span { width: 12px; height: 12px; box-shadow: 0 0 0 2px var(--line); }
 .board .ladder span.there { box-shadow: 0 0 0 2px var(--ground); }
 .board .ladder b { display: none; }
-#board .acts { justify-content: center; margin-top: 18px; }
+#board .acts { justify-content: center; margin-top: var(--s5); }
 
 @media (max-width: 1200px) {
   #board { grid-template-columns: minmax(0, 1fr); }
-  .levels { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px 32px; }
+  .levels { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s4) var(--s8); }
   /* Whoever has nobody yet wants to see the others first. */
   #board:not(.mine) .aside { display: contents; }
   #board:not(.mine) .levels { order: 1; }
 }
 @media (max-width: 1000px) {
   #board { --row: 3ch minmax(0, 150px) 6ch minmax(60px, 1fr) 7.5ch 11ch; }
-  .board-head, .board li { column-gap: 14px; }
+  .board-head, .board li { column-gap: var(--s3); }
 }
 /* Two lines for each next to the picture, who it is and what they have, and below them how far they are. Every number says what
    it is. */
 @media (max-width: 800px) {
-  #board { --row: 2.2ch minmax(0, 1fr) auto; --face: 44px; gap: 14px; }
+  #board { --row: 2.2ch minmax(0, 1fr) auto; --face: 44px; gap: var(--s3); }
   .board-head { display: none; }
-  .board li { gap: 0 12px; padding: 10px 10px 13px; }
+  .board li { gap: 0 var(--s3); padding: var(--s2) var(--s2) var(--s3); }
   .board-count:not(:last-child) small, .board-count small + small { position: static; clip-path: none; }
   .board-place { grid-area: 1 / 1 / 3 / 2; }
   .board-who { grid-area: 1 / 2 / 3 / 3; align-self: stretch; align-items: start; line-height: 22px; }
   .board-who img { width: var(--face); height: var(--face); }
-  .board-count:nth-of-type(n + 2) { grid-area: 2 / 2; justify-self: start; margin-left: calc(var(--face) + 12px); pointer-events: none; }
+  .board-count:nth-of-type(n + 2) { grid-area: 2 / 2; justify-self: start; margin-left: calc(var(--face) + var(--s3)); pointer-events: none; }
   .board-count:nth-of-type(n + 3) { grid-area: 2 / 3; justify-self: end; margin: 0; }
   .board-count:nth-of-type(n + 2) b { font-size: 16px; }
-  .board .ladder { grid-area: 3 / 1 / auto / -1; margin: 11px 6px 0; }
+  .board .ladder { grid-area: 3 / 1 / auto / -1; margin: var(--s3) var(--s2) 0; }
 }
 @media (max-width: 700px) {
   /* Whoever is there already only needs to see what for, in one line. */
-  .levels { gap: 11px; }
+  .levels { gap: var(--s3); }
   .levels .there :is(.level-far, .track, .track + small + small) { display: none; }
   .levels .there p { white-space: nowrap; }
   .levels .there p::after { content: ' ✓'; color: var(--lamp); }
 }
 @media (max-width: 360px) {
   #board { --face: 38px; }
-  .board li { padding-inline: 0; column-gap: 8px; }
+  .board li { padding-inline: 0; column-gap: var(--s2); }
 }

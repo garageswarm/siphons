@@ -2,9 +2,9 @@
 
 body:has(dialog[open]) { overflow: hidden; }
 
-.sheet { width: min(94vw, 720px); max-height: calc(var(--full) * .92); padding: 24px 28px; border: 0; border-radius: 32px; color: var(--ink); background: var(--ground); box-shadow: 0 0 0 1px var(--line), 0 40px 120px #000a; overflow: auto; }
+.sheet { width: min(94vw, 720px); max-height: calc(var(--full) * .92); padding: var(--pad); border: 0; border-radius: var(--r3); color: var(--ink); background: var(--ground); box-shadow: var(--lift); overflow: auto; }
 .sheet::backdrop { background: #000a; }
-.sheet[open] { display: grid; gap: 14px; }
+.sheet[open] { display: grid; gap: var(--s4); }
 .sheet h2 { font-size: clamp(32px, 4vw, 46px); }
 #ask { width: min(94vw, 520px); }
 
@@ -12,17 +12,17 @@ body:has(dialog[open]) { overflow: hidden; }
 /* No wider than what lets the whole of it be seen at once. */
 #share { width: min(94vw, 860px, max(400px, (var(--full) * .92 - 190px) * var(--shape) + 56px)); }
 #share .acts p { align-self: center; margin: 0; }
-#share img { width: 100%; height: auto; max-height: calc(var(--full) * .92 - 180px); aspect-ratio: var(--shape); object-fit: contain; border-radius: 20px; }
+#share img { width: 100%; height: auto; max-height: calc(var(--full) * .92 - 180px); aspect-ratio: var(--shape); object-fit: contain; border-radius: var(--r2); }
 /* While it is being drawn, the light goes over the empty wall. */
 #share img:not([src]) { visibility: visible; background: linear-gradient(105deg, transparent 38%, color-mix(in oklab, var(--glow) 38%, transparent), transparent 62%) 0 0 / 300% 100%, var(--cell); animation: passes 1.5s linear infinite; }
 @keyframes passes { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 /* On a phone they come from below, where the thumb is, and what one can press fills the line. */
 @media (max-width: 720px) {
-  .sheet, #ask, #share, #card { width: 100vw; max-width: none; max-height: calc(var(--full) - 34px); margin: auto 0 0; border-radius: 28px 28px 0 0; overscroll-behavior: contain; }
+  .sheet, #ask, #share, #card { width: 100vw; max-width: none; max-height: calc(var(--full) - 34px); margin: auto 0 0; border-radius: var(--r3) var(--r3) 0 0; overscroll-behavior: contain; }
   :is(.sheet, #card)[open] { animation: comes-up .3s cubic-bezier(.2, .8, .25, 1); }
-  .sheet { padding: 22px 20px max(20px, env(safe-area-inset-bottom)); }
-  .sheet .acts .btn { flex: 1 1 calc(50% - 4px); min-width: max-content; padding: 0 12px; }
+  .sheet { padding: var(--s4) var(--s4) max(var(--s4), env(safe-area-inset-bottom)); }
+  .sheet .acts .btn { flex: 1 1 calc(50% - 4px); min-width: max-content; padding: 0 var(--s3); }
   #share img { max-height: calc(var(--full) - 270px); }
   #share img[src] { justify-self: center; width: auto; max-width: 100%; }
 }
