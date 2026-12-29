@@ -913,9 +913,6 @@ async function createSiphons({ rpc, address: address2, coin }) {
   };
 }
 
-// js/lib/frame.js
-var FRAMED = window.top !== window;
-
 // js/lib/signal.js
 function signal() {
   const listeners = /* @__PURE__ */ new Set();
@@ -948,28 +945,53 @@ function remember(key, value) {
   }
 }
 
-// js/ink/wallet.js
-var KEPT = "siphons.wallet";
+// js/lib/frame.js
+var FRAMED = window.top !== window;
+
+// js/ink/wallets.js
+var LATE = 700;
+var arrived = signal();
 var announced = /* @__PURE__ */ new Map();
+var PLAIN = "browser";
 addEventListener("eip6963:announceProvider", ({ detail }) => {
-  if (detail?.provider) announced.set(detail.info.rdns, { id: detail.info.rdns, name: detail.info.name, provider: detail.provider });
+  if (!detail?.provider) return;
+  const { rdns: id, name } = detail.info;
+  announced.set(id, { id, name, provider: detail.provider });
+  arrived.emit(id);
 });
 dispatchEvent(new Event("eip6963:requestProvider"));
-function wallets() {
+function present2() {
   if (FRAMED) return [];
   if (announced.size) return [...announced.values()];
-  return window.ethereum ? [{ id: "browser", name: "Your browser wallet", provider: window.ethereum }] : [];
+  return window.ethereum ? [{ id: PLAIN, name: "Your browser wallet", provider: window.ethereum }] : [];
 }
+var loaded = new Promise((done) => {
+  if (document.readyState === "complete") done();
+  else addEventListener("load", done, { once: true });
+});
+var everybody = loaded.then(() => new Promise((done) => setTimeout(done, LATE)));
+everybody.then(() => {
+  if (!announced.size && window.ethereum) arrived.emit(PLAIN);
+});
+async function wallets() {
+  if (!present2().length) await everybody;
+  return present2();
+}
+
+// js/ink/wallet.js
+var KEPT = "siphons.wallet";
 function introduced() {
   const [one, two, ...more] = CHAIN.rpcUrls;
   return { ...CHAIN, rpcUrls: Math.random() < 0.5 ? [one, two, ...more] : [two, one, ...more] };
 }
 var declined = (error) => error?.code === 4001 || error?.code === "ACTION_REJECTED";
+var firstOf = (accounts) => [accounts].flat().find((one) => /^0x[0-9a-f]{40}$/i.test(one))?.toLowerCase() || "";
+var isInk = (id) => Number(id) === Number(CHAIN.chainId);
 function createWallet() {
   const changed = signal();
   let provider = null, account = "";
-  function settle([address2 = ""] = []) {
-    const next = address2.toLowerCase();
+  function settle(accounts) {
+    const next = firstOf(accounts);
     if (next === account) return;
     account = next;
     changed.emit(account);
@@ -983,7 +1005,7 @@ function createWallet() {
     settle(addresses2);
   }
   async function onInk() {
-    if (await provider.request({ method: "eth_chainId" }) === CHAIN.chainId) return;
+    if (isInk(await provider.request({ method: "eth_chainId" }))) return;
     try {
       await provider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN.chainId }] });
     } catch (error) {
@@ -991,8 +1013,16 @@ function createWallet() {
       await provider.request({ method: "wallet_addEthereumChain", params: [introduced()] });
     }
   }
+  async function resume() {
+    const wallet = !account && present2().find(({ id }) => id === recall(KEPT, ""));
+    if (wallet) use(wallet, await wallet.provider.request({ method: "eth_accounts" }).catch(() => []));
+  }
+  arrived.on((id) => {
+    if (id === recall(KEPT, "")) resume();
+  });
   return {
     changed,
+    resume,
     get account() {
       return account;
     },
@@ -1004,11 +1034,6 @@ function createWallet() {
       use(wallet, await wallet.provider.request({ method: "eth_requestAccounts" }));
       remember(KEPT, wallet.id);
       await onInk();
-    },
-    /** Picks up where the last visit ended, without asking anything. */
-    async resume() {
-      const wallet = wallets().find(({ id }) => id === recall(KEPT, ""));
-      if (wallet) use(wallet, await wallet.provider.request({ method: "eth_accounts" }).catch(() => []));
     },
     leave() {
       remember(KEPT, "");
@@ -4387,7 +4412,7 @@ var LIGHT = 420;
 var STAY = 560;
 var LAST = { ride: 1.35, rise: 1.8, stay: 1500 };
 var SHOWN2 = 9;
-var LATE = 15e3;
+var LATE2 = 15e3;
 var RARE = 6;
 var wait2 = (ms) => new Promise((done) => setTimeout(done, ms));
 var inOrder2 = (numbers) => [...numbers].sort((one, two) => one - two);
@@ -4438,7 +4463,7 @@ function createReveal(dialog, { world: world2, table: table3, deeds: deeds3, sha
     else descent.begin();
     const late = setTimeout(() => {
       if (mine === turn2) fill(line, "This draw takes longer than usual. You can look around meanwhile, they come up all the same.");
-    }, LATE);
+    }, LATE2);
     const numbers = inOrder2(await up);
     clearTimeout(late);
     if (!numbers.length) {
@@ -4798,7 +4823,7 @@ async function carryOut({ rpc, wallet }, transaction, say, late = "Somebody prob
 // js/live/dives.js
 var PACE = 700;
 var OVER = 4;
-var LATE2 = 25;
+var LATE3 = 25;
 var HOUR = 3600;
 var KEPT2 = "siphons.dives";
 function createDives({ siphons }) {
@@ -4850,10 +4875,10 @@ function createDives({ siphons }) {
     waiting(who, rising) {
       if (!rising && open.some((one) => one.who === who)) keep(open.filter((one) => one.who !== who));
       const longest = Math.max(0, ...open.filter((one) => one.who === who).map(age));
-      return { late: longest > LATE2, overdue: longest > HOUR };
+      return { late: longest > LATE3, overdue: longest > HOUR };
     },
     /** The transaction that brings the oldest late one up. null when none is late any more. */
-    help: (who) => oldest(who, LATE2, siphons.answer),
+    help: (who) => oldest(who, LATE3, siphons.answer),
     /** The transaction that calls the oldest one off that can be called off, or null. */
     callOff: (who) => oldest(who, HOUR, siphons.giveUp)
   };
@@ -4954,12 +4979,12 @@ async function createLive({ ink: ink2, coin, siphons, table: table3, say, extra:
     });
   }
   const beat = createBeat(see, () => missed ? Math.min(STEADY * 2 ** (missed - 1), SLOWEST) : coin.opening().left > 0 ? FAST : STEADY);
-  wallet.changed.on(() => {
+  function turnOver() {
     purse = null;
     dives.leave();
     changed.emit(look());
     beat.now();
-  });
+  }
   async function move(job) {
     if (busy) return null;
     busy = true;
@@ -4996,7 +5021,10 @@ async function createLive({ ink: ink2, coin, siphons, table: table3, say, extra:
     await see();
     return true;
   }
+  const first = wallet.account;
   await beat.now();
+  wallet.changed.on(turnOver);
+  if (wallet.account !== first) turnOver();
   return {
     changed,
     look,
@@ -5318,7 +5346,7 @@ var LABELS = {
   backdrop: "Water"
 };
 var TRAITS2 = Object.keys(LABELS);
-var PLAIN = ["None", 0];
+var PLAIN2 = ["None", 0];
 if (TRAITS2.length !== TRAITS.length) throw Error("A trait has no name");
 function createTable(seed) {
   const rows = deal2(seed), row = (number) => rows[number - 1];
@@ -5348,7 +5376,7 @@ function createTable(seed) {
     /** { row, rank, traits: [{ label, value, share }] }: only the traits that one can see, share being how many of all have it. */
     about(number) {
       const one = row(number), rank = rankOf(number);
-      return { row: one, rank, traits: TRAITS2.filter((key) => !PLAIN.includes(one[key])).map((key) => ({ label: LABELS[key], value: String(one[key]), share: counts[key].get(one[key]) / SIZE })) };
+      return { row: one, rank, traits: TRAITS2.filter((key) => !PLAIN2.includes(one[key])).map((key) => ({ label: LABELS[key], value: String(one[key]), share: counts[key].get(one[key]) / SIZE })) };
     },
     /** Every value of a trait that somebody has, [value, how many], the rarest first. */
     values(key) {
@@ -5420,10 +5448,11 @@ function createAsk(dialog) {
     const onClose = () => {
       if (!dialog.open) finish("");
     };
+    const shown = (part2) => typeof part2 === "string" ? el("p", {}, part2) : typeof part2 === "function" ? part2(finish) : part2;
     fill(
       dialog,
       el("h2", { id: "ask-title" }, title),
-      [body].flat().filter(Boolean).map((part2) => typeof part2 === "string" ? el("p", {}, part2) : part2),
+      [body].flat().filter(Boolean).map(shown),
       el("div", { class: "acts" }, answers.map(([key, label], i) => el("button", { class: "btn" + (i === answers.length - 1 ? " main" : ""), onclick: () => finish(key) }, label)))
     );
     dialog.addEventListener("close", onClose);
@@ -5432,10 +5461,11 @@ function createAsk(dialog) {
 }
 
 // js/ui/connect.js
+var refused = (error) => declined(error) || error?.code === 4100;
 function createConnect({ wallet, wallets: wallets2, ask: ask2, toast: toast2 }) {
   return async () => {
     if (wallet.account) return true;
-    const found2 = wallets2();
+    const found2 = await wallets2();
     if (!found2.length) {
       await (FRAMED ? framed(ask2) : noWallet(ask2, toast2));
       return false;
@@ -5446,33 +5476,41 @@ function createConnect({ wallet, wallets: wallets2, ask: ask2, toast: toast2 }) 
     try {
       await wallet.connect(chosen);
     } catch (error) {
-      toast2(declined(error) ? "Not connected." : "That wallet did not answer. Open it and try again.");
+      toast2(refused(error) ? "Not connected." : "That wallet did not answer. Open it and try again.");
     }
     return !!wallet.account;
   };
 }
 var BROWSERS = [
-  ["MetaMask", (page) => "https://link.metamask.io/dapp/" + page.replace(/^https?:\/\//, "")],
-  ["Trust Wallet", (page) => "https://link.trustwallet.com/open_url?coin_id=60&url=" + encodeURIComponent(page)],
-  ["OKX Wallet", (page) => "https://web3.okx.com/download?deeplink=" + encodeURIComponent("okx://wallet/dapp/url?dappUrl=" + encodeURIComponent(page))]
+  { name: "Kraken Wallet", way: "tap Explore" },
+  { name: "MetaMask", open: (page) => "https://link.metamask.io/dapp/" + page.replace(/^https?:\/\//, "") },
+  { name: "Trust Wallet", way: "open the browser" },
+  // its address only leads to its own page since version 26.47
+  { name: "OKX Wallet", open: (page) => "https://web3.okx.com/download?deeplink=" + encodeURIComponent("okx://wallet/dapp/url?dappUrl=" + encodeURIComponent(page)) }
 ];
 var phone = matchMedia("(pointer: coarse)");
 var framed = (ask2) => ask2("This is not the real page", ["Somebody shows Siphons inside of their own page here. To be safe, wallets only connect on the page itself.", el("p", {}, el("a", { class: "btn main", href: location.href, target: "_blank", rel: "noopener" }, "Open " + location.host))], [["", "Close"]]);
+async function copied(text2) {
+  try {
+    await navigator.clipboard.writeText(text2);
+    return true;
+  } catch {
+    return false;
+  }
+}
 async function noWallet(ask2, toast2) {
   const here = location.origin + location.pathname;
   const answer = await ask2("No wallet here", phone.matches ? [
     "On a phone this page has to be open inside your wallet. Pick yours:",
-    el("p", { class: "acts" }, BROWSERS.map(([name, open]) => el("a", { class: "btn", href: open(here), target: "_blank", rel: "noopener" }, name))),
-    "In Kraken Wallet go to Explore and paste the link. Rabby and any other wallet with a browser work the same way."
+    (pick) => el("p", { class: "acts" }, BROWSERS.map(({ name, open }) => open ? el("a", { class: "btn", href: open(here), target: "_blank", rel: "noopener" }, name) : el("button", { class: "btn", onclick: () => pick(name) }, name))),
+    "Rabby and any other wallet with a browser work, too. Copy the link and paste it there."
   ] : ["This browser has no wallet in it. Install one such as MetaMask or Rabby, then reload the page. On a phone, open this page inside your wallet."], [["copy", "Copy the link to this page"]]);
-  if (answer !== "copy") return;
-  try {
-    await navigator.clipboard.writeText(here);
-    toast2("Copied. Paste it into your wallet’s browser.");
-  } catch {
-    toast2("This browser would not copy it.");
-  }
+  if (!answer) return;
+  const ready = await copied(here), wallet = BROWSERS.find(({ name }) => name === answer);
+  if (wallet) await byHand(ask2, wallet, ready);
+  else toast2(ready ? "Copied. Paste it into your wallet’s browser." : "This browser would not copy it.");
 }
+var byHand = (ask2, { name, way }, ready) => ask2("Open it in " + name, (ready ? `The link is copied. In ${name} ${way}, paste it into the search` : `In ${name} ${way}, enter ${location.host} in the search`) + ", and connect there.", [["", "Close"]]);
 
 // js/ui/giants.js
 var WHO = ["Leviathan", "Kraken", "Ghost Whale", "Megalodon", "Sperm Whale", "Whale Shark"];
@@ -6674,7 +6712,7 @@ var RISE2 = 0.436;
 var SIZE3 = { width: 1200, height: 675 };
 var ROOM2 = { width: 1040, height: 500, middle: 312 };
 var LETTERS = { most: 230, least: 34 };
-var loaded = () => document.fonts.load("40px " + FACE, "kraken");
+var loaded2 = () => document.fonts.load("40px " + FACE, "kraken");
 var spell = (field) => field.classList.toggle("spelled");
 function broken(pen, text2, size) {
   pen.font = size + "px " + FACE;
@@ -6686,7 +6724,7 @@ function broken(pen, text2, size) {
   }, [""]));
 }
 async function pictureOf(text2, { site }) {
-  await Promise.all([loaded(), document.fonts.ready]);
+  await Promise.all([loaded2(), document.fonts.ready]);
   const canvas = Object.assign(document.createElement("canvas"), SIZE3), pen = canvas.getContext("2d"), { width, height } = SIZE3;
   paintWater(pen, { ...SIZE3, from: FLOOR - 1, to: FLOOR });
   const light = pen.createRadialGradient(0, 0, 0, 0, 0, 1);
@@ -6716,7 +6754,7 @@ var partNew = (water2, log) => water2.size ? log.missing.reduce((sum, kind) => s
 
 // js/ui/wall.js
 var SWIMS = 640;
-var LATE3 = 260;
+var LATE4 = 260;
 var COMES2 = 34;
 var WORDS2 = 90;
 var LINES = 62;
@@ -6768,7 +6806,7 @@ function createWall(box2, { named: named2, least, ...sizes }) {
         const from = before.get(node), to = after[i];
         node.animate(
           from ? [{ translate: `${from.x - to.x}px ${from.y - to.y}px`, scale: from.wide / to.wide }, { translate: "0 0", scale: 1 }] : [{ translate: `0 ${COMES2}px`, scale: 0.8, opacity: 0 }, { translate: "0 0", scale: 1, opacity: 1 }],
-          { duration: SWIMS, delay: LATE3 * i / nodes.length, easing: "cubic-bezier(.2, .8, .25, 1)", fill: "backwards" }
+          { duration: SWIMS, delay: LATE4 * i / nodes.length, easing: "cubic-bezier(.2, .8, .25, 1)", fill: "backwards" }
         );
       });
     }
@@ -6985,7 +7023,7 @@ function createWrite({ paper, text: text2, make, other, font }, { show: show2, w
   return {
     /** Somebody opens the page, so the font is needed now. */
     enter() {
-      loaded().then(fit2);
+      loaded2().then(fit2);
     }
   };
 }

@@ -4,7 +4,8 @@ import { ask, createCoin, findCoin } from './coin.js';
 import { HKT, MULTICALL } from './network.js';
 import { createRpc } from './rpc.js';
 import { createSiphons } from './siphons.js';
-import { createWallet, wallets } from './wallet.js';
+import { createWallet } from './wallet.js';
+import { wallets } from './wallets.js';
 
 /** maker: the wallet that launches the coin. While it is not known there is no coin to find. known: the coin itself, once it is
     live, { token, id, creatures }. */

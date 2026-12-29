@@ -1,22 +1,10 @@
-// The visitor's wallet: finding it, connecting, and asking it to sign. The key never leaves the wallet.
-import { FRAMED } from '../lib/frame.js';
+// The visitor's wallet: connecting, and asking it to sign. The key never leaves the wallet.
 import { signal } from '../lib/signal.js';
 import { recall, remember } from '../lib/memory.js';
 import { CHAIN } from './network.js';
+import { arrived, present } from './wallets.js';
 
 const KEPT = 'siphons.wallet'; // which wallet was used last, so that the next visit starts connected
-
-// Wallets announce themselves when asked (EIP-6963). Older ones only leave window.ethereum behind.
-const announced = new Map();
-addEventListener('eip6963:announceProvider', ({ detail }) => { if (detail?.provider) announced.set(detail.info.rdns, { id: detail.info.rdns, name: detail.info.name, provider: detail.provider }); });
-dispatchEvent(new Event('eip6963:requestProvider'));
-
-/** The ones this browser has: [{ id, name, provider }] */
-export function wallets() {
-  if (FRAMED) return [];
-  if (announced.size) return [...announced.values()];
-  return window.ethereum ? [{ id: 'browser', name: 'Your browser wallet', provider: window.ethereum }] : [];
-}
 
 /** Ink, the way a wallet wants to hear of it. Most of them only take the first node, so half of a crowd gets the other one of
     the two that are Ink's own. */
@@ -28,12 +16,17 @@ function introduced() {
 /** The visitor changed their mind. Not an error worth showing. */
 export const declined = error => error?.code === 4001 || error?.code === 'ACTION_REJECTED';
 
+/** Who is connected by what a wallet says, or ''. By the rules that is a list, but some send the bare address. */
+const firstOf = accounts => [accounts].flat().find(one => /^0x[0-9a-f]{40}$/i.test(one))?.toLowerCase() || '';
+/** Some write the number of a network in capitals, or as a plain number. */
+const isInk = id => Number(id) === Number(CHAIN.chainId);
+
 export function createWallet() {
   const changed = signal();
   let provider = null, account = '';
 
-  function settle([address = ''] = []) {
-    const next = address.toLowerCase();
+  function settle(accounts) {
+    const next = firstOf(accounts);
     if (next === account) return;
     account = next;
     changed.emit(account);
@@ -45,7 +38,7 @@ export function createWallet() {
   }
 
   async function onInk() {
-    if (await provider.request({ method: 'eth_chainId' }) === CHAIN.chainId) return;
+    if (isInk(await provider.request({ method: 'eth_chainId' }))) return;
     try { await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN.chainId }] }); }
     catch (error) {
       if (declined(error)) throw error;
@@ -53,8 +46,15 @@ export function createWallet() {
     }
   }
 
+  /** Picks up where the last visit ended, without asking anything. */
+  async function resume() {
+    const wallet = !account && present().find(({ id }) => id === recall(KEPT, ''));
+    if (wallet) use(wallet, await wallet.provider.request({ method: 'eth_accounts' }).catch(() => []));
+  }
+  arrived.on(id => { if (id === recall(KEPT, '')) resume(); }); // it can come later than the page
+
   return {
-    changed,
+    changed, resume,
     get account() { return account; },
     /** Whether the last visit ended with one. Then this one most likely starts with it, see resume(). */
     get kept() { return !!recall(KEPT, ''); },
@@ -63,11 +63,6 @@ export function createWallet() {
       use(wallet, await wallet.provider.request({ method: 'eth_requestAccounts' }));
       remember(KEPT, wallet.id);
       await onInk();
-    },
-    /** Picks up where the last visit ended, without asking anything. */
-    async resume() {
-      const wallet = wallets().find(({ id }) => id === recall(KEPT, ''));
-      if (wallet) use(wallet, await wallet.provider.request({ method: 'eth_accounts' }).catch(() => []));
     },
     leave() { remember(KEPT, ''); settle(); },
 

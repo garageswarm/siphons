@@ -50,7 +50,8 @@ export async function createLive({ ink, coin, siphons, table, say, extra = () =>
     });
   }
   const beat = createBeat(see, () => missed ? Math.min(STEADY * 2 ** (missed - 1), SLOWEST) : coin.opening().left > 0 ? FAST : STEADY);
-  wallet.changed.on(() => { purse = null; dives.leave(); changed.emit(look()); beat.now(); });
+  /** Another wallet is on now, or none. */
+  function turnOver() { purse = null; dives.leave(); changed.emit(look()); beat.now(); }
 
   // ---- moves
 
@@ -90,7 +91,11 @@ export async function createLive({ ink, coin, siphons, table, say, extra = () =>
     return true;
   }
 
+  // Before the first look there is nothing to say yet. A wallet that turns up while it is under way gets one of its own.
+  const first = wallet.account;
   await beat.now();
+  wallet.changed.on(turnOver);
+  if (wallet.account !== first) turnOver();
   return {
     changed, look, see, coin, siphons,
     /** Nobody is looking any more. */
