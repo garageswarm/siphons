@@ -1,0 +1,47 @@
+{
+ "since": 65260641,
+ "opens": 1798761600,
+ "keeper": "0x6a6536a9A883fC0f575fD0eE88957130F004DCD5",
+ "LowTide": "0x0af2a5435bD96f63D9626d6A6F194eF9c0200297",
+ "Rounds": "0x64f1b84452fcb80e700E30EdAB45e49eCB3167C5",
+ "Tap": "0xCDD6d0ee05E16ff0D5A40f07993Cea5A74FF9093",
+ "Fire": "0xd7A27296a506722F669c3eFc2413Ae0eE12b134f",
+ "Ferry": "0xed25b11fD6f973c767bed65F7179c942616b6F32",
+ "TapFerry": "0xb8cAf9F2ef2B76C91BaFeBFd26d8879906db6Fb4",
+ "FireFerry": "0x7460D7a12309A11ea2A9Eaac800ae14D1B0Bc760",
+ "Routes": "0x91940d00a0da1DC5c4841C5884943f7a4251C728",
+ "rail": "0x30889B9CFd9AdCDd1aF95EBA34EFce855ED55A97",
+ "SIPHON": "0xECFEF29306BFC7b8d4cE714A289a54f251e06338",
+ "launch": 111,
+ "anybody": "0x000000000000000000000000000000000000dEaD",
+ "stocks": {
+  "ANTx": "0xabec6AeAb037b77c09a2a99264F9C81a35B02649",
+  "NVDAx": "0xa8ddb5Cd96b5222AFe198316E9A57CAA642850D5",
+  "TSLAx": "0xc3FdBe3A68EE5dE461D30415a8165cf9Aefe1171",
+  "SPCXx": "0x8e2eeD8b8B5E13Ea7BF38e50d7821d2C57309072",
+  "AAPLx": "0x943BF64D566c32A2Bcd41AC92FB63C111cC9De8f",
+  "PLTRx": "0x4A2df09536F62341C9f946427D16414C04e21342",
+  "NFLXx": "0x7d87fD6A379714194a797c0bBB8B40c30D250856",
+  "MSTRx": "0x30987adF0B11dc698438a99BA04ec3a1AB2c7EaB",
+  "SPYx": "0xE7E553Cd128F0011777323A0b44a7b96EA1CB540",
+  "QQQx": "0x4C1AE29c159838fC1b224636E28E086EB69101f7"
+ },
+ "fireWay": [
+  {
+   "to": "0xECFEF29306BFC7b8d4cE714A289a54f251e06338",
+   "hops": [
+    [
+     "0xa770FDc230ac498563279D00d0519Ece7b04f109",
+     111,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "cards": "https://siphons.ink/low-tide/cards",
+ "page": "https://siphons.ink/low-tide",
+ "history": "https://siphons.ink/low-tide/history.json",
+ "hides": "https://siphons.ink/low-tide/hides.json",
+ "explorer": "https://explorer.inkonchain.com"
+}

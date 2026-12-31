@@ -1,0 +1,40 @@
+# Looks after Low Tide. It writes down what is new, puts the picture of every creature online that somebody throws in, and checks
+# that everything is as it should be. It has no wallet and no key of anybody. If there is an alarm the run fails, and GitHub writes to
+# whoever owns this repository. What it has found last is on the branch "status".
+name: Low tide
+on:
+  schedule: [{ cron: '*/5 * * * *' }]
+  workflow_dispatch:
+permissions: { contents: write, actions: write }
+concurrency: { group: low-tide, cancel-in-progress: false }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 50 }
+      - name: Write down what is new, five times
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          git config user.name robot && git config user.email robot@users.noreply.github.com
+          for turn in 1 2 3 4 5; do
+            node low-tide/robot.mjs low-tide/places.json site/low-tide || true
+            git add site/low-tide/history.json site/low-tide/cards
+            if ! git diff --cached --quiet; then
+              git commit -qm "Low tide: what is new" && git pull -q --rebase && git push -q && gh workflow run pages.yml
+            fi
+            [ "$turn" = 5 ] || sleep 45
+          done
+      - name: Check that all is well
+        run: |
+          mkdir -p /tmp/status && git fetch -q origin status 2>/dev/null && git show origin/status:status.json > /tmp/status/status.json 2>/dev/null || rm -f /tmp/status/status.json
+          PAGE_SINCE=$(git log -1 --format=%ct -- site/low-tide/index.html) node low-tide/watch.mjs low-tide/places.json site/low-tide /tmp/status/status.json
+      - name: Keep what it has found
+        if: always()
+        env: { TOKEN: '${{ github.token }}' }
+        run: |
+          [ -s /tmp/status/status.json ] || exit 0
+          cd /tmp/status && rm -rf .git && git init -q -b status && git add status.json
+          git -c user.name=robot -c user.email=robot@users.noreply.github.com commit -qm "How low tide is doing"
+          git push -q -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" status
