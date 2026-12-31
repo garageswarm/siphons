@@ -20,8 +20,8 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/bagel-fat-one.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/figtree.woff2" crossorigin>
 <!-- Two files, so that nobody waits for a hundred of them. tools/files.mjs packs them out of js, art and css. -->
-<link rel="stylesheet" href="packed/main.css?v=216c2d3b">
-<script type="module" src="packed/main.js?v=3a8d13ef"></script>
+<link rel="stylesheet" href="packed/main.css?v=0dd81619">
+<script type="module" src="packed/main.js?v=ab32f07a"></script>
 </head>
 <body>
 
@@ -35,7 +35,7 @@
     <!-- /logo -->
   </a>
   <nav class="ways" id="ways" aria-label="Pages">
-    <a class="if-live" href="#convert">Convert</a><a href="#species">The 151</a><a href="#collection">Collection</a><a class="if-live" href="#board">Leaderboard</a><a href="#pots">Rewards</a><a href="#portraits">Gallery</a><a href="#how">How<span> it works</span></a><a href="#faq">FAQ</a><a href="#write">Font</a>
+    <a href="low-tide/">Low tide</a><a class="if-live" href="#convert">Convert</a><a href="#species">The 151</a><a href="#collection">Collection</a><a class="if-live" href="#board">Leaderboard</a><a href="#pots">Rewards</a><a href="#portraits">Gallery</a><a href="#how">How<span> it works</span></a><a href="#faq">FAQ</a><a href="#write">Font</a>
   </nav>
   <div class="door" id="door"></div>
 </header>
@@ -45,9 +45,8 @@
 <!-- One screen, and nothing to scroll. Around the words stand a few of the 151, for whoever moves the light. -->
 <section class="page" id="home">
   <div class="home-say">
-    <h1 tabindex="-1">How deep can you go?</h1>
-    <p class="lede">The deepest NFT collection on Ink. 151 species live down here. One coin brings one of them up, and nobody knows which until it surfaces.</p>
-    <p class="lede soft tight">Hold any, and trading pays you HKT. The more species you have, the more.</p>
+    <h1 tabindex="-1" class="shore"><a href="low-tide/"><picture><source media="(max-width: 700px)" srcset="low-tide/front-phone.png" width="716" height="468"><img src="low-tide/front.png" width="1600" height="820" alt="Low Tide. Everybody vs the tide."></picture></a></h1>
+    <p class="lede">Pick one of the 151, name its coin, and feed it SIPHON together. Once it’s out of the water, the coin goes live on Hookit.</p>
     <div class="acts" id="try"><a class="btn main" href="#convert"><span>Convert coins<span class="longer"> to creatures</span></span></a></div>
     <p class="ca" id="ca"></p>
     <p class="when" id="when" hidden></p>

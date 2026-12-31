@@ -5185,7 +5185,7 @@ function guide(state, { deeds: deeds3, hookit, connect: connect2, leave, share: 
 }
 
 // js/live/start.js
-var firstSteps = (token) => [{ label: longer("Convert coins", " to creatures"), href: "#convert" }, { label: "Buy on Hookit", href: coinUrl(token) }];
+var firstSteps = (token) => [{ label: "Go to low tide", href: "low-tide/" }, { label: longer("Convert coins", " to creatures"), href: "#convert" }, { label: "Buy on Hookit", href: coinUrl(token) }];
 
 // js/live/open.js
 async function openLive({ ink: ink2, coin, siphons, table: table3, sea: sea2, show: show2, toast: toast2, connect: connect2, pick, letGo: letGo2 }) {

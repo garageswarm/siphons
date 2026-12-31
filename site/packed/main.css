@@ -1613,6 +1613,31 @@ body:has(dialog[open]) #toast.up {
   max-width: 6.2em;
   padding-bottom: .2em;
 }
+.home-say .shore {
+  max-width: none;
+  padding: 0;
+  line-height: 0;
+  font-size: inherit;
+}
+.shore a {
+  display: block;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line), 0 24px 90px #000b;
+  transition: scale .3s;
+}
+@media (hover: hover) {
+  .shore a:hover {
+    scale: 1.012;
+  }
+}
+.shore img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(92vw, 800px);
+  max-height: calc(var(--tall) * .46);
+}
 .home-say .lede {
   max-width: 54ch;
 }
@@ -1862,6 +1887,16 @@ body:has(dialog[open]) #toast.up {
   .home-say h1 {
     font-size: min(15.6vw, calc(var(--tall) * .083));
   }
+  .shore a {
+    border-radius: 22px;
+  }
+  .shore img {
+    max-width: 100%;
+    max-height: calc(var(--tall) * .3);
+  }
+  .home-say .acts > :nth-child(3) {
+    display: none;
+  }
   .home-say .lede {
     font-size: min(16px, 4.1vw);
     line-height: 1.36;
@@ -1931,9 +1966,6 @@ body:has(dialog[open]) #toast.up {
   .links a,
   .links .plain {
     min-height: var(--tap-s);
-  }
-  .links a:first-child {
-    display: none;
   }
 }
 @media (max-width: 700px) and (max-height: 800px) {
