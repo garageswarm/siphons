@@ -81,6 +81,7 @@ contract StallTest is Sea {
     }
 
     function test_StockIsSoldForHkt() public {
+        _nobodyKnows();
         _earn(100e18);
         (uint120 amount,, uint40 since) = body.lots(9);
         assertApproxEqRel(amount, 1.1e18, 2e14, "1.1% of what was traded");
@@ -107,6 +108,11 @@ contract StallTest is Sea {
         later(10 days);
         body.claim(alice, list(9));
         assertEq(hkt.balanceOf(alice), fed);
+    }
+
+    /// Hookit has no fresh price of HKT any more.
+    function _nobodyKnows() private {
+        prices.set(address(hkt), 0, 18);
     }
 
     /// From the second time on the clock knows about what something goes for, and is in no hurry.
@@ -169,7 +175,12 @@ contract StallTest is Sea {
         _sold(100e18, WORTH);
         later(7 days);
         _earn(10e18);
-        assertEq(body.priceOf(9), 1e27);
+        (uint120 amount,,) = body.lots(9);
+        assertApproxEqRel(body.priceOf(9), 4 * uint256(amount) * WORTH / 1e18, 2e15, "then it asks Hookit");
+        _nobodyKnows();
+        later(8 days);
+        _earn(10e18);
+        assertEq(body.priceOf(9), 1e27, "and if that does not know either it starts at the very top");
     }
 
     function test_AnybodyCanJustPay() public {
@@ -191,6 +202,7 @@ contract StallTest is Sea {
 
     /// Nobody can wait until a small lot is cheap and pour a large one into it.
     function test_WhatComesLaterWaitsOrStartsOver() public {
+        _nobodyKnows();
         _earn(1e18);
         (uint120 small,, uint40 since) = body.lots(9);
         later(20 hours);
@@ -269,6 +281,7 @@ contract StallTest is Sea {
     }
 
     function test_WhoeverDoesNotPayGetsNothing() public {
+        _nobodyKnows();
         _earn(10e18);
         later(30 hours);
         for (uint8 how; how < 4; ++how) {

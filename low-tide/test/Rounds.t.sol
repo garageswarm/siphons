@@ -145,8 +145,8 @@ contract RecipesTest is Sea {
             prices.set(vaults[i], 0.97e18, 18);
             vm.prank(keeper);
             rounds.add(bad[i], _one(vaults[i]));
+            later(7 days);
         }
-        later(bad.length * 7 days);
         for (uint256 i; i < bad.length; ++i) {
             Idea memory it = idea(9, vaults[i]);
             it.round = 2 + i;

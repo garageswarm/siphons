@@ -86,7 +86,10 @@ contract IdeasTest is Sea {
         assertEq(body.on(id), 56.25e18);
         assertEq(coin.balanceOf(alice), 3.75e18);
         later(1 days);
-        put(bob, it, 1e18);
+        coins(bob, 1e18);
+        vm.expectRevert(Ideas.Full.selector);
+        vm.prank(bob);
+        body.put(it, 1e18);
         assertEq(body.on(id), 56.25e18, "it has enough already");
         assertEq(coin.balanceOf(bob), 1e18);
     }

@@ -7,7 +7,14 @@ import {Rounds} from "../Rounds.sol";
 import {IRecipe} from "../interfaces/Recipe.sol";
 import {Bits} from "../recipes/Bits.sol";
 import {Idea} from "./Idea.sol";
-import {Stocks} from "./Stocks.sol";
+
+/// What a coin will be, as far as that is not the same for all of them.
+struct Deal {
+    address pair; // what it trades against
+    uint16 forwarded; // of its own fee, in hundredths of a percent: ours, and that of Quotrons if it is a stock
+    uint256 modules; // what the recipe of its round makes of the rest, in Hookit's words
+    Plugin[] own;
+}
 
 /// @title Pad
 /// @notice Our own number among Hookit's launchpads. It is shut all the time and opens for the length of one launch, so nothing can
@@ -54,6 +61,9 @@ abstract contract Pad {
     /// @dev Hookit's limit for each wallet comes with a door in front of it. Ours lets in everybody.
     address private immutable _DOOR = address(new Everybody());
 
+    /// @dev The number of the one plugin at Hookit that a recipe can use besides: it buys NFTs with its part of the fee.
+    uint32 private constant STRATEGY = 32;
+
     error NotUpToTheRecipe();
 
     /// @param card What Hookit shows of it.
@@ -66,10 +76,10 @@ abstract contract Pad {
     receive() external payable {}
 
     /// @param pocket Gets everything that is ours of the coin's fees, for good.
-    /// @param pair What it trades against.
+    /// @param deal What it will be. The recipe has been asked for that before, and is not asked again.
     /// @return coin What has come up.
     /// @return agent Whoever shares out what the coin pays its creator.
-    function _launch(Idea calldata idea, address pair, address pocket)
+    function _launch(Idea calldata idea, Deal memory deal, address pocket)
         internal
         returns (address coin, address agent)
     {
@@ -78,34 +88,36 @@ abstract contract Pad {
         (p.name, p.symbol, p.metadataURI) = (idea.name, idea.symbol, idea.card);
         (p.totalSupply, p.tickSpacing) = (SUPPLY, SPACING);
         ILaunchpads.Open memory open;
-        open.startFdvQuote = HIGHER * RAIL.mcapQuoteFor(pair);
-        p.hookConfig = _terms(idea, pair, pocket, open.startFdvQuote / PART);
+        open.startFdvQuote = HIGHER * RAIL.mcapQuoteFor(deal.pair);
+        p.hookConfig = _terms(deal, pocket, open.startFdvQuote / PART);
         p.markets = new ILaunchpads.Market[](1);
-        p.markets[0] = ILaunchpads.Market(pair, 10_000);
+        p.markets[0] = ILaunchpads.Market(deal.pair, 10_000);
         (agent,, coin,) = PADS.launch{value: RAIL.launchFee()}(PAD, p, open, pocket, SHARE, 0, "");
         PADS.setPaused(PAD, true);
     }
 
-    /// @dev Our own part and that of Quotrons come first and are the same whatever the recipe says. Hookit refuses a coin whose
-    /// parts do not add up, and any plugin that is not on its own list.
-    /// @param most What one wallet can spend at first, in whatever the coin is paired with.
-    function _terms(Idea calldata idea, address pair, address pocket, uint256 most) internal view returns (bytes memory) {
-        uint16 forwarded = Stocks.isStock(pair) ? OURS + QUOTRONS : OURS;
-        (uint256 modules, Plugin[] memory own) = _recipeFor(idea).own(idea.subject, 10_000 - forwarded);
-        if (modules & ~Bits.ALL != 0) revert NotUpToTheRecipe();
-        Plugin[] memory plugins = new Plugin[](2 + own.length);
-        plugins[0] = Plugin(GATE, 0, abi.encode(_gate(most)));
-        plugins[1] = Plugin(FORWARD_FEES, forwarded, abi.encode(_forward(pocket, forwarded)));
-        for (uint256 i; i < own.length; ++i) {
-            if (own[i].moduleId == GATE || own[i].moduleId == FORWARD_FEES) revert NotUpToTheRecipe();
-            plugins[2 + i] = own[i];
+    /// @dev Asks the recipe what the coin of an idea will be. Our own part and that of Quotrons come first and are the same whatever it
+    /// says. It can only choose among what a trade's own fee does: a plugin that makes a trade dearer, or does anything else, is
+    /// refused. Fails too if what the idea is for is not on the list of its round.
+    function _dealFor(Idea calldata idea) internal view returns (Deal memory deal) {
+        (IRecipe recipe, bool isStock) = ROUNDS.recipeFor(idea.round, idea.subject);
+        deal.pair = recipe.pairOf(idea.subject);
+        deal.forwarded = isStock ? OURS + QUOTRONS : OURS;
+        (deal.modules, deal.own) = recipe.own(idea.subject, 10_000 - deal.forwarded);
+        if (deal.modules & ~Bits.ALL != 0) revert NotUpToTheRecipe();
+        for (uint256 i; i < deal.own.length; ++i) {
+            if (deal.own[i].moduleId != STRATEGY) revert NotUpToTheRecipe();
         }
-        return abi.encode(HookConfig(1, BASE | modules, 0, plugins));
     }
 
-    /// @dev Fails if what the idea is for is not on the list of its round.
-    function _recipeFor(Idea calldata idea) internal view returns (IRecipe) {
-        return ROUNDS.recipeFor(idea.round, idea.subject);
+    /// @dev The same for Hookit, which refuses a coin whose parts do not add up.
+    /// @param most What one wallet can spend at first, in whatever the coin is paired with.
+    function _terms(Deal memory deal, address pocket, uint256 most) private view returns (bytes memory) {
+        Plugin[] memory plugins = new Plugin[](2 + deal.own.length);
+        plugins[0] = Plugin(GATE, 0, abi.encode(_gate(most)));
+        plugins[1] = Plugin(FORWARD_FEES, deal.forwarded, abi.encode(_forward(pocket, deal.forwarded)));
+        for (uint256 i; i < deal.own.length; ++i) plugins[2 + i] = deal.own[i];
+        return abi.encode(HookConfig(1, BASE | deal.modules, 0, plugins));
     }
 
     function _gate(uint256 most) private view returns (GateTerms memory terms) {

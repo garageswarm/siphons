@@ -94,7 +94,7 @@ contract SurfaceTest is Sea {
         assertEq(known, made);
         assertEq(same, id);
         assertTrue(body.isUp(id));
-        assertEq(body.level(0), 140e18);
+        assertEq(body.level(0), 137.5e18, "twice what it took, not twice what was on it");
         assertEq(body.onBy(id, bob), 40e18, "it remembers who had how much on it");
     }
 
@@ -114,17 +114,20 @@ contract SurfaceTest is Sea {
     }
 
     /// The level doubles from what was on it, not from where it stood in that second. So whoever waits does not make the next one cheaper.
-    function test_TheNextOneTakesTwiceWhatWasOnTheLast() public {
+    function test_WhoeverIsLateBurnsNoMoreThanItTakes() public {
         up(carol, idea(3, address(stockB)));
         Idea memory it = idea(9, address(stockA));
-        put(alice, it, 90e18);
+        bytes32 id = put(alice, it, 90e18);
         later(2 days); // the level is at 67 by now, and nobody has brought it up yet
         uint256 before = coin.totalSupply();
+        uint256 needed = body.level(0);
         vm.deal(trader, 1 ether);
         vm.prank(trader);
         body.surface{value: 0.0005 ether}(it, 0);
-        assertEq(before - coin.totalSupply(), 90e18, "everything that is on it burns");
-        assertEq(body.level(0), 180e18);
+        assertEq(before - coin.totalSupply(), needed, "what it took burns, and not what was on it");
+        assertEq(body.level(0), 2 * needed);
+        later(1);
+        assertEq(body.freeOf(id, alice), 90e18 - needed, "and the rest is hers");
     }
 
     function test_IfHookitSaysNoNothingHappens() public {

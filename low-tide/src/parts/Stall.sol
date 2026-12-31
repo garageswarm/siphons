@@ -11,8 +11,12 @@ abstract contract Stall is Shares, Clock {
     constructor() Clock(1e27, 2_000e18) {}
 
     function _sell(uint256 species, uint256 amount) internal override {
+        _ask(kinds[species].pair);
         _putUp(species, amount);
     }
+
+    /// @dev If nobody knows what something goes for, somebody else may.
+    function _ask(address pair) internal virtual;
 
     function _goodsOf(uint256 species) internal view override returns (address) {
         return kinds[species].pair;

@@ -29,20 +29,20 @@
 {"what":"split stock burned","with":"1000000000000000000","answer":"1000000000000000493"}
 {"what":"split stock nfts","with":"1000000000000000000","answer":"0"}
 {"what":"split stock quotrons","with":"1000000000000000000","answer":"3000199999999999891"}
-{"what":"price top","with":"0","answer":"1000000000000000000000000000"}
-{"what":"price top","with":"1800","answer":"750000000000000000000000000"}
-{"what":"price top","with":"25200","answer":"7812500000000000000000000"}
-{"what":"price top","with":"43200","answer":"244140625000000000000000"}
-{"what":"price top","with":"86400","answer":"59604644775390625000"}
-{"what":"price top","with":"126000","answer":"29103830456733703"}
+{"what":"price top","with":"0","answer":"762234816847414849107706"}
+{"what":"price top","with":"1800","answer":"746354924829760373084629"}
+{"what":"price top","with":"25200","answer":"539916328600252184784626"}
+{"what":"price top","with":"43200","answer":"381117408423707424553853"}
+{"what":"price top","with":"86400","answer":"190558704211853712276926"}
+{"what":"price top","with":"126000","answer":"103219298114754094150002"}
 {"what":"price top","with":"129600","answer":"0"}
-{"what":"sold","with":"10999799999999999551","answer":"15258789062500000000000"}
-{"what":"price slow","with":"0","answer":"27743757272859507668952"}
-{"what":"price slow","with":"1800","answer":"27165762329674934592516"}
-{"what":"price slow","with":"25200","answer":"19651828068275484598841"}
-{"what":"price slow","with":"43200","answer":"13871878636429753834476"}
-{"what":"price slow","with":"86400","answer":"6935939318214876917238"}
-{"what":"price slow","with":"126000","answer":"3756967130699724996838"}
+{"what":"sold","with":"10999799999999999551","answer":"317597840353089520461545"}
+{"what":"price slow","with":"0","answer":"346476670870113493073197"}
+{"what":"price slow","with":"1800","answer":"339258406893652795300839"}
+{"what":"price slow","with":"25200","answer":"245420975199663724260182"}
+{"what":"price slow","with":"43200","answer":"173238335435056746536598"}
+{"what":"price slow","with":"86400","answer":"86619167717528373268299"}
+{"what":"price slow","with":"126000","answer":"46918715846994535520329"}
 {"what":"price slow","with":"129600","answer":"0"}
 {"what":"open","with":"86400","answer":"3699999999999999"}
 {"what":"open","with":"172800","answer":"27199999999999999"}

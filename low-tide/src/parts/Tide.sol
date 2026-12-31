@@ -58,7 +58,7 @@ abstract contract Tide {
     }
 
     /// @dev One more has come up.
-    /// @param taken How much SIPHON was on it.
+    /// @param taken How much SIPHON it took.
     function _rise(uint256 round, uint256 taken) internal returns (uint256 number) {
         Water storage water = _waters[round];
         (water.top, water.bed, water.since) = (2 * taken, taken < EACH ? taken : EACH, block.timestamp);

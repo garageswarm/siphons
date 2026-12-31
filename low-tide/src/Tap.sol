@@ -26,7 +26,9 @@ contract Tap is Clock {
     bool private _signing;
 
     /// @dev Far more than giving takes, so nobody can make it fail on purpose by sending too little.
-    uint256 private constant GAS_TO_GIVE = 1_000_000;
+    uint256 private constant GAS_TO_GIVE = 2_000_000;
+    /// @dev And each of the two gets so much at most, so that they cannot use up what is needed to go on without them.
+    uint256 private constant GAS_FOR_EACH = 700_000;
 
     event Given(uint256 amount, address to);
 
@@ -78,27 +80,30 @@ contract Tap is Clock {
         _give();
     }
 
-    /// @dev Under its number if that works, without it if not, and to Siphons if the terminals take nothing at all.
+    /// @dev Under its number if that works, without it if not, and to Siphons whatever the terminals do not take. What counts is not
+    /// what they say but what has gone.
     function _give() private {
         uint256 amount = WETH.balanceOf(address(this));
         if (amount == 0) return;
         if (gasleft() < GAS_TO_GIVE) revert MoreGas();
         if (code != 0) {
             WETH.approve(address(BUILDERS), amount);
-            try BUILDERS.donate(code, amount, 0) {
-                emit Given(amount, address(BUILDERS));
-                return;
-            } catch {
-                WETH.approve(address(BUILDERS), 0);
-            }
+            try BUILDERS.donate{gas: GAS_FOR_EACH}(code, amount, 0) {} catch {}
+            amount = _left(amount, address(BUILDERS));
+            if (amount == 0) return;
         }
         WETH.approve(address(TERMINALS), amount);
-        try TERMINALS.donate(amount) {
-            emit Given(amount, address(TERMINALS));
-        } catch {
-            WETH.approve(address(TERMINALS), 0);
-            require(WETH.transfer(INSTEAD, amount));
-            emit Given(amount, INSTEAD);
-        }
+        try TERMINALS.donate{gas: GAS_FOR_EACH}(amount) {} catch {}
+        amount = _left(amount, address(TERMINALS));
+        if (amount == 0) return;
+        require(WETH.transfer(INSTEAD, amount));
+        emit Given(amount, INSTEAD);
+    }
+
+    /// @dev How much somebody who could have all of it has left here, and may not come back for.
+    function _left(uint256 before, address who) private returns (uint256 left) {
+        left = WETH.balanceOf(address(this));
+        if (left != 0) WETH.approve(who, 0);
+        if (left < before) emit Given(before - left, who);
     }
 }

@@ -45,6 +45,7 @@ contract BooksTest is Sea {
         amount = bound(amount, 0, 40e18);
         if (coin.balanceOf(me) < amount) return;
         post(it);
+        if (body.on(body.idOf(it)) >= body.level(0)) amount = 0; // it is full
         vm.prank(me);
         _note(body.put(it, amount));
     }
@@ -80,7 +81,7 @@ contract BooksTest is Sea {
         vm.deal(me, 1 ether);
         vm.prank(me);
         body.surface{value: 0.0005 ether}(it, missing);
-        _burned += (on + missing) * 17 / 50;
+        _burned += level * 17 / 50;
         assertFalse(_had[it.species], "one coin for every species");
         _had[it.species] = true;
         _awake.push(it.species);

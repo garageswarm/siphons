@@ -10,6 +10,7 @@ import {IRecipe} from "../src/interfaces/Recipe.sol";
 import {Plugin} from "../src/interfaces/Hookit.sol";
 import {Idea} from "../src/parts/Idea.sol";
 import {LowTide} from "../src/LowTide.sol";
+import {Rounds} from "../src/Rounds.sol";
 import {Sea} from "./Sea.sol";
 import {StandStock} from "./stand/Hookit.sol";
 
@@ -151,8 +152,8 @@ contract AuditTest is Sea {
         _buy(carol, 9, 0, body.priceOf(9)); // four times what it is worth
         stockA.mint(other, 1e18);
         body.gather(list(10));
-        assertApproxEqRel(body.priceOf(10), 6 * WORTH, 1e15, "six times, not sixteen");
-        later(33 hours);
+        assertApproxEqRel(body.priceOf(10), 4 * WORTH, 1e15, "four times, not sixteen");
+        later(25 hours);
         assertLt(body.priceOf(10), WORTH);
         assertGt(body.priceOf(10), WORTH * 3 / 4);
     }
@@ -192,13 +193,14 @@ contract AuditTest is Sea {
     /// 7. However many lists somebody with the key adds at once, a week goes by before each of them.
     function test_7_ListsOpenAWeekApart() public {
         uint256 now_ = vm.getBlockTimestamp();
-        for (uint256 i = 2; i < 6; ++i) {
-            IRecipe pays = new PaysHolders();
+        IRecipe pays = new PaysHolders();
+        for (uint256 i = 2; i < 5; ++i) {
             address[] memory one = new address[](1);
             one[0] = address(new StandStock());
+            if (i == 4) vm.expectRevert(Rounds.TwoAreWaiting.selector);
             vm.prank(keeper);
             rounds.add(pays, one);
-            assertEq(rounds.beginsAt(i), now_ + (i - 1) * 7 days);
+            if (i != 4) assertEq(rounds.beginsAt(i), now_ + (i - 1) * 7 days);
         }
     }
 

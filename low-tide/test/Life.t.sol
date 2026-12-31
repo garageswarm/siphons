@@ -78,6 +78,7 @@ contract LifeTest is Sea {
         if (_open.length == 0) return;
         if (place >= _open.length) place = _open.length - 1;
         uint256 species = _open[place];
+        if (_on(species) >= body.level(0)) return; // it is full
         put(who, _idea(species), amount);
         _note(species, who);
         _sort(place);
@@ -113,10 +114,10 @@ contract LifeTest is Sea {
         vm.deal(trader, 1 ether);
         vm.prank(trader);
         body.surface{value: 0.0005 ether}(it, 0);
-        _burned += on * burns() / each();
+        _burned += level * burns() / each();
         _awake.push(species);
         _born[species] = today;
-        vm.writeLine(FILE, string.concat('{"day":', vm.toString(today), ',"species":', vm.toString(species), ',"stock":', vm.toString(_stock[species]), ',"burned":', vm.toString(on / 1e16), "}"));
+        vm.writeLine(FILE, string.concat('{"day":', vm.toString(today), ',"species":', vm.toString(species), ',"stock":', vm.toString(_stock[species]), ',"burned":', vm.toString(level / 1e16), "}"));
         _afterwards(species);
         return true;
     }
@@ -189,29 +190,53 @@ contract LifeTest is Sea {
         }
     }
 
-    /// Everything on sale goes to whoever gives what it is worth, as soon as the price is down to 99.5% of that.
+    /// Everything on sale goes to whoever gives what it is worth, as soon as the price is down to 99.5% of that, one after the other.
     function _sales() private {
         uint256 now_ = vm.getBlockTimestamp();
-        for (uint256 i; i < _awake.length; ++i) {
-            (uint120 amount, uint96 start, uint40 since) = body.lots(_awake[i]);
-            if (amount == 0) continue;
-            uint256 worth = uint256(amount) * _usd[_stock[_awake[i]]] / HKT_USD * 995 / 1000;
-            if (worth < 1e16) continue;
-            if (since + 36 hours <= now_ && _until(start, worth) >= 36 hours) continue; // it is worth less than half of what it was
-            uint256 when = since + _until(start, worth);
-            if (when > now_) continue;
-            vm.warp(when);
-            uint256 price = body.priceOf(_awake[i]);
-            if (start > worth) assertApproxEqRel(price, worth, 0.001e18);
-            hkt.mint(trader, price);
-            vm.startPrank(trader);
-            hkt.approve(address(body), price);
-            body.buy(_awake[i], 0, price, trader, "");
-            vm.stopPrank();
-            (_sold, _worth) = (_sold + price, _worth + worth);
+        while (true) {
+            uint256 first = now_ + 1;
+            uint256 next;
+            for (uint256 i; i < _awake.length; ++i) {
+                uint256 when = _sellsAt(_awake[i], now_);
+                if (when < first) (first, next) = (when, _awake[i]);
+            }
+            if (first > now_) break;
+            vm.warp(first);
+            _sell(next);
         }
         vm.warp(now_);
         for (uint256 i; i < _awake.length; ++i) if (body.priceOf(_awake[i]) == 0) body.gather(list(_awake[i]));
+    }
+
+    function _worthOf(uint256 species, uint256 amount) private view returns (uint256) {
+        return amount * _usd[_stock[species]] / HKT_USD * 995 / 1000;
+    }
+
+    /// When a lot is down at what it is worth, or never.
+    function _sellsAt(uint256 species, uint256 now_) private view returns (uint256) {
+        (uint120 amount, uint96 start, uint40 since) = body.lots(species);
+        uint256 worth = _worthOf(species, amount);
+        if (worth < 1e16) return type(uint256).max;
+        uint256 waits = _until(start, worth);
+        if (since + 36 hours <= now_ && waits >= 36 hours) return type(uint256).max; // it is worth less than half of what it was
+        // a launch on the same day can have asked Hookit for a price since then, and here time never goes back behind that
+        (,, uint40 known) = body.lastSale(_stocks[_stock[species]]);
+        if (since + waits > known) return since + waits;
+        return known < since + 36 hours ? known : type(uint256).max;
+    }
+
+    function _sell(uint256 species) private {
+        (uint120 amount, uint96 start,) = body.lots(species);
+        uint256 worth = _worthOf(species, amount);
+        uint256 price = body.priceOf(species);
+        (,, uint40 known) = body.lastSale(_stocks[_stock[species]]);
+        if (start > worth && known != vm.getBlockTimestamp()) assertApproxEqRel(price, worth, 0.001e18);
+        hkt.mint(trader, price);
+        vm.startPrank(trader);
+        hkt.approve(address(body), price);
+        body.buy(species, 0, price, trader, "");
+        vm.stopPrank();
+        (_sold, _worth) = (_sold + price, _worth + worth);
     }
 
     /// How long it takes until a lot costs that much.

@@ -48,9 +48,16 @@ abstract contract Shares is Ideas {
     event Shared(uint256 indexed species, uint256 amount);
     event Claimed(address indexed who, uint256 amount);
 
+    /// @dev So much gas each of the calls to Hookit gets at most, which is far more than they take. If one of them ever used up all that
+    /// it gets, there would still be enough left to sell what is here.
+    uint256 private constant TO_COLLECT = 3_500_000;
+    uint256 private constant TO_FETCH = 1_000_000;
+    uint256 private constant TO_FORWARD = 3_500_000;
+
     error NoCoinYet();
 
     constructor(IHKT hkt, IFeeForward forward, address fire) {
+        require(address(forward).code.length != 0);
         (HKT, FORWARD, FIRE) = (hkt, forward, fire);
     }
 
@@ -88,9 +95,9 @@ abstract contract Shares is Ideas {
     function _gather(uint256 species) private {
         Kind storage kind = kinds[species];
         if (kind.coin == address(0)) revert NoCoinYet();
-        try IAgent(kind.agent).collect() {} catch {}
-        try kind.pocket.fetch(IAgent(kind.agent), kind.pair) {} catch {}
-        try FORWARD.forward(kind.coin) returns (uint256) {} catch {}
+        try IAgent(kind.agent).collect{gas: TO_COLLECT}() {} catch {}
+        try kind.pocket.fetch{gas: TO_FETCH}(IAgent(kind.agent), kind.pair) {} catch {}
+        try FORWARD.forward{gas: TO_FORWARD}(kind.coin) returns (uint256) {} catch {}
         uint256 amount = Sending.has(kind.pair, address(kind.pocket));
         if (kind.pair != address(HKT)) return _sell(species, amount);
         if (amount == 0) return;

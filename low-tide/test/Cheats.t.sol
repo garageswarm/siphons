@@ -182,6 +182,6 @@ contract CheatsTest is Sea {
     function test_NobodyCanTakeEthFromIt() public {
         vm.deal(address(body), 1 ether); // somebody has sent it some by mistake
         up(alice, idea(9, address(stockA)));
-        assertEq(address(body).balance, 0, "whoever comes next gets it, and that harms nobody");
+        assertEq(address(body).balance, 1 ether, "it stays, and is in nobody's way");
     }
 }

@@ -26,9 +26,9 @@ abstract contract Clock is Once {
     uint256 public constant OPEN = 36 hours;
     /// @notice What something went for last counts for so long.
     uint256 public constant COUNTS_FOR = 7 days;
-    /// @notice And only if it was at least that much, so nobody can mislead the clock with small change. However much somebody pays, one
-    /// sale never makes the next lot start at more than one and a half times what this one did, so that it always gets down in time to
-    /// what it is worth.
+    /// @notice And only if it was at least that much, so nobody can mislead the clock with small change. However much somebody pays and
+    /// however often, what is remembered goes up by half at most, and only once in the time that a lot is open. So the next one always
+    /// gets down in time to what it is worth.
     uint256 public immutable COUNTS_FROM;
     /// @notice More than anything here can ever be worth.
     uint256 public immutable TOP;
@@ -84,18 +84,28 @@ abstract contract Clock is Once {
         price = priceOf(what);
         if (price == 0) revert NothingToBuy();
         if (price > most) revert CostsMore(price);
-        (uint256 amount, uint256 start) = (lots[what].amount, lots[what].start);
+        uint256 amount = lots[what].amount;
         if (amount < atLeast) revert HoldsLess(amount);
         delete lots[what];
         address goods = _goodsOf(what);
-        if (price >= COUNTS_FROM) {
-            uint256 counts = 3 * start / (2 * ABOVE);
-            _learn(goods, amount, start == TOP || price < counts ? price : counts);
-        }
+        if (price >= COUNTS_FROM) _remember(goods, amount, price);
         require(_move(what, to, amount));
         if (data.length != 0) ITakesGoods(msg.sender).onGoods(what, goods, amount, price, data);
         _paid(what, amount, price);
         emit Sold(what, to, amount, price);
+    }
+
+    /// @dev Somebody has paid that. If it is more than what is remembered, that only counts for half more, and not before a lot could have
+    /// come and gone since then: whoever pays far too much for next to nothing would otherwise keep the lots of everybody else too dear.
+    function _remember(address goods, uint256 amount, uint256 price) private {
+        Sale memory last = lastSale[goods];
+        if (_counts(goods) && price * last.amount > uint256(last.price) * amount) {
+            if (block.timestamp - last.at < OPEN) return;
+            uint256 most = 3 * uint256(last.price) / 2;
+            if (most > type(uint96).max) return;
+            if (price * last.amount > most * amount) (amount, price) = (last.amount, most);
+        }
+        _learn(goods, amount, price);
     }
 
     /// @dev So much of something is worth that much right now: somebody has just paid it, or somebody who should know says so.
@@ -116,6 +126,7 @@ abstract contract Clock is Once {
         Lot memory lot = lots[what];
         bool open = lot.amount != 0 && block.timestamp - lot.since < OPEN;
         if (amount == 0) return;
+        if (amount > type(uint120).max) amount = type(uint120).max; // more than there is of anything here
         if (gasleft() < GAS_TO_MOVE) revert NeedsMoreGas();
         if (!_canMove(what, amount)) {
             if (open) {

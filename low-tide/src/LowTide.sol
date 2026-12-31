@@ -7,7 +7,7 @@ import {Rounds} from "./Rounds.sol";
 import {IFeeForward, ILaunchpads, IRail} from "./interfaces/Hookit.sol";
 import {Idea} from "./parts/Idea.sol";
 import {Ideas} from "./parts/Ideas.sol";
-import {Pad} from "./parts/Pad.sol";
+import {Deal, Pad} from "./parts/Pad.sol";
 import {Shares} from "./parts/Shares.sol";
 import {Stall} from "./parts/Stall.sol";
 import {Tide} from "./parts/Tide.sol";
@@ -53,6 +53,7 @@ contract LowTide is Stall, Pad {
 
     error TooDeep(uint256 missing);
     error NotAsPosted();
+    error Halted();
 
     constructor(Ink memory ink, Rounds rounds, address tap, address fire, Terms memory terms, string memory card)
         payable
@@ -69,21 +70,26 @@ contract LowTide is Stall, Pad {
     /// @param amount How much SIPHON to put on it before. More than what is missing is not taken.
     function surface(Idea calldata idea, uint256 amount) external payable once returns (address coin) {
         if (block.timestamp < _begins(idea.round)) revert NotYet();
-        (bytes32 id, uint256 all) = _put(idea, amount);
-        if (_termsOf(idea) != termsOf[id]) revert NotAsPosted();
+        uint256 before = address(this).balance - msg.value; // whatever somebody has sent here is not this caller's change
+        (bytes32 id, uint256 all,) = _put(idea, amount);
+        Deal memory deal = _dealFor(idea);
+        if (_hashOf(deal) != termsOf[id]) revert NotAsPosted();
         uint256 needed = level(idea.round);
         if (all < needed) revert TooDeep(needed - all);
-        uint256 number = _rise(idea.round, all);
-        uint256 burned = _burn(id, all);
-        address pair = _recipeFor(idea).pairOf(idea.subject);
+        uint256 number = _rise(idea.round, needed);
+        uint256 burned = _burn(id, all, needed);
+        address pair = deal.pair;
         Kind storage kind = kinds[idea.species];
         (kind.pair, kind.author, kind.idea, kind.pocket, kind.up) = (pair, idea.author, id, new Pocket(), block.timestamp);
-        (coin, kind.agent) = _launch(idea, pair, address(kind.pocket));
+        // nobody could buy a coin that is paired with something that is halted, and by the end of that its calm minutes would be over
+        if (!kind.pocket.send(pair, address(kind.pocket), 0)) revert Halted();
+        (coin, kind.agent) = _launch(idea, deal, address(kind.pocket));
         kind.coin = coin;
         _ask(pair);
         emit Up(idea.species, coin, id, idea.round, number, burned);
-        if (address(this).balance != 0) {
-            (bool sent,) = msg.sender.call{value: address(this).balance}("");
+        uint256 change = address(this).balance - before;
+        if (change != 0) {
+            (bool sent,) = msg.sender.call{value: change}("");
             require(sent);
         }
     }
@@ -91,16 +97,28 @@ contract LowTide is Stall, Pad {
     /// @dev Hookit knows what a pair and HKT are worth. With that the first lot of a coin, which is often its largest, goes up for four
     /// times what it is worth and falls slowly. If Hookit has no fresh price of HKT it falls from the very top, and fast. What somebody
     /// has really paid for the same pair within a week counts more than that.
-    function _ask(address pair) private {
+    function _ask(address pair) internal override {
         if (_counts(pair)) return;
-        try RAIL.mcapQuoteFor(address(HKT)) returns (uint256 price) {
-            _learn(pair, RAIL.mcapQuoteFor(pair), price);
-        } catch {}
+        uint256 price = _quoteFor(address(HKT));
+        uint256 amount = _quoteFor(pair);
+        if (price != 0 && amount != 0 && price <= TOP && amount <= type(uint120).max) _learn(pair, amount, price);
+    }
+
+    /// @dev What a whole coin starts at in something, or nothing if Hookit does not know that right now.
+    function _quoteFor(address what) private view returns (uint256) {
+        try RAIL.mcapQuoteFor(what) returns (uint256 amount) {
+            return amount;
+        } catch {
+            return 0;
+        }
     }
 
     function _termsOf(Idea calldata idea) internal view override returns (bytes32) {
-        address pair = _recipeFor(idea).pairOf(idea.subject);
-        return keccak256(abi.encode(pair, _terms(idea, pair, address(0), 0)));
+        return _hashOf(_dealFor(idea));
+    }
+
+    function _hashOf(Deal memory deal) private pure returns (bytes32) {
+        return keccak256(abi.encode(deal));
     }
 
     function _begins(uint256 round) internal view override returns (uint256) {

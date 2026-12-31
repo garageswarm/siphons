@@ -12,7 +12,7 @@ import {Tide} from "./Tide.sol";
 /// means. Whoever likes an idea puts SIPHON on it, and as soon as there is as much on it as the level asks for, it comes up as a coin.
 /// Until then everybody can take theirs back, or move it to another idea.
 ///
-/// When it comes up `BURNS` of every `EACH` SIPHON on it are burned. If that is not all of them, everybody has the rest of theirs back
+/// When it comes up `BURNS` of every `EACH` SIPHON that it took are burned. If that is not all of them, everybody has the rest of theirs back
 /// a second later, to take home or to put on the next one.
 abstract contract Ideas is Once, Tide {
     /// @notice What it burns to post an idea.
@@ -41,6 +41,8 @@ abstract contract Ideas is Once, Tide {
     error NoIdea();
     error HasOne();
     error NotYours();
+    error Twice();
+    error Full();
 
     /// @param burns From nothing at all up to `EACH`, which is everything.
     constructor(ICoin siphon, uint256 burns) {
@@ -56,9 +58,11 @@ abstract contract Ideas is Once, Tide {
     }
 
     /// @notice Puts SIPHON on an idea. This contract has to be allowed to take them.
-    /// @param amount More than what is missing is not taken.
+    /// @param amount More than what is missing is not taken. Fails if nothing is.
     function put(Idea calldata idea, uint256 amount) external once returns (bytes32 id) {
-        (id,) = _put(idea, amount);
+        uint256 added;
+        (id,, added) = _put(idea, amount);
+        if (added == 0 && amount != 0) revert Full();
     }
 
     /// @notice Takes SIPHON back from an idea, for nothing and at any time.
@@ -106,10 +110,10 @@ abstract contract Ideas is Once, Tide {
         return keccak256(abi.encode(idea));
     }
 
-    function _put(Idea calldata idea, uint256 amount) internal returns (bytes32 id, uint256 all) {
-        (id, all, amount) = _add(idea, amount);
-        if (amount == 0) return (id, all);
-        require(SIPHON.transferFrom(msg.sender, address(this), amount));
+    function _put(Idea calldata idea, uint256 amount) internal returns (bytes32 id, uint256 all, uint256 added) {
+        (id, all, added) = _add(idea, amount);
+        if (added == 0) return (id, all, 0);
+        require(SIPHON.transferFrom(msg.sender, address(this), added));
     }
 
     /// @return id What the idea is known by.
@@ -140,15 +144,18 @@ abstract contract Ideas is Once, Tide {
 
     /// @dev An idea is up: burns what is burned of it.
     /// @param all How much is on it.
-    function _burn(bytes32 id, uint256 all) internal returns (uint256 burned) {
+    /// @param needed How much it took. If there is more on it, because the tide went down before anybody pressed the button, that is not
+    /// burned for nothing.
+    function _burn(bytes32 id, uint256 all, uint256 needed) internal returns (uint256 burned) {
         upAt[id] = block.timestamp;
-        burned = all * BURNS / EACH;
+        burned = needed * BURNS / EACH;
         kept[id] = all - burned;
         SIPHON.burn(burned);
     }
 
     function _post(bytes32 id, Idea calldata idea) private {
         if (idea.author != msg.sender) revert NotYours();
+        if (isPosted(id)) revert Twice();
         termsOf[id] = _termsOf(idea);
         require(SIPHON.transferFrom(msg.sender, address(this), TO_POST));
         SIPHON.burn(TO_POST);
