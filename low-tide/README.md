@@ -1,0 +1,94 @@
+# Low Tide
+
+151 creatures live in the water. People feed one of them SIPHON, and when it has enough, its coin launches on [Hookit](https://www.hookit.fun) in the same transaction, paired with a tokenised stock (xStock). One coin per creature, ever, so 151 at most. Any number of coins can share an xStock. Built on top of [Siphons](https://siphons.ink), which is live on Ink. **Low Tide itself is not deployed yet.**
+
+    cd ../contracts && npm install
+    cd ../low-tide && npm install && npm test
+
+The tests run against the real Siphons contracts in `../contracts`. Compiling everything at once needs more than 6 GB of memory. `sh parts.sh` does it in pieces.
+
+## How it works
+
+1. **Post.** Anybody posts an idea: a creature, a name, a ticker, an xStock. That burns 0.151 SIPHON.
+2. **Feed.** Anybody puts SIPHON on it, and can take it back or move it until it launches.
+3. **Launch.** The call that brings it to the level (`surface`) burns a fifth of the SIPHON on it and launches the coin. The rest goes back to the feeders, claimable from the next second on.
+4. **Trade.** The coin trades on Hookit. 1.1% of every trade comes back here and pays the feeders and the author in HKT. The rest of it buys SIPHON and burns it.
+
+The numbers for launch: `Terms { each: 151e18, least: 15.1e18, first: 151e18, burns: 30.2e18 }`.
+
+## Of $1,000 traded, $30 are fees
+
+| | |
+|---|---|
+| $7 | coin holders, in the xStock (Hookit's Holder Airdrop) |
+| $5 | the coin's own pool (Hookit's Deepen LPs) |
+| $1 | buys and burns the coin (Hookit's Auto-Burn) |
+| $6 | feeders, in HKT (`Shares`) |
+| $4 | buys and burns SIPHON (`Fire`) |
+| $1 | the author of the idea, in HKT (`Shares`) |
+| $3 | Quotrons, as WETH (`Tap`) |
+| $3 | Hookit, $1 of it for HKT holders |
+
+Low Tide's $11 arrive in two streams: $7 as the creator's part of Hookit's 1% base fee, $4 through Fee Forward. Without an xStock (later rounds) Quotrons gets nothing and its $3 deepen the pool.
+
+## The contracts
+
+| | |
+|---|---|
+| `src/LowTide.sol` | The main contract, built from the parts below. Holds the SIPHON on ideas and the HKT that people can claim. |
+| `parts/Tide` | How much SIPHON the next launch takes. The first coin always takes 151. After a launch the level is twice what that one had, and falls back within three days to what it had, at most 151. After a quiet week it halves every week, never under 15.1. |
+| `parts/Ideas` | Post, put, move, take back. An idea never takes more than the level asks for. |
+| `parts/Shares` | Splits what a coin earned: 6 of 11 parts for feeders, 1 for the author, 4 for `Fire`. The first two open over ten days (4x³ − 3x⁴). |
+| `parts/Clock`, `parts/Stall` | A falling price auction that sells what a coin earned for HKT. No oracle, no permission. |
+| `parts/Pad` | Our launchpad number on Hookit. Paused, except inside one launch. Sets everything that is the same for every coin. |
+| `src/Rounds.sol` | The lists of what a coin can be paired with. The keeper can add a list with a week's notice, and nothing else. |
+| `recipes/*` | What a coin does with its own part of the fee. `PaysHolders` for launch, `BuysCreatures` for later rounds. |
+| `src/Fire.sol` | Sells its HKT for SIPHON in the same kind of auction and burns that SIPHON. |
+| `src/Tap.sol` | Sells Quotrons' part for WETH and donates it to its terminals. |
+| `src/Pocket.sol`, `src/Everybody.sol` | One pocket per coin for its income. A token everybody has one of, because Hookit's wallet limit needs a gate. |
+| `src/Ferry.sol` | Buys a lot and pays for it by selling it on Hookit, in one transaction. Holds nothing in between. |
+
+## What must always hold
+
+1. SIPHON leaves `LowTide` in two ways only: back to whoever put it in, or burned at a launch. At most `burns / each` of it burns.
+2. HKT in `LowTide` covers everything feeders and authors can ever claim, for any order of calls.
+3. Nobody claims twice, or for SIPHON they took back or moved before the launch.
+4. SIPHON borrowed for one transaction cannot launch anything: nothing comes back in the block timestamp of the launch.
+5. Nothing launches on our launchpad except through `surface`. Never two coins for one creature.
+6. The first coin of a round never takes less than 151, however long that takes.
+7. The split of a coin never changes after its launch, and a recipe cannot touch our part, Quotrons' part or the gate.
+8. The keeper of `Rounds` can add lists, hand the key over or give it up. No say in live coins, SIPHON or HKT.
+9. No coin, xStock, buyer, author or feeder that misbehaves can stop others from claiming, taking back or launching.
+10. A lot never sells under half of its last price, except on the way down from the very top.
+
+## What it relies on
+
+- **Hookit**: launchpads, launch factory, hook, fee escrow, and the modules Gated Buy (4) and Fee Forward (37). If Hookit stops, nothing new launches. SIPHON can still be taken back, and shared HKT can still be claimed.
+- **Hookit's prices**: a launch needs a fresh one. Without it `surface` reverts and nothing burns.
+- **xStocks** are wrapped tokens by Backed, who can pause or freeze them.
+- **HKT and SIPHON** are plain Hookit coins without callbacks.
+- **Quotrons**: its builder register and its terminals. If neither takes the WETH, it goes to Siphons.
+
+## Known and intended
+
+- No owner, no upgrade, no way to repair anything.
+- The very first coin can take forever if too few people feed. SIPHON can always be taken back.
+- For the first ten minutes a wallet can spend a 25th of what the coin starts at. More wallets get around that.
+- An idea launches with everything that is on it. If the level drops below it and somebody launches late, that is a little more than needed.
+- `claim`, `gather`, `putUp` and `forward` can be called by anybody for anybody. Money only goes to whoever earned it.
+- Income waits until somebody buys the lot. If nobody does, nothing is lost and nothing is paid.
+- An idea whose creature has got its coin stays where it is until its feeders take their SIPHON back.
+- Coins that share an xStock share the price memory of the auction, which is about the xStock and not about the coin.
+- Two coins can have the same name and ticker, with different creatures.
+- Names and pictures are not checked.
+- SIPHON on ideas earns HKT on Hookit like all SIPHON. That goes to all Siphon NFTs (`passOn`), not to whoever put it there.
+- Somebody can overpay for a small lot to make the next ones start too high. It costs them at least 2,000 HKT and others about a day.
+- Small amounts of other coins that Hookit airdrops to HKT holders stay in `LowTide` for good.
+
+## How it was tested
+
+- 124 tests in Foundry, all passing. Among them three invariants over random orders of calls (all SIPHON accounted for, all HKT accounted for, the launchpad shut) and a simulated crowd over 420 days that launches 85 coins on ten xStocks.
+- `test/stand` stands in for Hookit and Quotrons, written after their verified source on Ink.
+- Trial runs with the real contracts of Hookit, Quotrons and the xStocks on a local copy of Ink (block 65228963, December 31, 2026). Nothing was sent. The first coin with all fees, claims and burns: 45 checks. Fifteen coins in a row, six of them with the same xStock: 35 checks. Later rounds: 33 checks.
+- Slither 0.11.6 lists 112 results, one of them "high": reentrancy in `surface`, which is behind the lock that all entry points share. We found no real problem among the high and medium ones.
+- Not done: a review by anybody outside, and real wallets.

@@ -1,0 +1,72 @@
+{"what":"level first","with":"0","answer":"151000000000000000000"}
+{"what":"level first","with":"18000","answer":"151000000000000000000"}
+{"what":"level first","with":"86400","answer":"151000000000000000000"}
+{"what":"level first","with":"216000","answer":"151000000000000000000"}
+{"what":"level first","with":"255600","answer":"151000000000000000000"}
+{"what":"level first","with":"259200","answer":"151000000000000000000"}
+{"what":"level first","with":"601200","answer":"151000000000000000000"}
+{"what":"level first","with":"604800","answer":"151000000000000000000"}
+{"what":"level first","with":"900000","answer":"151000000000000000000"}
+{"what":"level first","with":"1209600","answer":"151000000000000000000"}
+{"what":"level first","with":"2592000","answer":"151000000000000000000"}
+{"what":"level first","with":"32400000","answer":"151000000000000000000"}
+{"what":"burned","with":"151000000000000000000","answer":"30200000000000000000"}
+{"what":"level later","with":"0","answer":"302000000000000000000"}
+{"what":"level later","with":"18000","answer":"291513888888888888888"}
+{"what":"level later","with":"86400","answer":"251666666666666666666"}
+{"what":"level later","with":"216000","answer":"176166666666666666666"}
+{"what":"level later","with":"255600","answer":"153097222222222222222"}
+{"what":"level later","with":"259200","answer":"151000000000000000000"}
+{"what":"level later","with":"601200","answer":"151000000000000000000"}
+{"what":"level later","with":"604800","answer":"151000000000000000000"}
+{"what":"level later","with":"900000","answer":"114148809523809523810"}
+{"what":"level later","with":"1209600","answer":"75500000000000000000"}
+{"what":"level later","with":"2592000","answer":"16178571428571428572"}
+{"what":"level later","with":"32400000","answer":"15100000000000000000"}
+{"what":"split stock hookit","with":"1000000000000000000","answer":"3000000000000000118"}
+{"what":"split stock holders","with":"1000000000000000000","answer":"6999999999999999746"}
+{"what":"split stock pool","with":"1000000000000000000","answer":"4999999999999999825"}
+{"what":"split stock burned","with":"1000000000000000000","answer":"1000000000000000493"}
+{"what":"split stock nfts","with":"1000000000000000000","answer":"0"}
+{"what":"split stock quotrons","with":"1000000000000000000","answer":"3000199999999999891"}
+{"what":"price top","with":"0","answer":"1000000000000000000000000000"}
+{"what":"price top","with":"1800","answer":"750000000000000000000000000"}
+{"what":"price top","with":"25200","answer":"7812500000000000000000000"}
+{"what":"price top","with":"43200","answer":"244140625000000000000000"}
+{"what":"price top","with":"86400","answer":"59604644775390625000"}
+{"what":"price top","with":"126000","answer":"29103830456733703"}
+{"what":"price top","with":"129600","answer":"0"}
+{"what":"sold","with":"10999799999999999551","answer":"15258789062500000000000"}
+{"what":"price slow","with":"0","answer":"27743757272859507668952"}
+{"what":"price slow","with":"1800","answer":"27165762329674934592516"}
+{"what":"price slow","with":"25200","answer":"19651828068275484598841"}
+{"what":"price slow","with":"43200","answer":"13871878636429753834476"}
+{"what":"price slow","with":"86400","answer":"6935939318214876917238"}
+{"what":"price slow","with":"126000","answer":"3756967130699724996838"}
+{"what":"price slow","with":"129600","answer":"0"}
+{"what":"open","with":"86400","answer":"3699999999999999"}
+{"what":"open","with":"172800","answer":"27199999999999999"}
+{"what":"open","with":"259200","answer":"83699999999999999"}
+{"what":"open","with":"345600","answer":"179199999999999999"}
+{"what":"open","with":"432000","answer":"312499999999999999"}
+{"what":"open","with":"518400","answer":"475199999999999999"}
+{"what":"open","with":"604800","answer":"651699999999999999"}
+{"what":"open","with":"691200","answer":"819199999999999999"}
+{"what":"open","with":"777600","answer":"947699999999999999"}
+{"what":"open","with":"864000","answer":"1000000000000000000"}
+{"what":"open","with":"950400","answer":"1000000000000000000"}
+{"what":"split coin hookit","with":"1000000000000000000","answer":"3000000000000000000"}
+{"what":"split coin holders","with":"1000000000000000000","answer":"7000000000000000000"}
+{"what":"split coin pool","with":"1000000000000000000","answer":"8000000000000000000"}
+{"what":"split coin burned","with":"1000000000000000000","answer":"1000000000000000000"}
+{"what":"split coin nfts","with":"1000000000000000000","answer":"0"}
+{"what":"split coin quotrons","with":"1000000000000000000","answer":"0"}
+{"what":"part backers","with":"1","answer":"6000000000000000000"}
+{"what":"part author","with":"1","answer":"1000000000000000000"}
+{"what":"part siphon","with":"1","answer":"4000000000000000000"}
+{"what":"split nfts hookit","with":"100000000000000000","answer":"300000000000000118"}
+{"what":"split nfts holders","with":"100000000000000000","answer":"0"}
+{"what":"split nfts pool","with":"100000000000000000","answer":"899999999999999722"}
+{"what":"split nfts burned","with":"100000000000000000","answer":"536"}
+{"what":"split nfts nfts","with":"100000000000000000","answer":"699999999999999743"}
+{"what":"split nfts quotrons","with":"100000000000000000","answer":"0"}

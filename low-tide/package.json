@@ -1,0 +1,15 @@
+{
+  "name": "low-tide-contracts",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "forge build",
+    "test": "forge test",
+    "word": "node tools/modules.mjs"
+  },
+  "devDependencies": {
+    "@foundry-rs/forge": "1.7.1",
+    "forge-std": "github:foundry-rs/forge-std#v1.18.0",
+    "hookit-launch-sdk": "1.0.0"
+  }
+}
