@@ -6502,8 +6502,6 @@ var AROUND = [
   ["Dumbo Octopus", "Barreleye", [59, 83, 13]]
 ];
 var DAY = [6, 19];
-var LOW = [70, 60];
-var EDGE2 = [12, 88];
 var TIGHT2 = [30, 70];
 var HIGH = matchMedia("(max-aspect-ratio: 27/20)");
 function createHome(box2, tide, { lamp: lamp2, onPick }) {
@@ -6511,12 +6509,11 @@ function createHome(box2, tide, { lamp: lamp2, onPick }) {
   tide.textContent = night ? "Night where you are. The deep ones have come up." : "Day where you are. The deep ones come up after dark.";
   const nodes = AROUND.map(([byDay, atNight, [x, y, w], [tx, ty, tw] = []], i) => {
     const name = night ? atNight : byDay;
-    const { i: kind, depth } = SPECIES.find((species) => species.name === name);
+    const { i: kind } = SPECIES.find((species) => species.name === name);
     return el(
       "button",
-      { class: "swimmer" + (tw ? "" : " wide-only") + (x > TIGHT2[0] && x < TIGHT2[1] ? " tight" : "") + (y > LOW[0] ? " low" : "") + (ty > LOW[1] ? " low-too" : "") + (tx < EDGE2[0] ? " far-left" : tx > EDGE2[1] ? " far-right" : ""), "aria-label": name, onclick: () => onPick(kind), style: `--x:${x};--y:${y};--w:${w};--tx:${tx};--ty:${ty};--tw:${tw};--late:${(-i * 1.7).toFixed(1)}s;--near:${(w / 24).toFixed(2)}` },
-      el("span", { class: "sways" }, el("img", { class: "drifts", src: face(kind), alt: "", draggable: "false" })),
-      el("span", { class: "who", "aria-hidden": "true" }, el("b", {}, name), el("small", {}, num(depth) + " m down"))
+      { class: "swimmer" + (tw ? "" : " wide-only") + (x > TIGHT2[0] && x < TIGHT2[1] ? " tight" : ""), "aria-label": name, onclick: () => onPick(kind), style: `--x:${x};--y:${y};--w:${w};--tx:${tx};--ty:${ty};--tw:${tw};--late:${(-i * 1.7).toFixed(1)}s;--near:${(w / 24).toFixed(2)}` },
+      el("span", { class: "sways" }, el("img", { class: "drifts", src: face(kind), alt: "", draggable: "false" }))
     );
   });
   box2.append(...nodes);

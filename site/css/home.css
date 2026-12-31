@@ -36,11 +36,6 @@
 @media (hover: hover) { .swimmer:hover img { scale: 1.05; } }
 .drifts { animation: drift 8s ease-in-out var(--late, 0s) infinite alternate; }
 @keyframes drift { from { transform: translateY(-1.6%) rotate(-1.2deg); } to { transform: translateY(1.6%) rotate(1.2deg); } }
-.who { position: absolute; z-index: 2; left: 50%; top: 97%; translate: -50% 0; width: max-content; text-align: center; line-height: 1.15; white-space: nowrap; opacity: 0; transition: opacity .35s; pointer-events: none; text-shadow: 0 0 14px var(--ground), 0 0 4px var(--ground); }
-.who b { display: block; margin-bottom: 2px; font: 400 20px/1.1 var(--display); }
-.who small { display: block; font-size: 14px; font-weight: 600; color: var(--lamp); }
-.low > .who { top: auto; bottom: 97%; }
-:is(.closest, .swimmer:focus-visible) > .who { opacity: 1; }
 
 /* ---- the last ones that came up, and the links that everybody looks for first */
 .home-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s8); align-items: center; padding: 0 var(--gutter) var(--s5); min-height: 86px; }
@@ -64,14 +59,9 @@
   .swimmer { left: calc(var(--tx) * 1% - var(--tw) * var(--u) / 2); top: calc(var(--ty) * 1% - var(--tw) * var(--u) / 2); width: calc(var(--tw) * var(--u)); }
   .wide-only { display: none; }
   .home-say { padding-bottom: var(--s4); }
-  .low > .who { top: 97%; bottom: auto; }
-  .low-too > .who { top: auto; bottom: 97%; }
-  .far-left > .who { left: 0; translate: 0 0; text-align: left; }
-  .far-right > .who { left: auto; right: 0; translate: 0 0; text-align: right; }
   .home-say h1 { font-size: min(15.6vw, calc(var(--tall) * .1), 132px); }
   .home-foot { grid-template-columns: minmax(0, 1fr); align-content: end; padding-bottom: var(--s3); min-height: 130px; }
   .links { justify-content: center; }
-  .who b { font-size: 18px; }
 }
 /* A phone, where the browser's own bars leave less than one would think: everything in one window all the same. */
 @media (max-width: 700px) {
@@ -101,7 +91,7 @@
   .links a, .links .plain { min-height: var(--tap-s); }
 }
 @media (max-width: 700px) and (max-height: 800px) {
-  .tight, .when span:nth-child(3), .deep .who { display: none; }
+  .tight, .when span:nth-child(3) { display: none; }
 }
 @media (max-width: 700px) and (max-height: 650px) { .when span:nth-child(2) { display: none; } }
 @media (max-width: 700px) and (max-height: 600px) {
@@ -114,6 +104,6 @@
   .home-say { gap: var(--s2); padding-bottom: 0; }
   .home-say h1 { font-size: min(7.4vw, 62px); max-width: none; }
   .home-say .btn { min-height: var(--tap); font-size: 16px; }
-  .home-say .lede, .when span:nth-child(n + 2), .home-foot, .deep .who { display: none; }
+  .home-say .lede, .when span:nth-child(n + 2), .home-foot { display: none; }
   .when .fees { font-size: 16px; }
 }

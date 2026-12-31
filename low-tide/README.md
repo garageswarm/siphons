@@ -1,6 +1,6 @@
 # Low Tide
 
-151 creatures live in the water. People feed one of them SIPHON, and when it has enough, its coin launches on [Hookit](https://www.hookit.fun) in the same transaction, paired with a tokenised stock (xStock). One coin per creature, ever, so 151 at most. Any number of coins can share an xStock. Built on top of [Siphons](https://siphons.ink), which is live on Ink. **Low Tide itself is not deployed yet.**
+151 creatures live in the water. People feed one of them SIPHON, and when it has enough, its coin launches on [Hookit](https://www.hookit.fun) in the same transaction, paired with a tokenised stock (xStock). One coin per creature, ever, so 151 at most. Any number of coins can share an xStock. Built on top of [Siphons](https://siphons.ink), which is live on Ink. **Low Tide is live** at [siphons.ink/low-tide](https://siphons.ink/low-tide/) since December 31, 2026. The first coin can launch from January 1, 2027, 00:00 UTC.
 
 Audited twice by the IMD swarm on December 31, 2026: at commit `1702c69`, and with 18 agents at `0d3b0fb`. What they found and what became of that is in [audits/README.md](../audits/README.md).
 
@@ -8,6 +8,21 @@ Audited twice by the IMD swarm on December 31, 2026: at commit `1702c69`, and wi
     cd ../low-tide && npm install && npm test
 
 The tests run against the real Siphons contracts in `../contracts`. Compiling everything at once needs more than 6 GB of memory. `sh parts.sh` does it in pieces.
+
+## Where it is on Ink
+
+| | |
+|---|---|
+| `LowTide` | [0x0af2a5435bD96f63D9626d6A6F194eF9c0200297](https://explorer.inkonchain.com/address/0x0af2a5435bD96f63D9626d6A6F194eF9c0200297) |
+| `Rounds` | [0x64f1b84452fcb80e700E30EdAB45e49eCB3167C5](https://explorer.inkonchain.com/address/0x64f1b84452fcb80e700E30EdAB45e49eCB3167C5) |
+| `Tap` | [0xCDD6d0ee05E16ff0D5A40f07993Cea5A74FF9093](https://explorer.inkonchain.com/address/0xCDD6d0ee05E16ff0D5A40f07993Cea5A74FF9093) |
+| `Fire` | [0xd7A27296a506722F669c3eFc2413Ae0eE12b134f](https://explorer.inkonchain.com/address/0xd7A27296a506722F669c3eFc2413Ae0eE12b134f) |
+| `Ferry` | [0xed25b11fD6f973c767bed65F7179c942616b6F32](https://explorer.inkonchain.com/address/0xed25b11fD6f973c767bed65F7179c942616b6F32) |
+| `TapFerry` | [0xb8cAf9F2ef2B76C91BaFeBFd26d8879906db6Fb4](https://explorer.inkonchain.com/address/0xb8cAf9F2ef2B76C91BaFeBFd26d8879906db6Fb4) |
+| `FireFerry` | [0x7460D7a12309A11ea2A9Eaac800ae14D1B0Bc760](https://explorer.inkonchain.com/address/0x7460D7a12309A11ea2A9Eaac800ae14D1B0Bc760) |
+| `PaysHolders` | [0xB7c8cDEc92b7ee055c65f1eb1fa5ee41B212eEE4](https://explorer.inkonchain.com/address/0xB7c8cDEc92b7ee055c65f1eb1fa5ee41B212eEE4) |
+
+All of it went up in one transaction through the deployer at `0x4e59b44847b379578588920cA78FbF26c0B4956C` with salt 0, so each address follows from the code in this folder and what the constructors were told. `robot.mjs` and `watch.mjs` run as a GitHub Action every few minutes. They have no key: one puts the coins' pictures online, the other checks that everything is as it should be.
 
 ## How it works
 

@@ -38,3 +38,8 @@ jobs:
           cd /tmp/status && rm -rf .git && git init -q -b status && git add status.json
           git -c user.name=robot -c user.email=robot@users.noreply.github.com commit -qm "How low tide is doing"
           git push -q -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" status
+      - name: Go on right away in the first week, because GitHub's own clock is often late
+        if: always() && github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          [ "$(date +%s)" -ge 1799366400 ] || gh workflow run low-tide.yml
