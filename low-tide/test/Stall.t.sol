@@ -19,7 +19,7 @@ contract Quick is ITakesGoods {
     }
 
     function go(uint256 species) external {
-        BODY.buy(species, type(uint256).max, address(this), "sell it");
+        BODY.buy(species, 0, type(uint256).max, address(this), "sell it");
     }
 
     function onGoods(uint256, address, uint256 amount, uint256 price, bytes calldata) external {
@@ -39,13 +39,13 @@ contract Greedy is ITakesGoods {
     }
 
     function go() external {
-        BODY.buy(SPECIES, type(uint256).max, address(this), "x");
+        BODY.buy(SPECIES, 0, type(uint256).max, address(this), "x");
     }
 
     function onGoods(uint256, address, uint256, uint256, bytes calldata) external {
         uint256[] memory one = new uint256[](1);
         one[0] = SPECIES;
-        if (HOW == 1) BODY.buy(SPECIES, type(uint256).max, address(this), "");
+        if (HOW == 1) BODY.buy(SPECIES, 0, type(uint256).max, address(this), "");
         if (HOW == 2) BODY.gather(one);
         if (HOW == 3) BODY.claim(address(this), one);
         // and otherwise it just does not pay
@@ -71,7 +71,7 @@ contract StallTest is Sea {
         opened();
         trade(other, 100e18);
         body.gather(list(10));
-        (uint128 amount, uint96 start,) = body.lots(10);
+        (uint120 amount, uint96 start,) = body.lots(10);
         uint256 worth = uint256(amount) * 136.283e18 / 0.00793e18;
         assertApproxEqRel(start, 4 * worth, 1e12);
         later(24 hours);
@@ -82,7 +82,7 @@ contract StallTest is Sea {
 
     function test_StockIsSoldForHkt() public {
         _earn(100e18);
-        (uint128 amount,, uint32 since) = body.lots(9);
+        (uint120 amount,, uint40 since) = body.lots(9);
         assertApproxEqRel(amount, 1.1e18, 2e14, "1.1% of what was traded");
         assertEq(since, block.timestamp);
         assertEq(body.priceOf(9), 1e27, "more HKT than there is");
@@ -112,10 +112,10 @@ contract StallTest is Sea {
     /// From the second time on the clock knows about what something goes for, and is in no hurry.
     function test_TheClockRemembersWhatItWentFor() public {
         uint256 first = _sold(100e18, WORTH);
-        (uint128 sold, uint96 price,) = body.lastSale(address(stockA));
+        (uint120 sold, uint96 price,) = body.lastSale(address(stockA));
         assertEq(price, first);
         _earn(40e18);
-        (uint128 amount, uint96 start,) = body.lots(9);
+        (uint120 amount, uint96 start,) = body.lots(9);
         uint256 fair = first * amount / sold;
         assertEq(start, 4 * first * amount / sold);
         later(24 hours);
@@ -139,7 +139,7 @@ contract StallTest is Sea {
             _earn(100e18);
             Quick quick = new Quick(body, hkt, worth);
             for (uint256 before = 0;; ++days_) {
-                (uint128 amount,,) = body.lots(9);
+                (uint120 amount,,) = body.lots(9);
                 uint256 price = body.priceOf(9);
                 before = uint256(amount) * worth / 1e18;
                 if (price != 0 && price <= before) break;
@@ -154,14 +154,14 @@ contract StallTest is Sea {
     /// Whoever pays far too much for next to nothing does not move the clock for others.
     function test_SmallChangeDoesNotMisleadTheClock() public {
         _sold(100e18, WORTH);
-        (uint128 sold, uint96 price, uint32 at) = body.lastSale(address(stockA));
+        (uint120 sold, uint96 price, uint40 at) = body.lastSale(address(stockA));
         (,, address pocket,,) = kind(9);
         for (uint256 i; i < 5; ++i) {
             stockA.mint(pocket, 1e12);
             body.gather(list(9));
             _pay(body.priceOf(9));
         }
-        (uint128 same, uint96 still, uint32 then) = body.lastSale(address(stockA));
+        (uint120 same, uint96 still, uint40 then) = body.lastSale(address(stockA));
         assertEq(abi.encode(same, still, then), abi.encode(sold, price, at));
     }
 
@@ -180,10 +180,10 @@ contract StallTest is Sea {
         vm.startPrank(bob);
         hkt.approve(address(body), price);
         vm.expectRevert(abi.encodeWithSelector(Clock.CostsMore.selector, price));
-        body.buy(9, price - 1, bob, "");
-        body.buy(9, price, carol, "");
+        body.buy(9, 0, price - 1, bob, "");
+        body.buy(9, 0, price, carol, "");
         vm.expectRevert(Clock.NothingToBuy.selector);
-        body.buy(9, price, carol, "");
+        body.buy(9, 0, price, carol, "");
         vm.stopPrank();
         assertApproxEqRel(stockA.balanceOf(carol), 0.11e18, 2e14);
         assertEq(hkt.balanceOf(bob), 0);
@@ -192,14 +192,14 @@ contract StallTest is Sea {
     /// Nobody can wait until a small lot is cheap and pour a large one into it.
     function test_WhatComesLaterWaitsOrStartsOver() public {
         _earn(1e18);
-        (uint128 small,, uint32 since) = body.lots(9);
+        (uint120 small,, uint40 since) = body.lots(9);
         later(20 hours);
         _earn(0.5e18);
-        (uint128 same,, uint32 still) = body.lots(9);
+        (uint120 same,, uint40 still) = body.lots(9);
         assertEq(same, small, "half as much again waits");
         assertEq(still, since);
         _earn(100e18);
-        (uint128 large,, uint32 now_) = body.lots(9);
+        (uint120 large,, uint40 now_) = body.lots(9);
         assertApproxEqRel(large, 1.1165e18, 2e14, "more than that goes up with everything");
         assertEq(now_, block.timestamp);
         assertEq(body.priceOf(9), 1e27, "and from the top");
@@ -212,7 +212,7 @@ contract StallTest is Sea {
         stockA.mint(pocket, 1);
         for (uint256 i; i < 40; ++i) {
             body.gather(list(9));
-            (,, uint32 since) = body.lots(9);
+            (,, uint40 since) = body.lots(9);
             if (since == block.timestamp) ++starts;
             stockA.mint(pocket, 1);
             later(1);
@@ -224,16 +224,16 @@ contract StallTest is Sea {
     /// of what it went for before, and nothing new goes up until it can be moved.
     function test_AHaltedStockIsNotSoldForNothing() public {
         uint256 first = _sold(100e18, WORTH);
-        (uint128 sold,,) = body.lastSale(address(stockA));
+        (uint120 sold,,) = body.lastSale(address(stockA));
         _earn(100e18);
-        (uint128 amount,,) = body.lots(9);
+        (uint120 amount,,) = body.lots(9);
         stockA.setPause(true);
         later(35 hours);
         hkt.mint(bob, 1e27);
         vm.startPrank(bob);
         hkt.approve(address(body), type(uint256).max);
         vm.expectRevert();
-        body.buy(9, type(uint256).max, bob, "");
+        body.buy(9, 0, type(uint256).max, bob, "");
         assertGt(body.priceOf(9), first * amount / sold / 2);
         later(1 hours);
         assertEq(body.priceOf(9), 0);
@@ -242,11 +242,11 @@ contract StallTest is Sea {
         later(30 days);
         stockA.setPause(false);
         vm.expectRevert(Clock.NothingToBuy.selector);
-        body.buy(9, type(uint256).max, bob, "");
+        body.buy(9, 0, type(uint256).max, bob, "");
         vm.stopPrank();
         body.gather(list(9));
         assertEq(body.priceOf(9), 1e27);
-        (uint128 all,,) = body.lots(9);
+        (uint120 all,,) = body.lots(9);
         assertEq(all, amount, "nothing is lost");
     }
 
@@ -264,7 +264,7 @@ contract StallTest is Sea {
         assertGt(body.claim(bob, list(10)), 0);
         stockA.setPause(false);
         body.gather(list(9));
-        (uint128 amount,,) = body.lots(9);
+        (uint120 amount,,) = body.lots(9);
         assertApproxEqRel(amount, 0.11e18, 2e14);
     }
 
@@ -278,9 +278,9 @@ contract StallTest is Sea {
             greedy.go();
             assertEq(stockA.balanceOf(address(greedy)), 0);
         }
-        (uint128 amount,,) = body.lots(9);
+        (uint120 amount,,) = body.lots(9);
         assertApproxEqRel(amount, 0.11e18, 2e14);
-        (uint128 sold,,) = body.lastSale(address(stockA));
+        (uint120 sold,,) = body.lastSale(address(stockA));
         assertEq(sold, 0, "and the clock has learned nothing from it");
     }
 
@@ -298,7 +298,7 @@ contract StallTest is Sea {
         quick.go(10);
         assertApproxEqRel(stockB.balanceOf(address(quick)), 0.33e18, 1e14);
         assertEq(stockA.balanceOf(address(quick)), 0);
-        (uint128 amount,,) = body.lots(9);
+        (uint120 amount,,) = body.lots(9);
         assertApproxEqRel(amount, 0.11e18, 2e14);
         later(1 days);
         assertEq(body.claim(alice, list(9)), 0);
@@ -307,7 +307,7 @@ contract StallTest is Sea {
 
     function testFuzz_ThePriceOnlyFalls(uint32 a, uint32 b, bool known) public {
         uint256 first = known ? _sold(100e18, WORTH) : 0;
-        (uint128 sold,,) = body.lastSale(address(stockA));
+        (uint120 sold,,) = body.lastSale(address(stockA));
         _earn(1e18);
         uint256 t = vm.getBlockTimestamp();
         a = uint32(bound(a, 0, 36 hours - 1));
@@ -317,7 +317,7 @@ contract StallTest is Sea {
         vm.warp(t + b);
         assertLe(body.priceOf(9), early);
         assertGt(body.priceOf(9), 0);
-        (uint128 amount,,) = body.lots(9);
+        (uint120 amount,,) = body.lots(9);
         if (known) assertGe(body.priceOf(9), first * amount / sold / 2);
     }
 
@@ -329,7 +329,7 @@ contract StallTest is Sea {
     /// Everything that is made from so much trading is sold for what it is worth.
     function _sold(uint256 amount, uint256 worth) private returns (uint256) {
         _earn(amount);
-        (uint128 lot,,) = body.lots(9);
+        (uint120 lot,,) = body.lots(9);
         _waitFor(uint256(lot) * worth / 1e18);
         return _pay(body.priceOf(9));
     }
@@ -338,7 +338,7 @@ contract StallTest is Sea {
         hkt.mint(bob, price);
         vm.startPrank(bob);
         hkt.approve(address(body), price);
-        body.buy(9, price, bob, "");
+        body.buy(9, 0, price, bob, "");
         vm.stopPrank();
         return price;
     }

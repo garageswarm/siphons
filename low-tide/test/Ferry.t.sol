@@ -55,7 +55,7 @@ contract FerryTest is Sea {
 
     /// Somebody without a cent presses the button, all three parties are paid, and a little is left for them.
     function test_WhoeverPressesTheButtonGetsTheRest() public {
-        (uint128 amount,,) = body.lots(9);
+        (uint120 amount,,) = body.lots(9);
         uint256 worth = uint256(amount) * 155 * 99 / 100 * 1000 / 9 * 99 / 100;
         vm.expectRevert();
         ferry.carry(9, _way(), 0);
@@ -84,7 +84,7 @@ contract FerryTest is Sea {
         Ferry other = new Ferry(tap, IMoney(address(weth)), IRouter(address(market)));
         tap.putUp(address(stockA));
         uint256 what = uint160(address(stockA));
-        (uint128 amount,,) = tap.lots(what);
+        (uint120 amount,,) = tap.lots(what);
         assertApproxEqRel(amount, 0.3e18, 2e14);
         Leg[] memory way = new Leg[](1);
         way[0] = Leg(address(weth), new IRouter.Hop[](3));

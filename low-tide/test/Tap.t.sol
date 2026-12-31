@@ -19,7 +19,7 @@ contract Meddler is ITakesGoods {
 
     function go(address goods, bytes calldata what) external {
         _what = what;
-        TAP.buy(uint160(goods), type(uint256).max, address(this), "x");
+        TAP.buy(uint160(goods), 0, type(uint256).max, address(this), "x");
     }
 
     function onGoods(uint256, address, uint256, uint256 price, bytes calldata) external {
@@ -106,7 +106,7 @@ contract TapTest is Sea {
     function test_NothingCanBeDoneInTheMiddleOfASale() public {
         bytes[3] memory what = [
             abi.encodeCall(tap.putUp, (address(stockA))),
-            abi.encodeCall(tap.buy, (uint160(address(stockA)), type(uint256).max, bob, "")),
+            abi.encodeCall(tap.buy, (uint160(address(stockA)), 0, type(uint256).max, bob, "")),
             abi.encodeCall(tap.enroll, ())
         ];
         for (uint256 i; i < what.length; ++i) {
@@ -131,9 +131,9 @@ contract TapTest is Sea {
         weth.mint(bob, price);
         vm.startPrank(bob);
         weth.approve(address(tap), price);
-        tap.buy(uint160(address(stockB)), price, bob, "");
+        tap.buy(uint160(address(stockB)), 0, price, bob, "");
         vm.expectRevert();
-        tap.buy(uint160(address(stockA)), type(uint256).max, bob, "");
+        tap.buy(uint160(address(stockA)), 0, type(uint256).max, bob, "");
         vm.stopPrank();
         assertEq(stockB.balanceOf(bob), 5e18);
         assertEq(terminals.pot(), price);
@@ -148,7 +148,7 @@ contract TapTest is Sea {
         weth.mint(bob, price);
         vm.startPrank(bob);
         weth.approve(address(tap), price);
-        tap.buy(uint160(address(stockA)), price, bob, "");
+        tap.buy(uint160(address(stockA)), 0, price, bob, "");
         vm.stopPrank();
     }
 }

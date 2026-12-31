@@ -26,31 +26,39 @@ abstract contract Clock is Once {
     uint256 public constant OPEN = 36 hours;
     /// @notice What something went for last counts for so long.
     uint256 public constant COUNTS_FOR = 7 days;
-    /// @notice And only if it was at least that much, so nobody can mislead the clock with small change.
+    /// @notice And only if it was at least that much, so nobody can mislead the clock with small change. However much somebody pays, one
+    /// sale never makes the next lot start at more than one and a half times what this one did, so that it always gets down in time to
+    /// what it is worth.
     uint256 public immutable COUNTS_FROM;
     /// @notice More than anything here can ever be worth.
     uint256 public immutable TOP;
 
+    /// @dev Far more than sending something takes, so nobody can make it look halted on purpose by sending too little.
+    uint256 private constant GAS_TO_MOVE = 400_000;
+
     struct Lot {
-        uint128 amount;
+        uint120 amount;
         uint96 start; // what all of it has cost at first
-        uint32 since;
+        uint40 since;
     }
 
     struct Sale {
-        uint128 amount;
+        uint120 amount;
         uint96 price;
-        uint32 at;
+        uint40 at;
     }
 
     mapping(uint256 what => Lot) public lots;
     mapping(address goods => Sale) public lastSale;
 
     event PutUp(uint256 indexed what, uint256 amount, uint256 start);
+    event TakenDown(uint256 indexed what);
     event Sold(uint256 indexed what, address indexed to, uint256 amount, uint256 price);
 
     error NothingToBuy();
     error CostsMore(uint256 price);
+    error HoldsLess(uint256 amount);
+    error NeedsMoreGas();
 
     constructor(uint96 top, uint256 countsFrom) {
         (TOP, COUNTS_FROM) = (top, countsFrom);
@@ -64,16 +72,26 @@ abstract contract Clock is Once {
     }
 
     /// @notice Buys all of a lot. This contract has to be allowed to take the money.
+    /// @param atLeast Fails if there is less than that in it: somebody else can have bought the lot that one has seen, and what is up now
+    /// can be a smaller one for the same price.
     /// @param most Fails if it costs more than that.
     /// @param data If there is any, the buyer gets the goods, is called with it, and pays only after that.
-    function buy(uint256 what, uint256 most, address to, bytes calldata data) external once returns (uint256 price) {
+    function buy(uint256 what, uint256 atLeast, uint256 most, address to, bytes calldata data)
+        external
+        once
+        returns (uint256 price)
+    {
         price = priceOf(what);
         if (price == 0) revert NothingToBuy();
         if (price > most) revert CostsMore(price);
-        uint256 amount = lots[what].amount;
+        (uint256 amount, uint256 start) = (lots[what].amount, lots[what].start);
+        if (amount < atLeast) revert HoldsLess(amount);
         delete lots[what];
         address goods = _goodsOf(what);
-        if (price >= COUNTS_FROM) _learn(goods, amount, price);
+        if (price >= COUNTS_FROM) {
+            uint256 counts = 3 * start / (2 * ABOVE);
+            _learn(goods, amount, start == TOP || price < counts ? price : counts);
+        }
         require(_move(what, to, amount));
         if (data.length != 0) ITakesGoods(msg.sender).onGoods(what, goods, amount, price, data);
         _paid(what, amount, price);
@@ -82,25 +100,40 @@ abstract contract Clock is Once {
 
     /// @dev So much of something is worth that much right now: somebody has just paid it, or somebody who should know says so.
     function _learn(address goods, uint256 amount, uint256 price) internal {
-        lastSale[goods] = Sale(uint128(amount), uint96(price), uint32(block.timestamp));
+        lastSale[goods] = Sale(uint120(amount), uint96(price), uint40(block.timestamp));
+    }
+
+    /// @dev Whether it is known what something goes for.
+    function _counts(address goods) internal view returns (bool) {
+        Sale memory last = lastSale[goods];
+        return last.amount != 0 && block.timestamp - last.at < COUNTS_FOR;
     }
 
     /// @dev Puts up all that there is of something. What comes in while a lot is up waits for the next time, so nobody can add to
-    /// one that has become cheap. Only if at least as much again has come in, everything goes up together and starts over.
+    /// one that has become cheap. Only if at least as much again has come in, everything goes up together and starts over. A lot that
+    /// nobody can buy, for example because the stock is halted, comes down before it gets cheaper, and goes up again after that.
     function _putUp(uint256 what, uint256 amount) internal {
         Lot memory lot = lots[what];
         bool open = lot.amount != 0 && block.timestamp - lot.since < OPEN;
-        if (amount == 0 || (open && amount >= lot.amount && amount < 2 * uint256(lot.amount))) return;
-        if (!_canMove(what, amount)) return; // nobody could buy it, so its price must not fall
+        if (amount == 0) return;
+        if (gasleft() < GAS_TO_MOVE) revert NeedsMoreGas();
+        if (!_canMove(what, amount)) {
+            if (open) {
+                delete lots[what];
+                emit TakenDown(what);
+            }
+            return;
+        }
+        if (open && amount >= lot.amount && amount < 2 * uint256(lot.amount)) return;
         uint256 start = open || lot.amount == 0 || lot.start == TOP ? _startOf(_goodsOf(what), amount) : TOP;
-        lots[what] = Lot(uint128(amount), uint96(start), uint32(block.timestamp));
+        lots[what] = Lot(uint120(amount), uint96(start), uint40(block.timestamp));
         emit PutUp(what, amount, start);
     }
 
     /// @dev Four times what it would be at the price of the last sale, or the very top if there is none that counts.
     function _startOf(address goods, uint256 amount) private view returns (uint256 start) {
+        if (!_counts(goods)) return TOP;
         Sale memory last = lastSale[goods];
-        if (last.amount == 0 || block.timestamp - last.at >= COUNTS_FOR) return TOP;
         start = ABOVE * last.price * amount / last.amount;
         if (start > TOP) start = TOP;
     }

@@ -89,6 +89,7 @@ abstract contract Shares is Ideas {
         Kind storage kind = kinds[species];
         if (kind.coin == address(0)) revert NoCoinYet();
         try IAgent(kind.agent).collect() {} catch {}
+        try kind.pocket.fetch(IAgent(kind.agent), kind.pair) {} catch {}
         try FORWARD.forward(kind.coin) returns (uint256) {} catch {}
         uint256 amount = Sending.has(kind.pair, address(kind.pocket));
         if (kind.pair != address(HKT)) return _sell(species, amount);

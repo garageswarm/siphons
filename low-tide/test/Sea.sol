@@ -59,7 +59,7 @@ abstract contract Sea is World {
         pads = new StandPads(rail);
         tap = new Tap(IMoney(address(weth)), IBuilders(address(builders)), ITerminals(address(terminals)), address(booth));
         begins = vm.getBlockTimestamp() + 7 days;
-        rounds = new Rounds(keeper, begins, new PaysHolders(), onTheList());
+        rounds = new Rounds(keeper, opening(), new PaysHolders(), onTheList());
         if (keeper != address(0)) {
             address[] memory collections = new address[](2);
             (collections[0], collections[1]) = (wired, another);
@@ -74,8 +74,13 @@ abstract contract Sea is World {
         vm.warp(begins);
     }
 
-    /// What there can be a coin for in the first round. Here that is a bit of everything, and a second round, which begins at the same
-    /// time, has two collections.
+    /// When the first round begins: a week before the tests do, because the second one follows a week later.
+    function opening() internal virtual returns (uint256) {
+        return begins - 7 days;
+    }
+
+    /// What there can be a coin for in the first round. Here that is a bit of everything, and a second round, which begins a week later,
+    /// when the tests do, has two collections.
     function onTheList() internal virtual returns (address[] memory subjects) {
         subjects = new address[](20);
         (subjects[0], subjects[1], subjects[2], subjects[3]) = (address(stockA), address(stockB), address(stockC), address(stockD));

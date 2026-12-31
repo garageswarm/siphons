@@ -22,8 +22,9 @@ abstract contract Ideas is Once, Tide {
     /// @notice Of every `EACH` SIPHON on an idea that comes up so many are burned.
     uint256 public immutable BURNS;
 
-    /// @notice Whether whose idea it is has shown it to everybody. Nobody can do that in somebody else's name.
-    mapping(bytes32 idea => bool) public isPosted;
+    /// @notice What its coin will be on Hookit, down to the last part of the fee, as a hash. It is written down when whoever had the idea
+    /// shows it to everybody, and nothing else can come up for it. Nobody can do that in somebody else's name.
+    mapping(bytes32 idea => bytes32) public termsOf;
     /// @notice How much SIPHON is on an idea. Once it is up that stays as it was, and says what everybody's part is.
     mapping(bytes32 idea => uint256) public on;
     mapping(bytes32 idea => mapping(address who => uint256)) public onBy;
@@ -87,6 +88,11 @@ abstract contract Ideas is Once, Tide {
         amount = kept[id] * amount / on[id] - _hadBack[id][who];
     }
 
+    /// @notice Whether whose idea it is has shown it to everybody.
+    function isPosted(bytes32 id) public view returns (bool) {
+        return termsOf[id] != 0;
+    }
+
     function isUp(bytes32 id) public view returns (bool) {
         return upAt[id] != 0;
     }
@@ -111,7 +117,7 @@ abstract contract Ideas is Once, Tide {
     /// @return added As much of `amount` as was missing.
     function _add(Idea calldata idea, uint256 amount) private returns (bytes32 id, uint256 all, uint256 added) {
         id = idOf(idea);
-        if (!isPosted[id]) _post(id, idea);
+        if (!isPosted(id)) _post(id, idea);
         all = on[id];
         uint256 needed = level(idea.round);
         uint256 missing = needed > all ? needed - all : 0;
@@ -143,8 +149,7 @@ abstract contract Ideas is Once, Tide {
 
     function _post(bytes32 id, Idea calldata idea) private {
         if (idea.author != msg.sender) revert NotYours();
-        _check(idea);
-        isPosted[id] = true;
+        termsOf[id] = _termsOf(idea);
         require(SIPHON.transferFrom(msg.sender, address(this), TO_POST));
         SIPHON.burn(TO_POST);
         emit Posted(id, idea.author, idea.species, idea);
@@ -155,7 +160,7 @@ abstract contract Ideas is Once, Tide {
     }
 
     /// @dev Fails if what the idea is for is not on the list of its round, or if there is something wrong with the recipe.
-    function _check(Idea calldata idea) internal view virtual;
+    function _termsOf(Idea calldata idea) internal view virtual returns (bytes32);
 
     /// @dev Whether a species has its coin already.
     function _hasOne(uint256 species) internal view virtual returns (bool);

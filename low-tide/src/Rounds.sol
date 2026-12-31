@@ -8,7 +8,8 @@ import {IRecipe} from "./interfaces/Recipe.sol";
 /// stocks. Another one can follow: new stocks, vaults, or collections of NFTs. With a list comes a recipe, which says what its coins
 /// do with their own part of the fee.
 ///
-/// Everybody can see a new round for a week before the first coin can come up in it. Adding one is all that the keeper can do. Nobody
+/// Everybody can see a new round for a week before the first coin can come up in it, and there is a week between any two of them, so
+/// that nobody can open many tides at once. Adding one is all that the keeper can do. Nobody
 /// can change a round or take one away, whatever is on one list can never be on another one, and none of this has a say in coins
 /// that are up, in SIPHON on ideas, or in any money. The keeper can hand this over, or give it up for good: then there is never
 /// another round.
@@ -41,7 +42,8 @@ contract Rounds {
 
     function add(IRecipe recipe, address[] memory subjects) external {
         if (msg.sender != keeper) revert NotTheKeeper();
-        _add(recipe, block.timestamp + NOTICE, subjects);
+        uint256 last = _rounds[_rounds.length - 1].begins;
+        _add(recipe, (block.timestamp > last ? block.timestamp : last) + NOTICE, subjects);
     }
 
     /// @param to Whoever keeps it from now on, or nobody.

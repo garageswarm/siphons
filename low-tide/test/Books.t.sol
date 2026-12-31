@@ -111,7 +111,7 @@ contract BooksTest is Sea {
         hkt.mint(trader, price);
         vm.startPrank(trader);
         hkt.approve(address(body), price);
-        body.buy(species, price, trader, "");
+        body.buy(species, 0, price, trader, "");
         vm.stopPrank();
     }
 

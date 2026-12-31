@@ -69,7 +69,7 @@ contract RecipesTest is Sea {
         assertApproxEqRel(stockB.balanceOf(address(tap)), 3e18, 2e14);
         _split(made, 7e18, 5e18, 1e18, 0);
         (,, address pocket,,) = kind(9);
-        (uint128 lot,,) = body.lots(9);
+        (uint120 lot,,) = body.lots(9);
         assertEq(stockB.balanceOf(pocket), lot);
         assertApproxEqRel(uint256(lot), 11e18, 2e14, "and eleven are ours all the same");
     }
@@ -88,7 +88,7 @@ contract RecipesTest is Sea {
     function test_CoinsCanBePairedWithEth() public {
         address made = _traded(idea(9, address(0)), 100 ether);
         _split(made, 0.7 ether, 0.8 ether, 0.1 ether, 0);
-        (uint128 lot,,) = body.lots(9);
+        (uint120 lot,,) = body.lots(9);
         assertApproxEqAbs(lot, 1.1 ether, 1e4);
         later(30 hours);
         uint256 price = body.priceOf(9);
@@ -96,7 +96,7 @@ contract RecipesTest is Sea {
         uint256 before = carol.balance;
         vm.startPrank(bob);
         hkt.approve(address(body), price);
-        body.buy(9, price, carol, "");
+        body.buy(9, 0, price, carol, "");
         vm.stopPrank();
         assertEq(carol.balance - before, lot);
         (uint256 fed,) = brought(9);
@@ -111,7 +111,7 @@ contract RecipesTest is Sea {
         assertEq(collection, wired);
         (,,, address pair,) = kind(9);
         assertEq(pair, address(0));
-        (uint128 lot,,) = body.lots(9);
+        (uint120 lot,,) = body.lots(9);
         assertApproxEqAbs(lot, 1.1 ether, 1e4, "our part is the same");
         _staysDown(buyer(10, another), abi.encodeWithSelector(StandRail.CollectionNotListed.selector, another));
     }
@@ -146,7 +146,7 @@ contract RecipesTest is Sea {
             vm.prank(keeper);
             rounds.add(bad[i], _one(vaults[i]));
         }
-        later(7 days);
+        later(bad.length * 7 days);
         for (uint256 i; i < bad.length; ++i) {
             Idea memory it = idea(9, vaults[i]);
             it.round = 2 + i;
@@ -305,7 +305,7 @@ contract RoundsTest is Sea {
         assertApproxEqAbs(its[2], 8e18, 1e6, "without Quotrons its pool gets more");
         assertEq(MockToken(gold).balanceOf(address(tap)), 0, "Quotrons only gets stocks");
         body.gather(list(9));
-        (uint128 lot,,) = body.lots(9);
+        (uint120 lot,,) = body.lots(9);
         assertApproxEqRel(uint256(lot), 11e18, 1e14, "Siphons get as much as from any other coin");
         trade(made, 1_000e18);
         uint256[5] memory now_ = rail.elsewhere(made);

@@ -8,6 +8,11 @@ import {Tide} from "../src/parts/Tide.sol";
 import {Sea} from "./Sea.sol";
 
 contract TideTest is Sea {
+    /// Here nothing has begun yet.
+    function opening() internal view override returns (uint256) {
+        return begins;
+    }
+
     function test_TheFirstOneNeverGetsCheaper() public {
         assertEq(body.level(0), 50e18);
         later(7 days);
@@ -256,6 +261,11 @@ contract NumbersTest is Sea {
 
 /// If the first one may get cheaper too: after a quiet week it sinks like all the others, but never under 51.
 contract FirstSinksTest is Sea {
+    /// Here nothing has begun yet.
+    function opening() internal view override returns (uint256) {
+        return begins;
+    }
+
     function each() internal pure override returns (uint256) {
         return 151e18;
     }

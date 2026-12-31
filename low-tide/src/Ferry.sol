@@ -31,7 +31,7 @@ contract Ferry is ITakesGoods {
     /// @param way How to get from what is on sale to the money.
     /// @param atLeast What has to be left over.
     function carry(uint256 what, Leg[] calldata way, uint256 atLeast) external returns (uint256 left) {
-        FROM.buy(what, type(uint256).max, address(this), abi.encode(way));
+        FROM.buy(what, 0, type(uint256).max, address(this), abi.encode(way));
         left = MONEY.balanceOf(address(this));
         if (left < atLeast) revert NotWorthIt(left);
         require(MONEY.transfer(msg.sender, left));

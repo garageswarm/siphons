@@ -63,7 +63,7 @@ contract RecordTest is Sea {
     }
 
     function _prices(string memory what) private {
-        (,, uint32 since) = body.lots(9);
+        (,, uint40 since) = body.lots(9);
         uint256[7] memory passed = [uint256(0), 30 minutes, 7 hours, 12 hours, 24 hours, 35 hours, 36 hours];
         for (uint256 i; i < passed.length; ++i) {
             vm.warp(since + passed[i]);
@@ -75,12 +75,12 @@ contract RecordTest is Sea {
     function _sell() private {
         later(16 hours);
         uint256 price = body.priceOf(9);
-        (uint128 amount,,) = body.lots(9);
+        (uint120 amount,,) = body.lots(9);
         _write("sold", amount, price);
         hkt.mint(bob, price);
         vm.startPrank(bob);
         hkt.approve(address(body), price);
-        body.buy(9, price, bob, "");
+        body.buy(9, 0, price, bob, "");
         vm.stopPrank();
     }
 

@@ -32,9 +32,14 @@ contract StandStock {
     mapping(address => mapping(address => uint256)) public allowance;
     uint256 public totalSupply;
     bool public isPaused;
+    mapping(address => bool) public isFrozen;
 
     function setPause(bool is_) external {
         isPaused = is_;
+    }
+
+    function freeze(address who, bool is_) external {
+        isFrozen[who] = is_;
     }
 
     function mint(address to, uint256 amount) external {
@@ -47,7 +52,7 @@ contract StandStock {
         return true;
     }
 
-    function transfer(address to, uint256 amount) external returns (bool) {
+    function transfer(address to, uint256 amount) external virtual returns (bool) {
         return _move(msg.sender, to, amount);
     }
 
@@ -56,8 +61,9 @@ contract StandStock {
         return _move(from, to, amount);
     }
 
-    function _move(address from, address to, uint256 amount) private returns (bool) {
+    function _move(address from, address to, uint256 amount) internal returns (bool) {
         require(!isPaused, "WrappedBackedToken: token transfer while paused");
+        require(!isFrozen[from] && !isFrozen[to], "frozen");
         balanceOf[from] -= amount;
         balanceOf[to] += amount;
         return true;
@@ -142,10 +148,19 @@ contract StandForward {
         require(!broken, "broken");
         Route storage r = _routes[token];
         amount = r.funded - r.paid;
-        if (amount == 0) revert NothingToPay();
+        uint256 waits;
+        for (uint256 i; i < r.recipients.length; ++i) waits += owed[token][r.recipients[i]];
+        if (amount + waits == 0) revert NothingToPay();
         r.paid = r.funded;
-        for (uint256 i; i < r.recipients.length; ++i) require(Sending.send(r.quote, r.recipients[i], amount * r.shares[i] / 10_000));
+        for (uint256 i; i < r.recipients.length; ++i) {
+            address to = r.recipients[i];
+            uint256 due = owed[token][to] + amount * r.shares[i] / 10_000;
+            owed[token][to] = Sending.send(r.quote, to, due) ? 0 : due;
+        }
     }
+
+    /// What somebody could not be paid stays theirs, and holds nobody else up.
+    mapping(address token => mapping(address to => uint256)) public owed;
 
     function setRecipients(address token, address[] calldata recipients, uint16[] calldata shares) external {
         Route storage r = _routes[token];
@@ -404,6 +419,9 @@ contract StandPads {
     error InvalidPayees();
     error InvalidQuotes();
     error OutOfBounds(bytes32 rule);
+    error Reentrant();
+
+    bool private _entered;
 
     constructor(StandRail rail) {
         factory = rail;
@@ -448,6 +466,8 @@ contract StandPads {
         uint256,
         bytes calldata
     ) external payable returns (address agent, uint256 launchId, address token, bytes32 poolId) {
+        if (_entered) revert Reentrant();
+        _entered = true;
         ILaunchpads.Rules memory r = _rules[id];
         if (operatorOf[id] == address(0)) revert UnknownLaunchpad();
         if (r.paused) revert LaunchpadPaused();
@@ -472,6 +492,7 @@ contract StandPads {
         fresh.initialize(msg.sender, wallet, r.shareBps, _payees[id]);
         (launchId, token, poolId) = fresh.launch{value: msg.value}(p, o);
         agent = agentOf[token] = address(fresh);
+        _entered = false;
     }
 
     function pausedOf(uint256 id) external view returns (bool) {
@@ -535,16 +556,36 @@ contract StandAgent {
 
     function collect() external {
         try factory.ESCROW().claim(address(quote)) {} catch {}
-        uint256 amount = Sending.has(address(quote), address(this));
+        uint256 amount = Sending.has(address(quote), address(this)) - totalParked;
         if (amount == 0) return;
         uint256 pad = amount * shareBps / 10_000;
         uint256 left = pad;
         for (uint256 j; j < _payees.length; ++j) {
             uint256 part = j + 1 == _payees.length ? left : pad * _payees[j].bps / 10_000;
             left -= part;
-            if (part != 0) require(Sending.send(address(quote), _payees[j].to, part));
+            if (part != 0) _sendOrPark(_payees[j].to, part);
         }
-        require(Sending.send(address(quote), wallet, amount - pad));
+        _sendOrPark(wallet, amount - pad);
+    }
+
+    mapping(address to => mapping(address currency => uint256)) public parked;
+    uint256 public totalParked;
+
+    error NothingParked();
+
+    /// Whoever cannot be paid does not hold the others up, and has to fetch it later.
+    function _sendOrPark(address to, uint256 amount) private {
+        if (Sending.send(address(quote), to, amount)) return;
+        parked[to][address(quote)] += amount;
+        totalParked += amount;
+    }
+
+    function withdrawParked(address currency, address to) external {
+        uint256 amount = parked[msg.sender][currency];
+        if (amount == 0) revert NothingParked();
+        parked[msg.sender][currency] = 0;
+        totalParked -= amount;
+        require(Sending.send(currency, to, amount));
     }
 
     function setWallet(address wallet_) external {

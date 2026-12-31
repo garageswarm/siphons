@@ -24,7 +24,7 @@ contract Sneak is ITakesGoods {
 
     function go(uint256 species, bytes calldata what) external {
         _what = what;
-        _body.buy(species, type(uint256).max, address(this), "x");
+        _body.buy(species, 0, type(uint256).max, address(this), "x");
     }
 
     function onGoods(uint256, address, uint256, uint256 price, bytes calldata) external {
@@ -71,7 +71,7 @@ contract CheatsTest is Sea {
         bytes[6] memory what = [
             abi.encodeCall(body.gather, (list(9))),
             abi.encodeCall(body.claim, (alice, list(9))),
-            abi.encodeCall(body.buy, (9, type(uint256).max, bob, "")),
+            abi.encodeCall(body.buy, (9, 0, type(uint256).max, bob, "")),
             abi.encodeCall(body.takeBack, (bytes32(0), 1)),
             abi.encodeCall(body.move, (bytes32(0), next, 1)),
             abi.encodeCall(body.passOn, ())

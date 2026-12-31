@@ -193,7 +193,7 @@ contract LifeTest is Sea {
     function _sales() private {
         uint256 now_ = vm.getBlockTimestamp();
         for (uint256 i; i < _awake.length; ++i) {
-            (uint128 amount, uint96 start, uint32 since) = body.lots(_awake[i]);
+            (uint120 amount, uint96 start, uint40 since) = body.lots(_awake[i]);
             if (amount == 0) continue;
             uint256 worth = uint256(amount) * _usd[_stock[_awake[i]]] / HKT_USD * 995 / 1000;
             if (worth < 1e16) continue;
@@ -206,7 +206,7 @@ contract LifeTest is Sea {
             hkt.mint(trader, price);
             vm.startPrank(trader);
             hkt.approve(address(body), price);
-            body.buy(_awake[i], price, trader, "");
+            body.buy(_awake[i], 0, price, trader, "");
             vm.stopPrank();
             (_sold, _worth) = (_sold + price, _worth + worth);
         }

@@ -99,6 +99,8 @@ interface IRail {
 interface IAgent {
     /// Sends everybody their part. Anyone can ask for that.
     function collect() external;
+    /// Whoever could not be paid gets it from the agent later. Only they can ask for that.
+    function withdrawParked(address currency, address to) external;
 }
 
 /// Sends a fixed part of a coin's trading fees to the addresses chosen at launch. Anyone can ask it to.

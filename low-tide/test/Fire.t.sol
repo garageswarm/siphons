@@ -30,7 +30,7 @@ contract StandPool {
 /// Takes the HKT and then does something else than paying.
 contract Thief is ITakesGoods {
     function go(Clock from) external {
-        from.buy(0, type(uint256).max, address(this), "x");
+        from.buy(0, 0, type(uint256).max, address(this), "x");
     }
 
     function onGoods(uint256, address, uint256, uint256, bytes calldata) external {}
@@ -108,7 +108,7 @@ contract FireTest is Sea {
         assertEq(fire.priceOf(0), 0);
         vm.expectRevert(Clock.NothingToBuy.selector);
         vm.prank(bob);
-        fire.buy(0, type(uint256).max, bob, "");
+        fire.buy(0, 0, type(uint256).max, bob, "");
         fire.putUp();
         assertEq(fire.priceOf(0), 10_000e18, "it starts over");
         assertEq(hkt.balanceOf(address(fire)), 1_000e18);
@@ -124,7 +124,7 @@ contract FireTest is Sea {
         coin.transfer(who, price);
         vm.startPrank(who);
         coin.approve(address(fire), price);
-        fire.buy(0, price, who, "");
+        fire.buy(0, 0, price, who, "");
         vm.stopPrank();
     }
 }

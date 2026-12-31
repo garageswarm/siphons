@@ -52,6 +52,7 @@ contract LowTide is Stall, Pad {
     );
 
     error TooDeep(uint256 missing);
+    error NotAsPosted();
 
     constructor(Ink memory ink, Rounds rounds, address tap, address fire, Terms memory terms, string memory card)
         payable
@@ -69,6 +70,7 @@ contract LowTide is Stall, Pad {
     function surface(Idea calldata idea, uint256 amount) external payable once returns (address coin) {
         if (block.timestamp < _begins(idea.round)) revert NotYet();
         (bytes32 id, uint256 all) = _put(idea, amount);
+        if (_termsOf(idea) != termsOf[id]) revert NotAsPosted();
         uint256 needed = level(idea.round);
         if (all < needed) revert TooDeep(needed - all);
         uint256 number = _rise(idea.round, all);
@@ -87,15 +89,18 @@ contract LowTide is Stall, Pad {
     }
 
     /// @dev Hookit knows what a pair and HKT are worth. With that the first lot of a coin, which is often its largest, goes up for four
-    /// times what it is worth and falls slowly. If Hookit has no fresh price of HKT it falls from the very top, and fast.
+    /// times what it is worth and falls slowly. If Hookit has no fresh price of HKT it falls from the very top, and fast. What somebody
+    /// has really paid for the same pair within a week counts more than that.
     function _ask(address pair) private {
+        if (_counts(pair)) return;
         try RAIL.mcapQuoteFor(address(HKT)) returns (uint256 price) {
             _learn(pair, RAIL.mcapQuoteFor(pair), price);
         } catch {}
     }
 
-    function _check(Idea calldata idea) internal view override {
-        _terms(idea, _recipeFor(idea).pairOf(idea.subject), address(0), 0);
+    function _termsOf(Idea calldata idea) internal view override returns (bytes32) {
+        address pair = _recipeFor(idea).pairOf(idea.subject);
+        return keccak256(abi.encode(pair, _terms(idea, pair, address(0), 0)));
     }
 
     function _begins(uint256 round) internal view override returns (uint256) {

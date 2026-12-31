@@ -301,7 +301,7 @@ contract BackTest is Sea {
         hkt.mint(carol, price);
         vm.startPrank(carol);
         hkt.approve(address(body), price);
-        body.buy(9, price, carol, "");
+        body.buy(9, 0, price, carol, "");
         vm.stopPrank();
         later(10 days);
         assertGt(body.dueTo(9, alice), 0);
