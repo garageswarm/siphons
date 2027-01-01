@@ -17,12 +17,12 @@ jobs:
       - name: Write down what is new, five times
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          git config user.name robot && git config user.email robot@users.noreply.github.com
+          git config user.name 'github-actions[bot]' && git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for turn in 1 2 3 4 5; do
             node low-tide/robot.mjs low-tide/places.json site/low-tide || true
             git add site/low-tide/history.json site/low-tide/cards
             if ! git diff --cached --quiet; then
-              git commit -qm "Low tide: what is new" && git pull -q --rebase && git push -q && gh workflow run pages.yml
+              git commit -qm "Low Tide, updated by itself: the newest from the water" && git pull -q --rebase && git push -q && gh workflow run pages.yml
             fi
             [ "$turn" = 5 ] || sleep 45
           done
@@ -36,7 +36,7 @@ jobs:
         run: |
           [ -s /tmp/status/status.json ] || exit 0
           cd /tmp/status && rm -rf .git && git init -q -b status && git add status.json
-          git -c user.name=robot -c user.email=robot@users.noreply.github.com commit -qm "How low tide is doing"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "How low tide is doing"
           git push -q -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" status
       - name: Go on right away in the first week, because GitHub's own clock is often late
         if: always() && github.ref == 'refs/heads/main'
