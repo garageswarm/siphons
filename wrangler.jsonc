@@ -1,0 +1,6 @@
+// Where siphons.ink lives: the folder site, exactly as it is. Nothing is built and no code of ours runs on the server.
+{
+  "name": "siphons",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" }
+}
