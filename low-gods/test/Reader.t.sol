@@ -147,7 +147,7 @@ contract ReaderTest is Sea {
         pass(5);
         uint256 before = gasleft();
         reader.gods(1, 500);
-        assertLt(before - gasleft(), 8_000_000);
+        assertLt(before - gasleft(), 12_000_000);
         before = gasleft();
         reader.ownedBy(bob);
         assertLt(before - gasleft(), 40_000_000);

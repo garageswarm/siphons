@@ -68,10 +68,10 @@ abstract contract Kin is Fate, Purse {
     /// @param many How many at most.
     function rise(uint256 many) external once {
         if (fair == 0) revert NotYet();
-        _gather();
-        _catchUp(many);
         uint256 left = MOST - count;
         if (many > left) many = left;
+        _gather();
+        _catchUp(many);
         while (many != 0) {
             if (_coming == 0) _next();
             uint256 now_ = many < _coming ? many : _coming;
