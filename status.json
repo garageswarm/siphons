@@ -1,0 +1,26 @@
+{
+ "at": "2027-01-02T16:40:29.724Z",
+ "block": 65409615,
+ "level": "good",
+ "alarms": [],
+ "notes": [],
+ "numbers": {
+  "thrownIn": 11,
+  "live": 1,
+  "feeders": 20,
+  "siphonInside": 56.38581981,
+  "burned": 31.860999999999997,
+  "level": 217.329895833,
+  "closest": [
+   "$KRAKENINK 3.0",
+   "$DEEP 1.0",
+   "$INKBABY 0.5"
+  ],
+  "hktShared": 66162.193053112,
+  "withoutPrice": []
+ },
+ "counted": {
+  "upTo": 65409615,
+  "claimed": 0
+ }
+}
