@@ -5,15 +5,16 @@
 [data-page=home], [data-page=home] body { overflow: hidden; }
 
 /* The words lie on the dark, the creatures behind it. */
-.home-say, .home-foot { position: relative; z-index: 2; pointer-events: none; }
+.home-say, .home-foot { position: relative; z-index: 3; pointer-events: none; }
 :is(.home-say, .home-foot) :is(a, button) { pointer-events: auto; }
 .home-say { align-self: center; justify-self: center; display: grid; justify-items: center; gap: clamp(var(--s2), calc(var(--tall) * .019), var(--s5)); padding: 0 var(--gutter) calc(var(--tall) * .02); text-align: center; }
 .home-say h1 { font-size: min(9.6vw, calc(var(--tall) * .18), 164px); line-height: .88; max-width: 6.2em; padding-bottom: .2em; }
-/* The picture of Low Tide, and the way there. */
-.home-say .shore { max-width: none; padding: 0; line-height: 0; font-size: inherit; }
-.shore a { display: block; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 24px 90px #000b; transition: scale .3s; }
-@media (hover: hover) { .shore a:hover { scale: 1.012; } }
-.shore img { display: block; width: auto; height: auto; max-width: min(92vw, 800px); max-height: calc(var(--tall) * .46); }
+/* The name of Low Gods, in the light that they have in the dark, and the way there. */
+.home-say .name-of-gods { max-width: none; padding: 0; line-height: 0; font-size: inherit; }
+.name-of-gods a { display: block; transition: scale .3s; }
+@media (hover: hover) { .name-of-gods a:hover { scale: 1.02; } }
+.name-of-gods svg { display: block; width: min(39vw, calc(var(--tall) * .74)); height: auto; fill: #73fff2; filter: drop-shadow(0 0 7px #73fff299) drop-shadow(0 0 34px #73fff266); }
+.name-of-gods .whites { fill: #030513; }
 .home-say .lede { max-width: 54ch; }
 /* Whoever has connected a wallet knows all that. */
 .known .home-say .lede { display: none; }
@@ -37,6 +38,14 @@
 .drifts { animation: drift 8s ease-in-out var(--late, 0s) infinite alternate; }
 @keyframes drift { from { transform: translateY(-1.6%) rotate(-1.2deg); } to { transform: translateY(1.6%) rotate(1.2deg); } }
 
+/* The gods (js/views/gods.js) stand in front of the dark, because they have a light of their own there. Whoever the lamp finds turns it off at once. */
+.deep.gods { z-index: 2; }
+.god { display: block; position: relative; aspect-ratio: 1; }
+.god i { position: absolute; inset: 0; background: calc(var(--i) * 100% / 13) 0 / 1400% 300%; image-rendering: pixelated; }
+.god i:nth-child(2) { background-position-y: 50%; }
+.god i:nth-child(3) { background-position-y: 100%; filter: drop-shadow(0 0 5px var(--shines)) drop-shadow(0 0 18px var(--shines)); }
+.swimmer:not(.lit) .god i:first-child, .swimmer.lit .god i:not(:first-child) { visibility: hidden; }
+
 /* ---- the last ones that came up, and the links that everybody looks for first */
 .home-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s8); align-items: center; padding: 0 var(--gutter) var(--s5); min-height: 86px; }
 .latest { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s4); }
@@ -58,6 +67,7 @@
   .deep { position: relative; order: -1; }
   .swimmer { left: calc(var(--tx) * 1% - var(--tw) * var(--u) / 2); top: calc(var(--ty) * 1% - var(--tw) * var(--u) / 2); width: calc(var(--tw) * var(--u)); }
   .wide-only { display: none; }
+  .name-of-gods svg { width: min(84vw, 640px); }
   .home-say { padding-bottom: var(--s4); }
   .home-say h1 { font-size: min(15.6vw, calc(var(--tall) * .1), 132px); }
   .home-foot { grid-template-columns: minmax(0, 1fr); align-content: end; padding-bottom: var(--s3); min-height: 130px; }
@@ -67,8 +77,6 @@
 @media (max-width: 700px) {
   .home-say { justify-self: stretch; gap: var(--s2); padding-bottom: var(--s2); }
   .home-say h1 { font-size: min(15.6vw, calc(var(--tall) * .083)); }
-  .shore a { border-radius: 22px; }
-  .shore img { max-width: 100%; max-height: calc(var(--tall) * .3); }
   .home-say .acts > :nth-child(3) { display: none; }
   .home-say .lede { font-size: min(16px, 4.1vw); line-height: 1.36; }
   .home-say .acts { align-self: stretch; justify-self: stretch; flex-wrap: nowrap; margin-top: var(--s1); }

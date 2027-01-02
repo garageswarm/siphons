@@ -15,15 +15,16 @@ const DAY = [6, 19]; // the hours of it, where the visitor is
 const TIGHT = [30, 70]; // whoever stands between these is so close to the words that a low window has no room for both
 const HIGH = matchMedia('(max-aspect-ratio: 27/20)'); // the others. css/home.css asks the same
 
-/** tide: where it says who is up right now. onPick(kind): somebody wants to see one up close. lamp: see js/ui/lamp.js. */
-export function createHome(box, tide, { lamp, onPick }) {
+/** tide: where it says who is up right now. onPick(kind): somebody wants to see one up close. lamp: see js/ui/lamp.js.
+    guest(i): who is at a place for a while instead of its creature, { name, node, pick }, see js/views/gods.js. */
+export function createHome(box, tide, { lamp, onPick, guest }) {
   const hour = new Date().getHours(), night = hour < DAY[0] || hour >= DAY[1];
   tide.textContent = night ? 'Night where you are. The deep ones have come up.' : 'Day where you are. The deep ones come up after dark.';
+  const creature = name => { const { i: kind } = SPECIES.find(species => species.name === name); return { name, node: el('img', { class: 'drifts', src: face(kind), alt: '', draggable: 'false' }), pick: () => onPick(kind) }; };
   const nodes = AROUND.map(([byDay, atNight, [x, y, w], [tx, ty, tw] = []], i) => {
-    const name = night ? atNight : byDay;
-    const { i: kind } = SPECIES.find(species => species.name === name);
-    return el('button', { class: 'swimmer' + (tw ? '' : ' wide-only') + (x > TIGHT[0] && x < TIGHT[1] ? ' tight' : ''), 'aria-label': name, onclick: () => onPick(kind), style: `--x:${x};--y:${y};--w:${w};--tx:${tx};--ty:${ty};--tw:${tw};--late:${(-i * 1.7).toFixed(1)}s;--near:${(w / 24).toFixed(2)}` },
-      el('span', { class: 'sways' }, el('img', { class: 'drifts', src: face(kind), alt: '', draggable: 'false' })));
+    const { name, node, pick } = guest ? guest(i) : creature(night ? atNight : byDay);
+    return el('button', { class: 'swimmer' + (tw ? '' : ' wide-only') + (x > TIGHT[0] && x < TIGHT[1] ? ' tight' : ''), 'aria-label': name, onclick: pick, style: `--x:${x};--y:${y};--w:${w};--tx:${tx};--ty:${ty};--tw:${tw};--late:${(-i * 1.7).toFixed(1)}s;--near:${(w / 24).toFixed(2)}` },
+      el('span', { class: 'sways' }, node));
   });
   box.append(...nodes);
   lamp.watch(nodes);

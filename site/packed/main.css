@@ -1264,8 +1264,16 @@ body:has(dialog[open]) #toast.up {
     display: none;
   }
 }
-@media (max-width: 1500px) {
+@media (max-width: 1600px) {
   .ways a[href="#write"] {
+    display: none;
+  }
+  .ways a {
+    padding: 0 var(--s2);
+  }
+}
+@media (max-width: 1500px) {
+  .ways a span {
     display: none;
   }
 }
@@ -1276,9 +1284,6 @@ body:has(dialog[open]) #toast.up {
   .brand-name {
     width: 100px;
     height: 31px;
-  }
-  .ways a span {
-    display: none;
   }
 }
 @media (max-width: 1100px) {
@@ -1592,7 +1597,7 @@ body:has(dialog[open]) #toast.up {
 .home-say,
 .home-foot {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
 }
 :is(.home-say, .home-foot) :is(a, button) {
@@ -1613,30 +1618,30 @@ body:has(dialog[open]) #toast.up {
   max-width: 6.2em;
   padding-bottom: .2em;
 }
-.home-say .shore {
+.home-say .name-of-gods {
   max-width: none;
   padding: 0;
   line-height: 0;
   font-size: inherit;
 }
-.shore a {
+.name-of-gods a {
   display: block;
-  border-radius: 28px;
-  overflow: hidden;
-  box-shadow: 0 0 0 1px var(--line), 0 24px 90px #000b;
   transition: scale .3s;
 }
 @media (hover: hover) {
-  .shore a:hover {
-    scale: 1.012;
+  .name-of-gods a:hover {
+    scale: 1.02;
   }
 }
-.shore img {
+.name-of-gods svg {
   display: block;
-  width: auto;
+  width: min(39vw, calc(var(--tall) * .74));
   height: auto;
-  max-width: min(92vw, 800px);
-  max-height: calc(var(--tall) * .46);
+  fill: #73fff2;
+  filter: drop-shadow(0 0 7px #73fff299) drop-shadow(0 0 34px #73fff266);
+}
+.name-of-gods .whites {
+  fill: #030513;
 }
 .home-say .lede {
   max-width: 54ch;
@@ -1719,6 +1724,31 @@ body:has(dialog[open]) #toast.up {
   to {
     transform: translateY(1.6%) rotate(1.2deg);
   }
+}
+.deep.gods {
+  z-index: 2;
+}
+.god {
+  display: block;
+  position: relative;
+  aspect-ratio: 1;
+}
+.god i {
+  position: absolute;
+  inset: 0;
+  background: calc(var(--i) * 100% / 13) 0 / 1400% 300%;
+  image-rendering: pixelated;
+}
+.god i:nth-child(2) {
+  background-position-y: 50%;
+}
+.god i:nth-child(3) {
+  background-position-y: 100%;
+  filter: drop-shadow(0 0 5px var(--shines)) drop-shadow(0 0 18px var(--shines));
+}
+.swimmer:not(.lit) .god i:first-child,
+.swimmer.lit .god i:not(:first-child) {
+  visibility: hidden;
 }
 .home-foot {
   display: grid;
@@ -1807,6 +1837,9 @@ body:has(dialog[open]) #toast.up {
   .wide-only {
     display: none;
   }
+  .name-of-gods svg {
+    width: min(84vw, 640px);
+  }
   .home-say {
     padding-bottom: var(--s4);
   }
@@ -1831,13 +1864,6 @@ body:has(dialog[open]) #toast.up {
   }
   .home-say h1 {
     font-size: min(15.6vw, calc(var(--tall) * .083));
-  }
-  .shore a {
-    border-radius: 22px;
-  }
-  .shore img {
-    max-width: 100%;
-    max-height: calc(var(--tall) * .3);
   }
   .home-say .acts > :nth-child(3) {
     display: none;

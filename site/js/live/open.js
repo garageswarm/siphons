@@ -37,7 +37,7 @@ export async function openLive({ ink, coin, siphons, table, sea, show, toast, co
   }
   return {
     world, deeds, share,
-    start: () => firstSteps(coin.token),
+    start: () => firstSteps(),
     ways: state => ways(state, { deeds, connect, hookit }),
     collect: state => collecting(state, deeds),
     yours: state => yours(state, { deeds, connect }),

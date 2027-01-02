@@ -1171,7 +1171,7 @@ var EXAMPLES = "0x" + "151".repeat(21) + "0";
 function openBefore({ ink: { wallet, purse }, table: table3, connect: connect2 }) {
   const changed = signal();
   let has = null;
-  const look = () => describe({
+  const look2 = () => describe({
     early: true,
     numbers: [],
     rankOf: table3.rankOf,
@@ -1188,16 +1188,16 @@ function openBefore({ ink: { wallet, purse }, table: table3, connect: connect2 }
   });
   wallet.changed.on(async (who) => {
     has = null;
-    changed.emit(look());
+    changed.emit(look2());
     const found2 = who && await purse(who).catch(() => null);
     if (found2 && who === wallet.account) {
       has = found2;
-      changed.emit(look());
+      changed.emit(look2());
     }
   });
   wallet.resume();
   return {
-    world: { look, changed },
+    world: { look: look2, changed },
     deeds: {},
     // nobody can do anything until there is a coin, and then the page starts anew
     start: () => [{ label: "Meet all 151", href: "#species" }, { label: "How it works", href: "#how" }],
@@ -1316,8 +1316,8 @@ var parts = (kit) => {
     veil: [[104, -92], [112, -40], [92, 0], [112, 40], [104, 92]]
   };
   const tailfin = (kind, x, y, k = 1, q = 0, stalk = 16) => tr(x, y, swayed(fins([-10, -stalk / k], [-10, stalk / k], TAILS[kind], { fill: tail, dip: kind === "moon" ? 0.02 : 0.1 }), 0, 0, 5, 3.4), q, k);
-  const swimmer = ({ hull, tail: t, back = "", over = "", front = "", eye: look, mouth, crown, mark: m, detail: d, line, points, shine, inset }) => ({
-    plate: back + (t ? tailfin(...t) : "") + (crown ? sigil(...crown) : "") + flesh(hull, { shine }) + (over && inside(over)) + (line ? trim(line, B) : "") + (m ? mark(...m) : "") + front + profile(look, mouth) + (d ? detail(...d) : ""),
+  const swimmer = ({ hull, tail: t, back = "", over = "", front = "", eye: look2, mouth, crown, mark: m, detail: d, line, points, shine, inset }) => ({
+    plate: back + (t ? tailfin(...t) : "") + (crown ? sigil(...crown) : "") + flesh(hull, { shine }) + (over && inside(over)) + (line ? trim(line, B) : "") + (m ? mark(...m) : "") + front + profile(look2, mouth) + (d ? detail(...d) : ""),
     points: points || around(hull, inset)
   });
   const bones = (x, y, n, dx, dy, h) => l(rep(n, (i) => "M" + (x + dx * i) + " " + (y + dy * i) + "q" + round(h * 0.3) + " " + round(h / 2) + " 0 " + h), K, 3.4, 0.55);
@@ -3926,7 +3926,7 @@ function createBoard(page, { world: world2, table: table3, none, connect: connec
     near2 = isIntersecting;
     draw2();
   }).observe(page);
-  async function look() {
+  async function look2() {
     if (!near2 || busy || !state || document.hidden || performance.now() - asked < (holds === state.numbers.join() ? AGAIN : SOON)) return;
     busy = true;
     asked = performance.now();
@@ -3986,7 +3986,7 @@ function createBoard(page, { world: world2, table: table3, none, connect: connec
   function draw2(next = state) {
     state = next;
     if (near2 && state) show2();
-    look();
+    look2();
   }
   return { draw: draw2 };
 }
@@ -4938,7 +4938,7 @@ var SPARE2 = 0.25;
 var DUST = 2e-9;
 var AT_ONCE2 = 200;
 async function createLive({ ink: ink2, coin, siphons, table: table3, say, extra: extra2 = () => ({}) }) {
-  const { wallet } = ink2, dives = createDives({ siphons }), changed = signal(), earned = createEarned({ coin, siphons, told: () => changed.emit(look()) });
+  const { wallet } = ink2, dives = createDives({ siphons }), changed = signal(), earned = createEarned({ coin, siphons, told: () => changed.emit(look2()) });
   let missed = 0, busy = false, ticket = 0;
   let now = null, sea2 = null, purse = null;
   async function see() {
@@ -4954,10 +4954,10 @@ async function createLive({ ink: ink2, coin, siphons, table: table3, say, extra:
       if (mine !== ticket) return;
       missed++;
     }
-    changed.emit(look());
+    changed.emit(look2());
   }
   const fromPots = () => purse?.waiting >= LEAST2 ? purse.waiting : 0, fromHookit = () => purse?.owed >= LEAST2 ? purse.owed : 0;
-  function look() {
+  function look2() {
     const numbers = purse?.numbers || [], account = wallet.account, rising = purse?.rising || 0;
     return describe({
       ...sea2,
@@ -4982,13 +4982,13 @@ async function createLive({ ink: ink2, coin, siphons, table: table3, say, extra:
   function turnOver() {
     purse = null;
     dives.leave();
-    changed.emit(look());
+    changed.emit(look2());
     beat.now();
   }
   async function move(job) {
     if (busy) return null;
     busy = true;
-    changed.emit(look());
+    changed.emit(look2());
     let result = null;
     try {
       result = await job(wallet.account);
@@ -5027,7 +5027,7 @@ async function createLive({ ink: ink2, coin, siphons, table: table3, say, extra:
   if (wallet.account !== first) turnOver();
   return {
     changed,
-    look,
+    look: look2,
     see,
     coin,
     siphons,
@@ -5048,7 +5048,7 @@ async function createLive({ ink: ink2, coin, siphons, table: table3, say, extra:
     reroll: (back) => move(async (who) => {
       const missing = () => 1 - back.length * (1 - sea2.toll) - purse.change;
       if (missing() > DUST && !await topUp(who, missing())) return null;
-      return goDown(who, siphons.reroll(back, othersFor(back.length, look())), { back });
+      return goDown(who, siphons.reroll(back, othersFor(back.length, look2())), { back });
     }),
     restyle: (number) => move(async (who) => {
       if (purse.change < sea2.toll && !await topUp(who, sea2.toll - purse.change)) return null;
@@ -5092,7 +5092,7 @@ async function createLive({ ink: ink2, coin, siphons, table: table3, say, extra:
       const transaction = await dives.callOff(who);
       return transaction && await sign(transaction, "It has probably come by itself.") ? true : null;
     }),
-    ...extra2({ rpc: ink2.rpc, coin, siphons, say, look, move, sign, goDown })
+    ...extra2({ rpc: ink2.rpc, coin, siphons, say, look: look2, move, sign, goDown })
   };
 }
 
@@ -5185,7 +5185,7 @@ function guide(state, { deeds: deeds3, hookit, connect: connect2, leave, share: 
 }
 
 // js/live/start.js
-var firstSteps = (token) => [{ label: "Go to low tide", href: "low-tide/" }, { label: longer("Convert coins", " to creatures"), href: "#convert" }, { label: "Buy on Hookit", href: coinUrl(token) }];
+var firstSteps = () => [{ label: "Call a god", href: "low-gods/" }, { label: "Go to low tide", href: "low-tide/" }, { label: longer("Convert coins", " to creatures"), href: "#convert" }];
 
 // js/live/open.js
 async function openLive({ ink: ink2, coin, siphons, table: table3, sea: sea2, show: show2, toast: toast2, connect: connect2, pick, letGo: letGo2 }) {
@@ -5206,7 +5206,7 @@ async function openLive({ ink: ink2, coin, siphons, table: table3, sea: sea2, sh
     world: world2,
     deeds: deeds3,
     share: share3,
-    start: () => firstSteps(coin.token),
+    start: () => firstSteps(),
     ways: (state) => ways(state, { deeds: deeds3, connect: connect2, hookit }),
     collect: (state) => collecting(state, deeds3),
     yours: (state) => yours(state, { deeds: deeds3, connect: connect2 }),
@@ -5310,8 +5310,8 @@ function family(species, any) {
   const rows = Array.from({ length: n }, (_, i) => Object.fromEntries([["species", name], ...TRAITS.map((key, k) => [key, key === "glints" ? +decks[k][i] : decks[k][i]])]));
   for (let round = 0; ; round++) {
     const looks = /* @__PURE__ */ new Set(), bad = rows.filter((row) => {
-      const look = lookOf(row), again = looks.has(look);
-      looks.add(look);
+      const look2 = lookOf(row), again = looks.has(look2);
+      looks.add(look2);
       return again || wrong(row);
     });
     if (!bad.length) return rows;
@@ -5769,15 +5769,15 @@ function createTall() {
   const line = el("i", { class: "end-of-window", "aria-hidden": "true" });
   let last = 0;
   document.documentElement.append(line);
-  const look = () => {
+  const look2 = () => {
     const seen = Math.round(line.getBoundingClientRect().bottom);
     if (!seen || seen === last || document.hidden) return;
     last = seen;
     document.documentElement.style.setProperty("--seen", seen + "px");
   };
-  look();
-  setInterval(look, AGAIN3);
-  addEventListener("resize", look);
+  look2();
+  setInterval(look2, AGAIN3);
+  addEventListener("resize", look2);
 }
 
 // js/ui/toast.js
@@ -6191,7 +6191,7 @@ function createCollection(page, { pages: pages2, world: world2, table: table3, o
       toast2("That is not an address. It starts with 0x and has 42 characters.");
     }
   }
-  async function look() {
+  async function look2() {
     if (asked && performance.now() - asked < AGAIN4) return;
     asked = performance.now();
     const who = whose;
@@ -6317,7 +6317,7 @@ function createCollection(page, { pages: pages2, world: world2, table: table3, o
     if (picked) sayPicking(state);
     else say(own, numbers, log);
     hang(numbers, log);
-    if (!own) look();
+    if (!own) look2();
   }
   pages2.turned.on(turn2);
   turn2(pages2.now());
@@ -6484,6 +6484,13 @@ function createFront(when, acts, { live: live2, start }) {
   };
 }
 
+// js/views/gods.js
+var GLOWS = ["#73fff2", "#a6ff91", "#83f7ff", "#ff779e", "#ff779e", "#ff7857", "#f7a6ff", "#73fff2", "#fff58d", "#ff7857", "#8ceaff", "#83f7ff", "#fff58d", "#a6ff91"];
+var look = () => el("i", { style: "background-image: url(low-gods/around.png)" });
+var god = (i) => ({ name: "Low Gods", pick: () => {
+  location.href = "low-gods/";
+}, node: el("span", { class: "god drifts", style: `--i:${i};--shines:${GLOWS[i]}` }, look(), look(), look()) });
+
 // js/views/home.js
 var AROUND = [
   ["Hammerhead", "Gulper Eel", [12, 41, 36], [25, 40, 48]],
@@ -6504,16 +6511,19 @@ var AROUND = [
 var DAY = [6, 19];
 var TIGHT2 = [30, 70];
 var HIGH = matchMedia("(max-aspect-ratio: 27/20)");
-function createHome(box2, tide, { lamp: lamp2, onPick }) {
+function createHome(box2, tide, { lamp: lamp2, onPick, guest }) {
   const hour = (/* @__PURE__ */ new Date()).getHours(), night = hour < DAY[0] || hour >= DAY[1];
   tide.textContent = night ? "Night where you are. The deep ones have come up." : "Day where you are. The deep ones come up after dark.";
-  const nodes = AROUND.map(([byDay, atNight, [x, y, w], [tx, ty, tw] = []], i) => {
-    const name = night ? atNight : byDay;
+  const creature = (name) => {
     const { i: kind } = SPECIES.find((species) => species.name === name);
+    return { name, node: el("img", { class: "drifts", src: face(kind), alt: "", draggable: "false" }), pick: () => onPick(kind) };
+  };
+  const nodes = AROUND.map(([byDay, atNight, [x, y, w], [tx, ty, tw] = []], i) => {
+    const { name, node, pick } = guest ? guest(i) : creature(night ? atNight : byDay);
     return el(
       "button",
-      { class: "swimmer" + (tw ? "" : " wide-only") + (x > TIGHT2[0] && x < TIGHT2[1] ? " tight" : ""), "aria-label": name, onclick: () => onPick(kind), style: `--x:${x};--y:${y};--w:${w};--tx:${tx};--ty:${ty};--tw:${tw};--late:${(-i * 1.7).toFixed(1)}s;--near:${(w / 24).toFixed(2)}` },
-      el("span", { class: "sways" }, el("img", { class: "drifts", src: face(kind), alt: "", draggable: "false" }))
+      { class: "swimmer" + (tw ? "" : " wide-only") + (x > TIGHT2[0] && x < TIGHT2[1] ? " tight" : ""), "aria-label": name, onclick: pick, style: `--x:${x};--y:${y};--w:${w};--tx:${tx};--ty:${ty};--tw:${tw};--late:${(-i * 1.7).toFixed(1)}s;--near:${(w / 24).toFixed(2)}` },
+      el("span", { class: "sways" }, node)
     );
   });
   box2.append(...nodes);
@@ -6627,7 +6637,7 @@ function createReady(section, { wallet, connect: connect2, purse }) {
   const title = el("h2", { tabindex: -1 }, "Be ready on " + new Date(OPENS).toLocaleString("en-US", { weekday: "long" })), list = el("ol", { class: "needs" });
   const go = el("button", { class: "btn main", onclick: async () => {
     await connect2();
-    look();
+    look2();
   } }), save2 = el("a", { class: "btn", href: calendar(), download: "siphons.ics" }, "Add to calendar");
   fill(section, title, el("p", { class: "soft measure" }, "It opens " + moment(new Date(OPENS)) + ", your time. Whoever has these three things by then only has to press one button."), list, el("div", { class: "acts" }, go, save2));
   let has = null;
@@ -6642,12 +6652,12 @@ function createReady(section, { wallet, connect: connect2, purse }) {
     );
     go.textContent = !account ? "Connect and check" : "Check again";
   }
-  async function look() {
+  async function look2() {
     has = wallet.account ? await purse(wallet.account).catch(() => null) : null;
     draw2();
   }
-  wallet.changed.on(look);
-  look();
+  wallet.changed.on(look2);
+  look2();
 }
 
 // js/model/names.js
@@ -7036,7 +7046,7 @@ var addresses = (found2) => showAddresses({ first: $("#ca"), both: $("#ca-both")
 if (COIN) {
   document.documentElement.classList.add("live");
   addresses({ coin: COIN.token, creatures: COIN.creatures });
-  sayFirst($("#when"), $("#try"), firstSteps(COIN.token));
+  sayFirst($("#when"), $("#try"), firstSteps());
 }
 createStrip();
 createTall();
@@ -7047,7 +7057,7 @@ var water = createWater($("#water"));
 var lamp = createLamp();
 var table2 = null;
 var card = null;
-var home = createHome($("#deep"), $("#tide"), { lamp, onPick: (kind) => card?.openKind(kind) });
+var home = createHome($("#deep"), $("#tide"), { lamp, guest: god, onPick: (kind) => card?.openKind(kind) });
 var show = createShow($("#share"), { toast });
 var sea = createSea($("#species"), { row: (number) => table2.row(number), onPick: (kind) => card?.openKind(kind), go: (name) => pages.go(name) });
 var write2 = createWrite({ paper: $("#paper"), text: $("#words"), make: $("#write-picture"), other: $("#write-other"), font: $("#write-font") }, { show, water, toast });

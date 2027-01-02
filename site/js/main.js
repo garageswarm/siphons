@@ -29,6 +29,7 @@ import { createConvert } from './views/convert.js';
 import { createDoor } from './views/door.js';
 import { createExplorer } from './views/explorer.js';
 import { createFront, sayFirst } from './views/front.js';
+import { god } from './views/gods.js';
 import { createHome } from './views/home.js';
 import { createOrigin } from './views/origin.js';
 import { createPots } from './views/pots.js';
@@ -45,7 +46,7 @@ const AT_HOME = calm.matches ? .6 : .9; // how dark it is around the headline, s
 
 $('#late').remove(); // it says that this script did not come
 const addresses = found => showAddresses({ first: $('#ca'), both: $('#ca-both') }, found, { toast });
-if (COIN) { document.documentElement.classList.add('live'); addresses({ coin: COIN.token, creatures: COIN.creatures }); sayFirst($('#when'), $('#try'), firstSteps(COIN.token)); }
+if (COIN) { document.documentElement.classList.add('live'); addresses({ coin: COIN.token, creatures: COIN.creatures }); sayFirst($('#when'), $('#try'), firstSteps()); }
 
 createStrip();
 createTall();
@@ -53,7 +54,7 @@ createShy();
 addEventListener('touchstart', () => {}, { passive: true }); // or an iPhone does not show what is being pressed
 const water = createWater($('#water')), lamp = createLamp();
 let table = null, card = null;
-const home = createHome($('#deep'), $('#tide'), { lamp, onPick: kind => card?.openKind(kind) });
+const home = createHome($('#deep'), $('#tide'), { lamp, guest: god, onPick: kind => card?.openKind(kind) });
 const show = createShow($('#share'), { toast });
 const sea = createSea($('#species'), { row: number => table.row(number), onPick: kind => card?.openKind(kind), go: name => pages.go(name) });
 const write = createWrite({ paper: $('#paper'), text: $('#words'), make: $('#write-picture'), other: $('#write-other'), font: $('#write-font') }, { show, water, toast });
