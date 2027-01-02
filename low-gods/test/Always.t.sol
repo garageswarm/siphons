@@ -4,6 +4,7 @@ pragma solidity 0.8.26;
 import {Test} from "forge-std/Test.sol";
 import {Altar} from "../src/Altar.sol";
 import {LowGods} from "../src/LowGods.sol";
+import {Reader} from "../src/Reader.sol";
 import {Sea, StandCoin, StandHolders} from "./Stand.sol";
 
 /// Four people who do whatever there is to do, in any order and at any time.
@@ -13,6 +14,7 @@ contract Crowd is Test {
     StandCoin private immutable SIPHON;
     StandCoin private immutable HKT;
     StandHolders private immutable HOLDERS;
+    Reader private immutable READER;
     address[4] public people;
 
     uint256 public given; // SIPHON that people have given
@@ -22,7 +24,7 @@ contract Crowd is Test {
     mapping(uint256 god => bytes32) public seen; // what a god looked like when it was first seen
 
     constructor(Altar altar, StandCoin siphon, StandCoin hkt, StandHolders holders) {
-        (ALTAR, GODS, SIPHON, HKT, HOLDERS) = (altar, altar.GODS(), siphon, hkt, holders);
+        (ALTAR, GODS, SIPHON, HKT, HOLDERS, READER) = (altar, altar.GODS(), siphon, hkt, holders, new Reader(altar));
         for (uint256 i; i < 4; ++i) {
             people[i] = makeAddr(string.concat("person ", vm.toString(i)));
             siphon.mint(people[i], 1e30);
@@ -49,6 +51,22 @@ contract Crowd is Test {
         vm.warp(block.timestamp + much);
         vm.roll(block.number + much);
         for (uint256 god = ALTAR.count() > 8 ? ALTAR.count() - 8 : 1; god <= ALTAR.count(); ++god) if (seen[god] == 0 && block.number > 0) seen[god] = ALTAR.seedOf(god);
+    }
+
+    /// Three days go by at once, but not often.
+    function leap(uint256 dice) external {
+        if (dice % 23 != 0 || ALTAR.isOver()) return;
+        vm.warp(ALTAR.OPENS() + 3 days);
+        vm.roll(block.number + 1 days);
+    }
+
+    /// Whoever wants to bring up those that nobody has called: writes down what is missing, counts, and then some at a time.
+    function rise(uint256 many) external {
+        uint256 count = ALTAR.count();
+        if (!ALTAR.isOver() || count == 0 || (ALTAR.fair() == 0 && count == 1_510)) return;
+        if (ALTAR.fair() != 0) return ALTAR.rise(many % (many % 5 == 0 ? 400 : 9));
+        ALTAR.settle(2_000);
+        if (ALTAR.settled() == count) ALTAR.share(READER.fair());
     }
 
     function settle(uint256 many) external {
@@ -108,21 +126,26 @@ contract AlwaysTest is Sea {
         targetContract(address(crowd));
     }
 
-    /// Every SIPHON that somebody has given is in there, and belongs to exactly one god.
+    /// Every SIPHON that somebody has given is in there, and belongs to exactly one god, but for what those bring with them who are about to
+    /// come up.
     function invariant_TheSiphonStays() public view {
         uint256 sum;
-        for (uint256 god = 1; god <= altar.count(); ++god) sum += altar.siphonOf(god);
-        assertEq(sum, crowd.given());
-        assertEq(altar.kept(), sum);
-        assertEq(siphon.balanceOf(address(altar)), sum + crowd.onTop());
         uint256 all;
         for (uint256 god = 1; god <= altar.count(); ++god) {
+            sum += altar.siphonOf(god);
             (uint256 counts,) = altar.partOf(god);
-            bool isOne = god <= altar.settled() && altar.isOne(god);
-            assertEq(counts, isOne ? altar.siphonOf(god) + altar.siphonOf(god) / 2 : altar.siphonOf(god));
             all += counts;
+            if (altar.fair() != 0) continue;
+            uint256 weight = altar.siphonOf(god) * altar.quartersOf(god) / 4;
+            assertEq(counts, god <= altar.settled() && altar.isOne(god) ? weight + weight / 2 : weight);
         }
-        assertEq(altar.counts(), all);
+        assertEq(altar.kept(), crowd.given());
+        assertEq(siphon.balanceOf(address(altar)), crowd.given() + crowd.onTop());
+        assertLe(sum, crowd.given());
+        assertLe(all, altar.counts());
+        if (altar.fair() != 0 && altar.count() != 1_510) return;
+        assertEq(sum, crowd.given());
+        assertEq(all, altar.counts());
     }
 
     /// Nobody is promised HKT that is not there, and nothing gets lost but crumbs.
@@ -132,8 +155,16 @@ contract AlwaysTest is Sea {
         for (uint256 god = 1; god <= altar.count(); ++god) due += altar.dueTo(god);
         uint256 here = hkt.balanceOf(address(altar));
         assertLe(due, here);
-        if (altar.count() != 0) assertLt(here - due, 1e12);
+        if (altar.count() != 0 && (altar.fair() == 0 || altar.count() == 1_510)) assertLt(here - due, 1e12);
         assertEq(here + crowd.paid() + holders.owed(address(altar)), crowd.earned());
+    }
+
+    /// There are never more than 1,510, and never more than ten of the ten.
+    function invariant_NeverMoreThan1510() public view {
+        assertLe(altar.count(), 1_510);
+        assertEq(gods.totalSupply(), altar.count());
+        assertLe(altar.found(), 10);
+        if (altar.fair() != 0) assertGe(altar.count(), altar.called());
     }
 
     /// What a god looked like once is what it looks like, unless nobody has written it down for two hours.

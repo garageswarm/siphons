@@ -267,10 +267,10 @@ abstract contract Sea is Test {
         );
     }
 
-    /// It has been open for an hour, and the price is half of what it was.
+    /// It has been open for three hours, and the price is half of what it was.
     function open() internal {
-        vm.warp(opens + 1 hours);
-        vm.roll(vm.getBlockNumber() + 1 hours);
+        vm.warp(opens + 3 hours);
+        vm.roll(vm.getBlockNumber() + 3 hours);
     }
 
     /// So many seconds go by, and as many blocks.

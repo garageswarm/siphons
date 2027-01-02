@@ -5,44 +5,51 @@ pragma solidity 0.8.26;
 /// @notice What a god looks like comes from the block after the one in which it was called. Nobody knows that block when they pay, and a
 /// second later everybody does. So one sees one's god at once, and nobody can choose, try again or look ahead.
 ///
-/// Ten of them are not like the others: one for each of ten waters, and there is only one of each. They are hidden among the rest, anywhere from the
-/// first to the last, and nobody knows where. A god is the one of its water with a chance of one in fifty, as long as nobody has found
-/// that one. Towards the end the chance grows, but never beyond one in twenty. So the ten come up while people are there, whoever comes
-/// first is not worse off than whoever waits, and some of the ten may never be found.
+/// Ten of them are not like the others: one for each of ten waters, and there is only one of each. They are hidden anywhere among the 1,510,
+/// and whoever calls one sees it at once. A god is one of them with a chance of as many as nobody has found yet, in as many gods as are
+/// still to come. That is one in 151 for every god before the first one is called, from the first to the last, and because there will be
+/// 1,510 in the end (Kin), all ten are found.
 ///
 /// The chain only remembers its last 8,191 blocks, a bit more than two hours. So every call also writes down what earlier gods look like,
 /// and anybody can do that at any time (settle). A god that nobody wrote down in time gets a later block, which nobody knows either. Such
 /// a god is never one of the ten: only the first look of a god can be, or whoever holds the last gods could let them lapse again and
 /// again, for as long as nobody else settles, and fish for the ten.
 abstract contract Fate {
+    /// @dev What the contract knows about when and how a god came up.
+    struct Birth {
+        /// The block and the second. Its look comes out of the block.
+        uint64 number;
+        uint64 time;
+        /// The god that it has come to, if nobody has called it (Kin).
+        uint16 kinOf;
+        /// If it is one of the ten, from which water, counted from 1.
+        uint8 one;
+    }
+
     event Found(uint256 indexed water, uint256 indexed god);
 
     /// @dev Where Ink keeps the hashes of its last blocks (EIP-2935).
     address private constant HISTORY = 0x0000F90827F1C53a10cb7A02335B175320002935;
 
-    /// @dev There are never more gods than that, and calling them takes so long.
+    /// @dev There are never more gods than that, and in the end there are as many.
     uint256 internal constant MOST = 1_510;
-    uint256 private constant LONG = 3 days;
+    uint256 private constant TEN = 10;
     /// @dev For how many blocks Ink knows the hash of a block (EIP-2935).
     uint256 private constant REMEMBERS = 8_191;
-    /// @dev One of the ten is never likelier than one in so many gods of its water, however close the end is, and never rarer than one in
-    /// so many, however far it is.
-    uint256 private constant LIKELIEST = 20;
-    uint256 private constant RAREST = 50;
-    /// @dev As if so many had been called before the first one, so that the first ones are not taken for a slow start.
-    uint256 private constant HEAD_START = 7;
+    uint256 private constant CATCH_UP = 16;
 
-    /// @notice How many gods have been called.
+    /// @notice How many gods there are.
     uint256 public count;
     /// @notice The look of all gods up to this one is written down.
     uint256 public settled;
 
-    mapping(uint256 water => uint256 god) private _one;
-    uint256 private _found;
+    /// @notice Which god is the only one of its kind, for each of the ten waters. 0 as long as nobody has found it.
+    mapping(uint256 water => uint256 god) public oneOf;
+    /// @dev The waters whose one has been found, each a bit, and how many of them that are.
+    uint128 private _taken;
+    uint128 private _found;
 
-    /// @dev When a god was called: the block, and above it the second. Its look comes out of the block, and where the ten are hidden
-    /// goes by the clock, so that nothing changes if Ink makes its blocks faster.
-    mapping(uint256 god => uint256) private _born;
+    mapping(uint256 god => Birth) private _birth;
     mapping(uint256 god => bytes32) private _seed;
     /// @dev The block that a god waits for instead, if nobody wrote its look down while the chain still knew the first one.
     mapping(uint256 god => uint256) private _again;
@@ -56,22 +63,23 @@ abstract contract Fate {
 
     /// @notice Which of the ten waters a god comes from: Coral, Kelp, Vent, Abyss, Ice, Twilight, Red Tide, Amber, Shallows, Lagoon.
     function waterOf(uint256 god) public view returns (uint256) {
-        return _waterIn(seedOf(god));
+        uint256 one = _oneIn(god);
+        return one != 0 ? one - 1 : _waterIn(seedOf(god));
     }
 
-    /// @notice Which god is the only one of its kind, for each water. 0 as long as nobody has found it.
-    function oneOf(uint256 water) public view returns (uint256 god) {
-        return _one[water];
-    }
-
-    /// @notice The block in which a god was called.
+    /// @notice The block in which a god came up.
     function bornIn(uint256 god) public view returns (uint256) {
-        return uint128(_born[god]);
+        return _birth[god].number;
     }
 
-    /// @notice The second in which a god was called.
+    /// @notice The second in which a god came up.
     function bornAt(uint256 god) public view returns (uint256) {
-        return _born[god] >> 128;
+        return _birth[god].time;
+    }
+
+    /// @notice The god that a god has come to, if nobody has called it (Kin). 0 if somebody has.
+    function kinOf(uint256 god) public view returns (uint256) {
+        return _birth[god].kinOf;
     }
 
     /// @notice How many of the ten have been found.
@@ -81,23 +89,20 @@ abstract contract Fate {
 
     /// @notice Whether a god is one of the ten.
     function isOne(uint256 god) public view returns (bool) {
-        bytes32 seed = seedOf(god);
-        if (seed == 0) return false;
-        uint256 water = _waterIn(seed);
-        if (god <= settled || _one[water] != 0) return _one[water] == god;
-        if (!_hides(god, seed)) return false;
-        for (uint256 other = settled + 1; other < god; ++other) { // one that came just before it may have been it already
-            bytes32 before = seedOf(other);
-            if (before == 0 || (_waterIn(before) == water && _hides(other, before))) return false; // or nobody knows yet
-        }
-        return true;
+        return _oneIn(god) != 0;
     }
 
-    /// @dev Somebody calls so many. @return first the first one of them
-    function _born_(uint256 many) internal returns (uint256 first) {
+    /// @dev So many come up at once. @param kin the god that they come to, or 0 if somebody has called them. @return first the first one
+    function _born_(uint256 many, uint256 kin) internal returns (uint256 first) {
         first = count + 1;
-        for (uint256 i; i < many; ++i) _born[first + i] = block.timestamp << 128 | block.number;
+        for (uint256 i; i < many; ++i) _birth[first + i] = Birth(uint64(block.number), uint64(block.timestamp), uint16(kin), 0);
         count += many;
+    }
+
+    /// @dev Whoever brings up gods writes down as many looks as that, two more, and one in so many of those that wait. So a large crowd of them
+    /// is written down long before the chain forgets their blocks, even if only few come after it.
+    function _catchUp(uint256 many) internal {
+        _settle(many + 2 + (count - settled) / CATCH_UP);
     }
 
     /// @dev Writes down what up to so many gods look like, the oldest first.
@@ -114,13 +119,12 @@ abstract contract Fate {
                 break;
             }
             _seed[++god] = seed;
-            uint256 water = _waterIn(seed);
-            if (_one[water] == 0 && _hides(god, seed)) {
-                _one[water] = god;
-                ++_found;
-                emit Found(water, god);
-                _isOne(god);
-            }
+            uint256 one = _draws(god, seed, _taken, _found);
+            if (one == 0) continue;
+            (oneOf[one - 1], _birth[god].one) = (god, uint8(one));
+            (_taken, _found) = (_taken | uint128(1 << one), _found + 1);
+            emit Found(one - 1, god);
+            _isOne(god);
         }
         if (god != settled) {
             _shown(settled + 1, god);
@@ -129,25 +133,36 @@ abstract contract Fate {
     }
 
     function _waterIn(bytes32 seed) private pure returns (uint256) {
-        return uint256(uint8(seed[0])) % 10;
+        return uint256(uint8(seed[0])) % TEN;
     }
 
-    /// @dev Whether this is where the one of its water is hidden, if nobody has found it before: one in as many as are probably still to
-    /// come from the same water, so one in 31 if 300 gods are still to come, but never rarer than RAREST and never likelier than LIKELIEST.
-    function _hides(uint256 god, bytes32 seed) private view returns (bool) {
-        if (_again[god] != 0) return false; // this is not its first look
+    /// @dev Whether a god is one of the ten. If it is not written down yet, that can take going through all before it that are not either.
+    /// @return one from which water, counted from 1. 0 if it is none, or if nobody can know yet
+    function _oneIn(uint256 god) private view returns (uint256 one) {
+        if (god <= settled || god > count) return _birth[god].one;
+        (uint256 taken, uint256 found_) = (_taken, _found);
+        // by the time it is its turn there can only be fewer left, so most of them are none whoever came before
+        if (_forgotten(god) || _draws(god, _draw(god), taken, found_) == 0) return 0;
+        for (uint256 each = settled + 1; each <= god; ++each) {
+            one = 0;
+            if (_again[each] != 0 || _forgotten(each)) continue; // these never are
+            bytes32 seed = _draw(each);
+            if (seed == 0) return 0;
+            one = _draws(each, seed, taken, found_);
+            if (one != 0) (taken, found_) = (taken | 1 << one, found_ + 1);
+        }
+    }
+
+    /// @dev Whether one of the ten is hidden in a god: as many as are left, in as many gods as are still to come, this one included.
+    /// @param taken The waters whose one has been found. If that of its own water has been, it is the one of the next water.
+    /// @return one from which water, counted from 1, or 0
+    function _draws(uint256 god, bytes32 seed, uint256 taken, uint256 found_) private view returns (uint256 one) {
+        if (_again[god] != 0) return 0; // this is not its first look
         uint256 roll = uint256(uint8(seed[2])) << 24 | uint256(uint8(seed[3])) << 16 | uint256(uint8(seed[6])) << 8 | uint8(seed[31]);
-        uint256 in_ = _left(god) / 10 + 1;
-        return roll % (in_ < LIKELIEST ? LIKELIEST : in_ > RAREST ? RAREST : in_) == 0;
-    }
-
-    /// @dev How many are probably still to come after a god: as many as there are places left, or fewer if they come so slowly that the three
-    /// days will be over before. So the ten come up even if only a few people call.
-    function _left(uint256 god) private view returns (uint256 left) {
-        left = MOST - god;
-        uint256 passed = bornAt(god) - bornAt(1);
-        uint256 pace = passed < LONG ? (god + HEAD_START) * (LONG - passed) / (passed + 600) : 0;
-        if (pace < left) left = pace;
+        if (roll % (MOST + 1 - god) >= TEN - found_) return 0;
+        uint256 water = _waterIn(seed);
+        while (taken & 1 << (water + 1) != 0) water = (water + 1) % TEN;
+        return water + 1;
     }
 
     /// @dev Called once for each of the ten, when it is found.

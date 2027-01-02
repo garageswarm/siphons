@@ -18,15 +18,14 @@ contract StandWeth is StandCoin {
     }
 }
 
-/// Sells SIPHON for ETH and for HKT, and remembers the way that somebody wanted.
+/// Sells HKT for ETH, and remembers the way that somebody wanted.
 contract StandRouter {
-    StandCoin private immutable SIPHON;
     StandCoin private immutable HKT;
     bool public shut;
     bytes32 public way;
 
-    constructor(StandCoin siphon, StandCoin hkt) {
-        (SIPHON, HKT) = (siphon, hkt);
+    constructor(StandCoin hkt) {
+        HKT = hkt;
     }
 
     function shutIt(bool yes) external {
@@ -38,11 +37,9 @@ contract StandRouter {
         payable
         returns (uint256 got)
     {
-        require(!shut && to == address(SIPHON));
-        if (from == address(0)) require(msg.value == amount && amount != 0);
-        else require(from == address(HKT) && HKT.transferFrom(msg.sender, address(this), amount));
-        got = from == address(0) ? amount * 35 : amount / 14_000;
-        SIPHON.mint(whom, got);
+        require(!shut && from == address(0) && to == address(HKT) && msg.value == amount && amount != 0);
+        got = amount * 270_000;
+        HKT.mint(whom, got);
         way = keccak256(abi.encode(hops));
     }
 }
@@ -51,60 +48,67 @@ contract SpringTest is Sea {
     StandWeth private weth = new StandWeth();
     StandRouter private router;
     Spring private spring;
-    address private factory = makeAddr("factory");
 
     function setUp() public override {
         super.setUp();
-        router = new StandRouter(siphon, hkt);
-        spring = new Spring(address(altar), address(siphon), IHKT(address(hkt)), IWETH(address(weth)), IRouter(address(router)), factory, 111);
+        router = new StandRouter(hkt);
+        spring = new Spring(address(altar), IHKT(address(hkt)), IWETH(address(weth)), IRouter(address(router)));
         open();
         call(alice, 1);
+        call(bob, 1);
         vm.deal(alice, 100 ether);
     }
 
-    function _pot() private view returns (uint256) {
-        return altar.pot() - altar.kept();
-    }
-
-    /// Whatever marketplaces pay in, ETH or WETH, becomes SIPHON in the pot, a bite at a time.
-    function test_SalesFillThePot() public {
+    /// Whatever marketplaces pay in, ETH or WETH, becomes HKT for all gods, a bite at a time.
+    function test_SalesAreForTheGods() public {
         vm.startPrank(alice);
         (bool ok,) = address(spring).call{value: 0.03 ether}("");
         assertTrue(ok);
         weth.deposit{value: 0.06 ether}();
         weth.transfer(address(spring), 0.06 ether);
         vm.stopPrank();
-        assertEq(spring.turn(), 0.05 ether * 35);
-        assertEq(_pot(), 0.05 ether * 35);
+        assertEq(spring.turn(), 0.05 ether * 270_000);
+        assertEq(hkt.balanceOf(address(altar)), 0.05 ether * 270_000);
         assertEq(spring.turn(), 0, "twice within a minute");
         pass(60);
-        assertEq(spring.turn(), 0.04 ether * 35);
+        assertEq(spring.turn(), 0.04 ether * 270_000);
         assertEq(address(spring).balance, 0);
         pass(60);
         assertEq(spring.turn(), 0);
-        Hop[] memory hops = new Hop[](2);
-        (hops[0], hops[1]) = (Hop(address(0), 1, 0, 0), Hop(factory, 111, 0, 0));
-        assertEq(router.way(), keccak256(abi.encode(hops)));
-    }
-
-    function test_WhatIsPaidInHktToo() public {
-        hkt.mint(address(spring), 20_000e18);
-        assertEq(spring.turn(), uint256(15_000e18) / 14_000);
-        pass(60);
-        assertEq(spring.turn(), uint256(5_000e18) / 14_000);
-        assertEq(hkt.balanceOf(address(spring)), 0);
         Hop[] memory hops = new Hop[](1);
-        hops[0] = Hop(factory, 111, 0, 0);
+        hops[0] = Hop(address(0), 1, 0, 0);
         assertEq(router.way(), keccak256(abi.encode(hops)));
+        // and it goes out to everybody, with what Hookit has paid
+        holders.add(address(altar), 700e18);
+        uint256[] memory both = new uint256[](2);
+        (both[0], both[1]) = (1, 2);
+        assertApproxEqAbs(altar.pay(both), 0.09 ether * 270_000 + 700e18, 10);
+        uint256 a = altar.siphonOf(1);
+        uint256 b = altar.siphonOf(2);
+        assertApproxEqAbs(hkt.balanceOf(alice), (uint256(0.09 ether) * 270_000 + 700e18) * a / (a + b), 1000);
+        assertEq(altar.pot(), altar.kept(), "no SIPHON comes from that");
     }
 
-    /// If nobody sells right now, it waits, and can be asked again at once.
+    /// What is paid in HKT goes on at once, all of it, however often somebody asks.
+    function test_WhatIsPaidInHktGoesOnAtOnce() public {
+        hkt.mint(address(spring), 20_000e18);
+        vm.deal(address(spring), 1 ether);
+        assertEq(spring.turn(), 20_000e18 + 0.05 ether * 270_000);
+        hkt.mint(address(spring), 5_000e18);
+        assertEq(spring.turn(), 5_000e18);
+        assertEq(hkt.balanceOf(address(spring)), 0);
+        assertEq(hkt.balanceOf(address(altar)), 25_000e18 + 0.05 ether * 270_000);
+    }
+
+    /// If nobody sells right now, the ETH waits, and can be asked again at once. HKT does not have to wait with it.
     function test_IfItDoesNotWorkItWaits() public {
         vm.deal(address(spring), 1 ether);
+        hkt.mint(address(spring), 7e18);
         router.shutIt(true);
+        assertEq(spring.turn(), 7e18);
         assertEq(spring.turn(), 0);
         assertEq(address(spring).balance, 1 ether);
         router.shutIt(false);
-        assertGt(spring.turn(), 0);
+        assertEq(spring.turn(), 0.05 ether * 270_000);
     }
 }

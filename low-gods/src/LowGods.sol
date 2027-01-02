@@ -12,7 +12,8 @@ interface ICount {
 }
 
 /// @title Low Gods
-/// @notice Up to 1,510 gods. They only come from the altar, one after the other, to whoever has called them.
+/// @notice 1,510 gods in the end, and never more. They only come from the altar, one after the other, to whoever has called them, or to
+/// whoever has the god that they come with.
 ///
 /// The owner can edit the page of the collection on marketplaces, choose who draws the gods until that is locked for good, and name two
 /// places, each of them once: the one in which gods can bond with creatures of Siphons, which can only say who has bonded with whom, and
@@ -21,6 +22,8 @@ interface ICount {
 /// drawn against their will once the drawing is locked.
 contract LowGods is ERC721, ERC2981, Ownable {
     uint256 public constant COUNT = 1_510;
+    /// @dev In bytes, for a page from the place for marks. Those from `looks` have about 20,000.
+    uint256 private constant LONGEST_PAGE = 200_000;
     /// @notice The only place that new ones come from.
     address public immutable ALTAR = msg.sender;
 
@@ -86,8 +89,8 @@ contract LowGods is ERC721, ERC2981, Ownable {
     function tokenURI(uint256 god) public view override returns (string memory) {
         _requireOwned(god);
         if (marked[god]) {
-            (bool ok, bytes memory answer) = address(marks).staticcall(abi.encodeCall(ILooks.tokenURI, (god)));
-            if (ok && _isText(answer)) return abi.decode(answer, (string));
+            bytes memory answer = _askMarks(god);
+            if (_isText(answer)) return abi.decode(answer, (string));
         }
         return looks.tokenURI(god);
     }
@@ -124,6 +127,26 @@ contract LowGods is ERC721, ERC2981, Ownable {
 
     function supportsInterface(bytes4 id) public view override(ERC721, ERC2981) returns (bool) {
         return id == 0x49064906 || super.supportsInterface(id);
+    }
+
+    /// @dev What the place for marks says, or nothing if it fails. It gets half of the gas and can say so much and no more, so that there is
+    /// always enough left to draw the god without it.
+    function _askMarks(uint256 god) private view returns (bytes memory answer) {
+        bytes memory question = abi.encodeCall(ILooks.tokenURI, (god));
+        (address to, uint256 most) = (address(marks), LONGEST_PAGE);
+        assembly ("memory-safe") {
+            answer := mload(64)
+            mstore(answer, 0)
+            mstore(64, add(answer, 32))
+            if staticcall(div(gas(), 2), to, add(question, 32), mload(question), 0, 0) {
+                let size := returndatasize()
+                if iszero(gt(size, most)) {
+                    mstore(answer, size)
+                    returndatacopy(add(answer, 32), 0, size)
+                    mstore(64, and(add(add(answer, size), 63), not(31)))
+                }
+            }
+        }
     }
 
     /// @dev Whether an answer is one text that is not empty, the way a contract hands it over: where it begins, how long it is, and no

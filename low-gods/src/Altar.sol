@@ -2,18 +2,18 @@
 pragma solidity 0.8.26;
 
 import {Breath} from "./Breath.sol";
-import {Fate} from "./Fate.sol";
 import {ICoin, IHolders, ILooks} from "./Interfaces.sol";
+import {Kin} from "./Kin.sol";
 import {LowGods} from "./LowGods.sol";
 import {Purse} from "./Purse.sol";
 
 /// @title Altar
-/// @notice Where gods are called. One costs SIPHON (Breath), the SIPHON goes into one pot for good and earns HKT for all gods (Purse), and nobody knows which
-/// one it is before it is there (Fate).
+/// @notice Where gods are called. One costs SIPHON (Breath), the SIPHON goes into one pot for good and earns HKT for all gods (Purse), early
+/// ones count for more (Early), and nobody knows which one it is before it is there (Fate).
 ///
-/// There are 1,510 of them. After three days it is over, and whoever has not been called by then never exists. There is nobody who gets
-/// one for free or who could change anything here, not us either.
-contract Altar is Breath, Fate, Purse {
+/// They can be called for three days. Whoever is missing then comes up for nothing, to those who have given the most (Kin), so that there are
+/// 1,510 in the end, never more. There is nobody who gets one before the others or who could change anything here, not us either.
+contract Altar is Breath, Kin {
     uint256 public constant LASTS = 3 days;
 
     uint256 public immutable OPENS;
@@ -25,7 +25,7 @@ contract Altar is Breath, Fate, Purse {
     error TooDear(uint256 siphon);
     error TooLate();
 
-    /// @param sales Where marketplaces send 5% of a sale: the Spring, which buys SIPHON with it and puts that into the pot.
+    /// @param sales Where marketplaces send 5% of a sale: the Spring, which makes HKT of it and sends that here, for all gods.
     /// @param owner Who can edit the page of the collection. It has no say in anything here.
     /// @param opens When the first god can be called. It has to lie ahead: an altar that is put up later than that would open with a
     /// price that has been sinking already, and with less than three days to go.
@@ -37,8 +37,8 @@ contract Altar is Breath, Fate, Purse {
         OPENS = opens;
     }
 
-    /// @notice Whether there will be no more gods.
-    function isOver() public view returns (bool) {
+    /// @notice Whether nobody can call gods any more, because there are 1,510 or because three days are over.
+    function isOver() public view override returns (bool) {
         return count == GODS.COUNT() || block.timestamp >= OPENS + LASTS;
     }
 
@@ -71,11 +71,11 @@ contract Altar is Breath, Fate, Purse {
         if (many == 0) revert Nothing();
         if (block.timestamp < OPENS || isOver() || many > GODS.COUNT() - count) revert NotOpen();
         _gather();
-        _settle(many + 2);
+        _catchUp(many);
         (uint256[] memory each, uint256 all) = _breathe(many);
         if (all > most) revert TooDear(all);
         require(SIPHON.transferFrom(msg.sender, address(this), all));
-        first = _born_(many);
+        first = _born_(many, 0);
         for (uint256 i; i < many; ++i) {
             _keep(first + i, each[i]);
             GODS.give(msg.sender, first + i);

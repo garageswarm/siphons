@@ -13,20 +13,39 @@ contract ReaderTest is Sea {
     }
 
     /// Takes what gods() gives back apart, as the page does.
-    function entry(bytes memory list, uint256 i) private pure returns (bytes32 seed, address owner, uint256 siphon, uint256 born, bool isOne) {
-        uint256 rest;
+    struct Entry {
+        bytes32 seed;
+        address owner;
+        uint256 siphon;
+        uint256 born;
+        uint256 kinOf;
+        uint256 one;
+    }
+
+    function entry(bytes memory list, uint256 i) private pure returns (Entry memory e) {
+        (bytes32 seed, uint256 rest) = (0, 0);
         assembly {
-            let at := add(add(list, 32), mul(i, 60))
+            let at := add(add(list, 32), mul(i, 64))
             seed := mload(at)
-            rest := shr(32, mload(add(at, 32)))
+            rest := mload(add(at, 32))
         }
-        return (seed, address(uint160(rest >> 64)), uint32(rest >> 32) & 0x7fffffff, uint32(rest), rest >> 63 & 1 == 1);
+        return Entry(seed, address(uint160(rest >> 96)), uint40(rest >> 56), uint32(rest >> 24), uint16(rest >> 8), uint8(rest));
+    }
+
+    function _asItIs(bytes memory all, uint256 i, uint256 god) private view {
+        Entry memory e = entry(all, i);
+        assertEq(e.seed, altar.seedOf(god));
+        assertEq(e.owner, gods.ownerOf(god));
+        assertEq(e.siphon, altar.siphonOf(god) / 1e12);
+        assertEq(e.born, altar.bornAt(god));
+        assertEq(e.kinOf, altar.kinOf(god));
+        assertEq(e.one, altar.isOne(god) ? altar.waterOf(god) + 1 : 0);
     }
 
     function test_BeforeTheFirstOne() public view {
         Reader.Now memory n = reader.look();
         assertEq(n.opens, opens);
-        assertEq(n.last, 1.51e18);
+        assertEq(n.last, 0.755e18);
         assertEq(n.lastAt, opens);
         assertEq(n.count, 0);
         assertEq(reader.gods(1, 10).length, 0);
@@ -39,7 +58,7 @@ contract ReaderTest is Sea {
         call(alice, 3);
         pass(500);
         Reader.Now memory n = reader.look();
-        assertEq(n.last - n.last * (n.time - n.lastAt) / (2 * 1 hours), altar.price());
+        assertEq(n.last - n.last * (n.time - n.lastAt) / (2 * altar.HALF()), altar.price());
         assertEq(n.number - altar.bornIn(1), 500);
     }
 
@@ -53,38 +72,29 @@ contract ReaderTest is Sea {
         vm.prank(alice);
         gods.transferFrom(alice, bob, 5);
         bytes memory all = reader.gods(1, 1000);
-        assertEq(all.length, 49 * 60);
-        for (uint256 i; i < 49; ++i) {
-            (bytes32 seed, address owner, uint256 siphon, uint256 born, bool isOne) = entry(all, i);
-            assertEq(seed, altar.seedOf(i + 1));
-            assertEq(owner, gods.ownerOf(i + 1));
-            assertEq(siphon, altar.siphonOf(i + 1) / 1e15);
-            assertEq(born, altar.bornAt(i + 1));
-            assertEq(isOne, altar.isOne(i + 1));
-        }
-        (bytes32 unknown,,,,) = entry(all, 48);
-        assertEq(unknown, 0);
+        assertEq(all.length, 49 * 64);
+        for (uint256 i; i < 49; ++i) _asItIs(all, i, i + 1);
+        assertEq(entry(all, 48).seed, 0);
         bytes memory some = reader.gods(41, 3);
-        (bytes32 a,,,,) = entry(some, 2);
-        assertEq(a, altar.seedOf(43));
-        assertEq(some.length, 180);
+        _asItIs(some, 2, 43);
+        assertEq(some.length, 192);
     }
 
     /// The ten are marked, whether that is written down already or not.
     function test_TheTenAreMarked() public {
         open();
         uint256 marked;
+        siphon.mint(bob, 1e30);
         for (uint256 i; i < 15; ++i) {
             call(bob, 100);
             pass(2 hours);
         }
         bytes memory all = reader.gods(1, 1500);
         for (uint256 i; i < 1500; ++i) {
-            (,,,, bool isOne) = entry(all, i);
-            if (isOne) ++marked;
-            assertEq(isOne, altar.isOne(i + 1));
+            if (entry(all, i).one != 0) ++marked;
+            assertEq(entry(all, i).one != 0, altar.isOne(i + 1));
         }
-        assertGt(marked, 2);
+        assertGt(marked, 7);
     }
 
     /// What it says somebody has earned is what they get if somebody pays it right then.
@@ -113,10 +123,25 @@ contract ReaderTest is Sea {
         }
     }
 
+    /// HKT from a resale is on its way to everybody as soon as it is there, before anybody has shared it out.
+    function test_WhatComesFromSomewhereElseIsOnItsWayToo() public {
+        open();
+        call(alice, 2);
+        hkt.mint(address(altar), 90e18);
+        holders.add(address(altar), 10e18);
+        assertEq(reader.waiting(), 100e18);
+        (uint256[] memory mine, uint256[] memory due,) = reader.ownedBy(alice);
+        assertApproxEqAbs(due[0] + due[1], 100e18, 10);
+        assertApproxEqAbs(altar.pay(mine), 100e18, 10);
+        assertEq(reader.waiting(), 0);
+    }
+
     function test_AllOfThemFitIntoOneQuestionEach() public {
         open();
+        siphon.mint(bob, 1e30);
+        siphon.mint(carol, 1e30);
         for (uint256 i; i < 15; ++i) {
-            pass(2 hours); // or the price would run away
+            pass(2 hours);
             call(i % 2 == 0 ? bob : carol, 100);
         }
         pass(5);

@@ -14,9 +14,11 @@ interface ICoin {
 }
 
 /// Pays everybody who holds a coin of Hookit their part of its fees, contracts too. Fails if there is nothing to pay. Anybody can also
-/// make it send somebody what is theirs.
+/// make it send somebody what is theirs, and gets half a percent of that for it. It pays nobody in the middle of a trade on Uniswap.
 interface IHolders {
     function withdraw(address coin, address quote, address to) external returns (uint256);
+    /// What it has for somebody and has not paid yet.
+    function withdrawableOf(address coin, address quote, address holder) external view returns (uint256);
 }
 
 /// The register that gives every NFT a wallet of its own (ERC-6551), the same on every chain.

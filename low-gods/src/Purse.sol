@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
+import {Early} from "./Early.sol";
 import {ICoin, IHolders, IWallets} from "./Interfaces.sol";
 import {LowGods} from "./LowGods.sol";
 import {Once} from "./Once.sol";
@@ -10,8 +11,8 @@ import {Once} from "./Once.sol";
 /// it. But SIPHON earns HKT at Hookit wherever it lies, as long as Hookit pays this contract like any other holder, and that HKT belongs to
 /// the gods. Anybody can put more SIPHON into the pot by sending it here, and then all gods earn more.
 ///
-/// Every god gets its part by how much SIPHON was given for it. One of the ten that there is only one of counts one and a half times from
-/// the moment on in which it is found.
+/// Every god gets its part by how much SIPHON was given for it, and early ones count for more (Early). One of the ten that there is only
+/// one of counts one and a half times on top of that, from the moment on in which it is found.
 ///
 /// Nobody has to collect anything. Anybody can send gods what they have earned (pay), and it can only go to whoever has the god, or into the
 /// wallet that the god has itself, if its owner wants that (feed).
@@ -27,11 +28,14 @@ abstract contract Purse is Once {
 
     /// @dev Many times what Hookit takes to pay. If it ever takes more or hangs, gods can still be called, and what is in here still be paid.
     uint256 private constant GAS_TO_FETCH = 3_000_000;
+    uint256 private constant GAS_TO_ASK = 200_000;
+    /// @dev Less HKT than that is not worth a word. Hookit does not pay the smallest amounts at all.
+    uint256 private constant CRUMBS = 1e15;
     uint256 private constant WHOLE = 1e18;
 
     /// @dev What a god gets of everything.
     struct Part {
-        /// For how much SIPHON it counts. That is what was given for it, and half as much again for one of the ten.
+        /// For how much SIPHON it counts: what was given for it, more if it was early, and half as much again for one of the ten.
         uint120 counts;
         /// HKT for one SIPHON since the beginning, where that stood when the god was paid last.
         uint128 since;
@@ -58,6 +62,7 @@ abstract contract Purse is Once {
     event Feeds(uint256 indexed god, bool itself);
 
     error NotYours();
+    error NotNow();
 
     constructor(ICoin siphon, ICoin hkt, IHolders holders, LowGods gods) {
         (SIPHON, HKT, HOLDERS, GODS) = (siphon, hkt, holders, gods);
@@ -66,6 +71,11 @@ abstract contract Purse is Once {
     /// @notice All SIPHON in here: what was given for gods, and what came on top.
     function pot() external view returns (uint256) {
         return SIPHON.balanceOf(address(this));
+    }
+
+    /// @notice HKT that has come in here and is not shared out yet, from a resale for example. The next call does that, whoever makes it.
+    function unshared() external view returns (uint256) {
+        return HKT.balanceOf(address(this)) - _shared;
     }
 
     /// @notice Where a god's own wallet is, whether somebody has set it up already or not.
@@ -87,7 +97,7 @@ abstract contract Purse is Once {
     /// @notice Sends gods what they have earned. Anybody can do that for any of them, and nobody can choose where it goes. It takes the least
     /// if those that belong to the same wallet stand next to each other.
     function pay(uint256[] calldata gods) external once returns (uint256 all) {
-        _gather();
+        _fetch(); // if Hookit does not pay right now, they get that the next time
         uint256 each = _each;
         for (uint256 i; i < gods.length;) {
             address to = _whereTo(gods[i]);
@@ -124,8 +134,29 @@ abstract contract Purse is Once {
     function _keep(uint256 god, uint256 amount) internal {
         siphonOf[god] = amount;
         kept += amount;
-        counts += amount;
-        _part[god] = Part(uint120(amount), uint128(_each), false);
+        uint256 weight = Early.weigh(god, amount);
+        counts += weight;
+        _part[god] = Part(uint120(weight), uint128(_each), false);
+    }
+
+    /// @dev Shares what was given for a god with others that come to it, evenly. That goes for what it has earned and not been paid yet as
+    /// well, so nothing has to be paid out before. All together they count for exactly as much as the god has alone. What one of the ten
+    /// counts on top stays with it.
+    /// @param heads How many they are, with the god itself.
+    /// @return siphon what each of the others gets of what was given, and the part that each of them gets
+    function _split(uint256 god, uint256 heads) internal returns (uint256 siphon, Part memory part) {
+        Part storage own = _part[god];
+        uint256 given = siphonOf[god];
+        siphon = given / heads;
+        part = Part(uint120(Early.weigh(god, given) / heads), own.since, false);
+        siphonOf[god] = given - siphon * (heads - 1);
+        own.counts -= uint120(part.counts * (heads - 1));
+    }
+
+    /// @dev One of those others is there.
+    function _join(uint256 god, uint256 siphon, Part memory part) internal {
+        siphonOf[god] = siphon;
+        _part[god] = part;
     }
 
     /// @dev From now on a god counts one and a half times. What it has earned until now stays what it is: it counts for more, so it looks as if
@@ -139,12 +170,29 @@ abstract contract Purse is Once {
         counts += more;
     }
 
-    /// @dev Gets what Hookit has for all SIPHON in here, and shares out what is new. Before there is a god it waits.
+    /// @dev Before anything changes what gods count for, everything that they have earned until then has to be shared out. Hookit pays nobody
+    /// while somebody is trading on Uniswap, and anybody can be in the middle of a trade and call this from there. So if Hookit has something
+    /// and does not pay it, only a wallet that calls this by itself can go on: it cannot be in the middle of anything, so then it really is
+    /// Hookit that does not pay, and that must not stop anybody from calling gods.
     function _gather() internal {
-        if (counts == 0) return;
-        try HOLDERS.withdraw{gas: GAS_TO_FETCH}(address(SIPHON), address(HKT), address(this)) {} catch {} // fails if there is nothing
+        bool alone = msg.sender == tx.origin && msg.sender.code.length == 0;
+        if (!_fetch() && !alone && _waits() > CRUMBS) revert NotNow();
+    }
+
+    /// @dev Gets what Hookit has for all SIPHON in here, and shares out what is new. Before there is a god it waits, and then the gods of the
+    /// first call get it. @return ok whether Hookit has said yes. It says no if there is nothing. What else it says does not matter.
+    function _fetch() private returns (bool ok) {
+        if (counts == 0) return true;
+        (ok,) = address(HOLDERS).call{gas: GAS_TO_FETCH}(abi.encodeCall(IHolders.withdraw, (address(SIPHON), address(HKT), address(this))));
         uint256 here = HKT.balanceOf(address(this));
         _each += (here - _shared) * WHOLE / counts;
         _shared = here;
+    }
+
+    /// @dev What Hookit has for the gods and has not paid. As much as there can be if it does not say.
+    function _waits() private view returns (uint256) {
+        (bool ok, bytes memory answer) =
+            address(HOLDERS).staticcall{gas: GAS_TO_ASK}(abi.encodeCall(IHolders.withdrawableOf, (address(SIPHON), address(HKT), address(this))));
+        return ok && answer.length == 32 ? abi.decode(answer, (uint256)) : type(uint256).max;
     }
 }

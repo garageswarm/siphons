@@ -49,37 +49,6 @@ contract Review2Test is Sea {
         assertLe(altar.found() - foundByTheCrowd, firstLooks, "letting looks lapse is a way to find the ten");
     }
 
-    /// Where the ten are hidden goes by how much of the three days is over. That was counted in blocks, as if a block were a second, which
-    /// it is on Ink today. Whoever runs Ink has said that blocks will come faster. With five in a second "three days of blocks" are over
-    /// after fourteen hours, and from then on every god had the best odds that there are, one in twenty, with most of the time still to come.
-    function test_TheTenGoByTheClockNotByTheBlocks() public {
-        vm.warp(opens);
-        for (uint256 i; i < 330; ++i) { // a god every five minutes and a bit, for 28.8 hours
-            call(alice, 1);
-            vm.warp(vm.getBlockTimestamp() + 314);
-            vm.roll(vm.getBlockNumber() + 1_570); // five blocks in every second
-        }
-        altar.settle(10);
-        assertEq(altar.settled(), 330);
-        uint256 missing = 10 - altar.found();
-        uint256 snap = vm.snapshotState();
-        uint256 ones;
-        uint256 tries = 3_000;
-        for (uint256 i; i < tries; ++i) {
-            vm.revertToState(snap);
-            vm.roll(vm.getBlockNumber() + i);
-            call(bob, 1);
-            vm.roll(vm.getBlockNumber() + 2);
-            vm.setBlockhash(vm.getBlockNumber() - 1, keccak256(abi.encode("a block", i)));
-            if (altar.isOne(331)) ++ones;
-        }
-        emit log_named_uint("of the ten, not found after 40% of the three days", missing);
-        emit log_named_uint("gods that were one of them then, of 3,000, with five blocks a second", ones);
-        // by the clock it is one in 50 for a god whose water still has its one, by the count of blocks it was one in 20
-        assertLt(ones * 32 * 10, tries * missing, "the ten are found by the count of blocks, not by the clock");
-        assertGt(ones * 80 * 10, tries * missing, "a god is one of the ten far less often than one in 50");
-    }
-
     /// Low Gods goes up with two signatures, and the time at which it opens is in the second one. If that is signed too late, the altar
     /// would open at once with a price that has been sinking since then, and with less than three days to go. It does not go up at all,
     /// and whoever signs can do it again with a later time.

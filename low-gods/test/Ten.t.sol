@@ -8,6 +8,8 @@ contract TenTest is Sea {
     /// Calls so many gods, some at a time, evenly over so many seconds.
     function _many(uint256 many, uint256 seconds_) private {
         open();
+        siphon.mint(alice, 1e30);
+        siphon.mint(bob, 1e30);
         uint256 step = 11;
         for (uint256 done; done < many; done += step) {
             if (done + step > many) step = many - done;
@@ -34,27 +36,27 @@ contract TenTest is Sea {
     /// If everybody comes, all ten are found.
     function test_AllOfThemHide() public {
         _many(1_510, 240_000);
-        uint256 found = _theyFit();
-        assertGe(found, 9);
+        assertEq(_theyFit(), 10);
         uint256 ones;
         for (uint256 god = 1; god <= 1_510; ++god) if (altar.isOne(god)) ++ones;
-        assertEq(ones, found);
+        assertEq(ones, 10);
     }
 
-    /// A few hundred gods in three days, and still most of the ten come up.
-    function test_FewPeopleFindThemToo() public {
-        _many(700, 250_000);
-        assertGe(_theyFit(), 6);
+    /// If only 700 come, the others are as likely among those who come up for nothing (Kin.t.sol).
+    function test_FewPeopleFindSomeOfThem() public {
+        _many(700, 240_000);
+        assertLe(_theyFit(), 10);
     }
 
     /// Nobody can tell from a god whether it is one before its look is there, and then everybody can at once.
     function test_ItShowsRightAway() public {
         open();
         uint256 checked;
-        for (uint256 i; i < 400; ++i) {
+        siphon.mint(alice, 1e30);
+        for (uint256 i; i < 480; ++i) {
             uint256 god = call(alice, 3);
             assertFalse(altar.isOne(god));
-            pass(700);
+            pass(500);
             bool[3] memory was;
             for (uint256 k; k < 3; ++k) was[k] = altar.isOne(god + k);
             altar.settle(9);
@@ -64,24 +66,24 @@ contract TenTest is Sea {
             }
             if (altar.isOver()) break;
         }
-        assertGe(checked, 5);
+        assertGe(checked, 6);
         assertEq(altar.found(), checked);
     }
 
-    /// Each of the ten counts for half as much SIPHON again as somebody has given for it, from the moment on in which it is found.
+    /// Each of the ten counts for half as much again as it does anyway, from the moment on in which it is found.
     function test_OneOfTheTenCountsOneAndAHalfTimes() public {
-        _many(700, 250_000);
+        _many(700, 240_000);
         (uint256 one, uint256 water) = _first();
         uint256 other = one == 1 ? 2 : one - 1;
         while (altar.isOne(other)) --other;
         uint256[2] memory before = [altar.dueTo(one), altar.dueTo(other)];
         holders.add(address(altar), 1_000e18);
         altar.settle(0);
-        uint256 all = altar.kept();
-        for (uint256 w; w < 10; ++w) all += altar.siphonOf(altar.oneOf(w)) / 2;
+        uint256 all;
+        for (uint256 god = 1; god <= 700; ++god) all += _weight(god);
         assertEq(altar.counts(), all);
-        assertApproxEqAbs(altar.dueTo(other) - before[1], 1_000e18 * altar.siphonOf(other) / all, 1e6);
-        assertApproxEqAbs(altar.dueTo(one) - before[0], 1_500e18 * altar.siphonOf(one) / all, 1e6);
+        assertApproxEqAbs(altar.dueTo(other) - before[1], 1_000e18 * _weight(other) / all, 1e6);
+        assertApproxEqAbs(altar.dueTo(one) - before[0], 1_000e18 * _weight(one) / all, 1e6);
         assertEq(altar.waterOf(one), water);
 
         // and it goes out once
@@ -136,6 +138,14 @@ contract TenTest is Sea {
             call(bob, 2);
         }
         for (uint256 god = 1; god <= 60; ++god) assertEq(altar.dueTo(god), due[god]);
+    }
+
+    /// What a god that somebody has called counts for, written down a second time: early ones more, and one of the ten half as much again.
+    function _weight(uint256 god) private view returns (uint256 counts) {
+        counts = altar.siphonOf(god);
+        if (god <= 151) counts = counts * 3 / 2;
+        else if (god <= 510) counts = counts * 5 / 4;
+        if (altar.isOne(god)) counts += counts / 2;
     }
 
     function _first() private view returns (uint256 god, uint256 water) {

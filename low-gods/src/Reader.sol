@@ -14,9 +14,8 @@ interface IWaiting {
 /// this stands in the altar as well.
 contract Reader {
     /// @dev How many bytes one god takes in what gods() gives back.
-    uint256 private constant EACH = 60;
-    uint256 private constant THOUSANDTH = 1e15;
-    uint256 private constant ONE = 1 << 31;
+    uint256 private constant EACH = 64;
+    uint256 private constant MILLIONTH = 1e12;
 
     Altar public immutable ALTAR;
 
@@ -36,6 +35,9 @@ contract Reader {
         uint256 paid;
         uint256 paidAt;
         uint256 waits;
+        /// How many have been called, and what was fair for each, both 0 before the free ones come. See Kin.
+        uint256 called;
+        uint256 fair;
         uint256[10] ones;
     }
 
@@ -49,12 +51,13 @@ contract Reader {
         (n.count, n.settled, n.kept) = (ALTAR.count(), ALTAR.settled(), ALTAR.kept());
         (n.pot, n.counts, n.waits) = (ALTAR.pot(), ALTAR.counts(), waiting());
         (n.paid, n.paidAt) = (ALTAR.paid(), ALTAR.paidAt());
+        (n.called, n.fair) = (ALTAR.called(), ALTAR.fair());
         for (uint256 water; water < 10; ++water) n.ones[water] = ALTAR.oneOf(water);
     }
 
-    /// @notice Some gods, one after the other, each in 60 bytes: its seed (32, all zero as long as nobody can know it), its owner (20), the
-    /// SIPHON that was given for it in thousandths (4, and the highest bit says whether it is one of the ten) and the second in which it was
-    /// called (4).
+    /// @notice Some gods, one after the other, each in 64 bytes: its seed (32, all zero as long as nobody can know it), its owner (20), the
+    /// SIPHON that was given for it in millionths (5), the second in which it came up (4), the god whose kin it is or 0 (2), and if it is one
+    /// of the ten from which water, counted from 1, or 0 (1).
     /// @param from The number of the first one, @param many How many, or fewer if there are not as many.
     function gods(uint256 from, uint256 many) external view returns (bytes memory list) {
         uint256 end = ALTAR.count() + 1;
@@ -64,15 +67,41 @@ contract Reader {
         for (uint256 i; i < many; ++i) {
             uint256 god = from + i;
             bytes32 seed = ALTAR.seedOf(god);
-            uint256 inside = ALTAR.siphonOf(god) / THOUSANDTH;
-            if (ALTAR.isOne(god)) inside |= ONE;
-            uint256 rest = uint256(uint160(ALTAR.GODS().ownerOf(god))) << 64 | inside << 32 | ALTAR.bornAt(god);
+            uint256 rest = uint256(uint160(ALTAR.GODS().ownerOf(god))) << 96 | (ALTAR.siphonOf(god) / MILLIONTH) << 56 | ALTAR.bornAt(god) << 24
+                | ALTAR.kinOf(god) << 8 | (ALTAR.isOne(god) ? ALTAR.waterOf(god) + 1 : 0);
             assembly ("memory-safe") {
-                // the second word first: it begins four bytes before the end of the seed, and the seed puts those right again
                 let at := add(add(list, 32), mul(i, EACH))
-                mstore(add(at, 28), rest)
                 mstore(at, seed)
+                mstore(add(at, 32), rest)
             }
+        }
+    }
+
+    /// @notice What Kin.share has to be told once nobody can call any more: the smallest number that leaves not more than 1,510 gods if each
+    /// has as many heads as that fits into what was given for it. 0 if there is nothing to share.
+    function fair() external view returns (uint256 high) {
+        uint256 many = ALTAR.count();
+        uint256 left = ALTAR.GODS().COUNT() - many;
+        if (many == 0 || left == 0) return 0;
+        uint256[] memory given = new uint256[](many);
+        for (uint256 i; i < many; ++i) {
+            given[i] = ALTAR.siphonOf(i + 1);
+            if (given[i] > high) high = given[i];
+        }
+        uint256 low; // too many with that, and not too many with high
+        while (high - low > 1) {
+            uint256 middle = (low + high) / 2;
+            uint256 kin;
+            assembly ("memory-safe") {
+                // as many more as there are heads, for each that has more than one
+                let end := add(add(given, 32), mul(many, 32))
+                for { let at := add(given, 32) } lt(at, end) { at := add(at, 32) } {
+                    let heads := div(mload(at), middle)
+                    if heads { kin := add(kin, sub(heads, 1)) }
+                }
+            }
+            if (kin > left) low = middle;
+            else high = middle;
         }
     }
 
@@ -95,13 +124,13 @@ contract Reader {
         return _dueTo(god, waiting());
     }
 
-    /// @notice HKT for all gods together that Hookit has not paid yet. 0 if it does not say.
-    function waiting() public view returns (uint256) {
-        try IWaiting(address(ALTAR.HOLDERS())).withdrawableOf(address(ALTAR.SIPHON()), address(ALTAR.HKT()), address(ALTAR)) returns (uint256 hkt) {
-            return hkt;
-        } catch {
-            return 0;
-        }
+    /// @notice HKT for all gods together that is not shared out yet: what Hookit has for them, unless it does not say, and what has come to
+    /// the altar from somewhere else.
+    function waiting() public view returns (uint256 hkt) {
+        hkt = ALTAR.unshared();
+        try IWaiting(address(ALTAR.HOLDERS())).withdrawableOf(address(ALTAR.SIPHON()), address(ALTAR.HKT()), address(ALTAR)) returns (uint256 more) {
+            hkt += more;
+        } catch {}
     }
 
     /// @dev What a god would get if somebody paid it now.

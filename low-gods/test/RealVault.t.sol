@@ -86,7 +86,7 @@ contract SmallManager {
         require(!_open);
         _open = true;
         (bool ok, bytes memory got) = msg.sender.call(abi.encodeWithSignature("unlockCallback(bytes)", data));
-        require(ok);
+        if (!ok) assembly { revert(add(got, 32), mload(got)) } // as the real one does, it says why
         result = abi.decode(got, (bytes));
         _open = false;
     }
@@ -236,7 +236,7 @@ contract RealVaultTest is Test {
         uint256 had = altar.dueTo(1);
         vm.etch(VAULT, hex"5b600056"); // goes round and round
         assertEq(altar.pay{gas: 4_000_000}(_one(1)), had);
-        vm.prank(bob);
+        vm.prank(bob, bob);
         altar.call{gas: 4_000_000}(1, type(uint256).max);
         assertEq(altar.count(), 2);
     }

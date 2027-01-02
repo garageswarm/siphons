@@ -27,38 +27,38 @@ contract AltarTest is Sea {
     // ---------------------------------------------------------------- what it costs
 
     function test_ItStartsHighAndSinksUntilSomebodyCalls() public {
-        assertEq(altar.price(), 1.51e18);
-        vm.warp(opens - 3 days);
-        assertEq(altar.price(), 1.51e18);
-        vm.warp(opens);
-        assertEq(altar.price(), 1.51e18);
-        vm.warp(opens + 1 hours);
         assertEq(altar.price(), 0.755e18);
-        vm.warp(opens + 90 minutes);
-        assertEq(altar.price(), 0.56625e18);
+        vm.warp(opens - 3 days);
+        assertEq(altar.price(), 0.755e18);
+        vm.warp(opens);
+        assertEq(altar.price(), 0.755e18);
+        vm.warp(opens + 3 hours);
+        assertEq(altar.price(), 0.3775e18);
+        vm.warp(opens + 4 hours + 30 minutes);
+        assertEq(altar.price(), 0.283125e18);
         assertEq(call(alice, 1), 1);
-        assertEq(altar.siphonOf(1), 0.56625e18);
-        assertEq(altar.price(), 0.56625e18 * 101 / 100);
+        assertEq(altar.siphonOf(1), 0.283125e18);
+        assertEq(altar.price(), uint256(0.283125e18) * 101 / 100);
     }
 
-    function test_AfterThreeAndAHalfQuietHoursItIsAsLowAsItGets() public {
-        vm.warp(opens + 200 minutes);
+    function test_AfterSevenAndAQuarterQuietHoursItIsAsLowAsItGets() public {
+        vm.warp(opens + 430 minutes);
         assertGt(altar.price(), 0.151e18);
-        vm.warp(opens + 205 minutes);
+        vm.warp(opens + 435 minutes);
         assertEq(altar.price(), 0.151e18);
     }
 
-    function test_OnePercentUpAndHalfOfItGoneInAnHour() public {
+    function test_OnePercentUpAndHalfOfItGoneInThreeHours() public {
         open();
         call(alice, 300);
         uint256 next = altar.price();
-        pass(72 seconds);
+        pass(216 seconds);
         assertApproxEqAbs(altar.price(), next - next / 100, 1);
-        pass(1 hours - 72 seconds);
+        pass(3 hours - 216 seconds);
         assertApproxEqAbs(altar.price(), next / 2, 1);
-        pass(30 minutes);
+        pass(90 minutes);
         assertApproxEqAbs(altar.price(), next / 2 - next / 8, 1);
-        pass(30 minutes);
+        pass(90 minutes);
         assertApproxEqAbs(altar.price(), next / 4, 1);
     }
 
@@ -71,14 +71,14 @@ contract AltarTest is Sea {
         assertEq(altar.price(), 0.151e18 * 101 / 100);
     }
 
-    /// That is 3,650 in three days, so all of them can come up without the price going down.
-    function test_OneEvery71SecondsKeepsThePrice() public {
+    /// That is about 1,200 in three days. Whoever is missing in the end comes up for nothing (Kin).
+    function test_OneEvery214SecondsKeepsThePrice() public {
         open();
         siphon.mint(alice, 1e30);
         call(alice, 200);
         uint256 before = altar.price();
         for (uint256 i; i < 360; ++i) {
-            pass(71);
+            pass(214);
             call(alice, 1);
         }
         assertApproxEqRel(altar.price(), before, 0.04e18); // hours later it is where it was
@@ -149,9 +149,10 @@ contract AltarTest is Sea {
 
     function test_ThereAreNever1511() public {
         open();
+        siphon.mint(alice, 1e30);
         for (uint256 i; i < 15; ++i) {
             call(alice, 100);
-            pass(90 minutes);
+            pass(4 hours + 30 minutes);
         }
         vm.expectRevert(Altar.NotOpen.selector);
         call(bob, 11);
@@ -248,13 +249,13 @@ contract AltarTest is Sea {
         open();
         call(alice, 30);
         pass(9_000);
-        call(bob, 2); // writes down four at most, but all of them were forgotten
+        call(bob, 2); // writes down five at most, but all of them were forgotten
         assertEq(altar.settled(), 0);
         pass(2);
         altar.settle(100);
-        assertEq(altar.settled(), 4);
+        assertEq(altar.settled(), 5);
         pass(9_000);
-        altar.settle(100); // the other 26 and bob's two were forgotten again
+        altar.settle(100); // the other 25 and bob's two were forgotten again
         pass(2);
         altar.settle(100);
         assertEq(altar.settled(), 32);
